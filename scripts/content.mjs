@@ -93,7 +93,7 @@ export const ui = {
     codeRange: (r, n) => `lines ${r} of ${n}`,
     codeMore: "Full script available on request.",
     highlights: "Highlights",
-    linkKinds: { play: "Google Play", roblox: "Play on Roblox", video: "Watch video", trailer: "Trailer", github: "GitHub", live: "Open live site", spotify: "Listen on Spotify", web: "Website" },
+    linkKinds: { play: "Google Play", itch: "itch.io", roblox: "Play on Roblox", video: "Watch video", trailer: "Trailer", github: "GitHub", live: "Open live site", spotify: "Listen on Spotify", web: "Website" },
   },
   pl: {
     htmlLang: "pl",
@@ -157,7 +157,7 @@ export const ui = {
     codeRange: (r, n) => `linie ${r} z ${n}`,
     codeMore: "Pełny skrypt udostępnię na prośbę.",
     highlights: "Wyróżnione",
-    linkKinds: { play: "Google Play", roblox: "Zagraj na Robloxie", video: "Obejrzyj wideo", trailer: "Zwiastun", github: "GitHub", live: "Otwórz stronę", spotify: "Posłuchaj na Spotify", web: "Strona" },
+    linkKinds: { play: "Google Play", itch: "itch.io", roblox: "Zagraj na Robloxie", video: "Obejrzyj wideo", trailer: "Zwiastun", github: "GitHub", live: "Otwórz stronę", spotify: "Posłuchaj na Spotify", web: "Strona" },
   },
 };
 
@@ -241,6 +241,7 @@ export const projects = [
     stat: { en: "6.5K+ downloads", pl: "6,5 tys.+ pobrań" },
     links: [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.talkingpigeon" },
+      { kind: "itch", url: "https://piegeon-studios.itch.io/talking-pigeon" },
       { kind: "trailer", url: "https://youtube.com/shorts/WGCVa7-mqgg" },
     ],
     stack: ["Unity", "C#", "Blender", "Voice recording", "Voice effects", "Google Play Console"],
@@ -303,6 +304,7 @@ export const projects = [
     stat: { en: "Live on Google Play", pl: "Dostępna w Google Play" },
     links: [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.shibanotsuri" },
+      { kind: "itch", url: "https://piegeon-studios.itch.io/shiba-no-tsuri" },
       { kind: "trailer", url: "https://youtu.be/xYDdobe303Y" },
     ],
     stack: ["Unity", "C#", "Unity IAP", "Play Games Services", "Ad mediation", "Google Play Console"],
@@ -359,6 +361,7 @@ export const projects = [
     stat: { en: "Live on Google Play", pl: "Dostępna w Google Play" },
     links: [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.catsvsdogs" },
+      { kind: "itch", url: "https://piegeon-studios.itch.io/cats-vs-dogs" },
       { kind: "trailer", url: "https://youtu.be/Ndy008SgRhU" },
     ],
     stack: ["Unity", "C#", "2D physics", "AdMob", "LevelPlay", "Premiere Pro"],
@@ -622,7 +625,7 @@ export const more = [
   {
     title: "Searious Battles",
     tags: ["Unity", "Android", "AdMob"],
-    links: [{ kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" }],
+    links: [{ kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" }, { kind: "itch", url: "https://piegeon-studios.itch.io/searious-battles" }],
     icon: "/assets/img/searious-battles/icon.webp",
     shots: [
       { src: "/assets/img/searious-battles/shot-1.webp", alt: { en: "Level 1: a snorkelling hero on a raft aims a water gun at 20 degrees and 63% power, with a shark nearby.", pl: "Poziom 1: bohater z fajką na tratwie celuje z pistoletu na wodę pod kątem 20 stopni z siłą 63%, obok rekin." } },

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infinity Gauntlet Testing | Albert Cynarzewski</title>
+<meta name="description" content="Fanowska gra na Robloxie, w której używasz Rękawicy Nieskończoności przeciw NPC lub innym graczom, z PvP do włączania i wyłączania. Twórca solo: przebudowałem">
+<link rel="canonical" href="https://albertcynarzewski.github.io/pl/projects/infinity-gauntlet-testing/">
+<link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/infinity-gauntlet-testing/">
+<link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/infinity-gauntlet-testing/">
+<link rel="alternate" hreflang="x-default" href="https://albertcynarzewski.github.io/projects/infinity-gauntlet-testing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Infinity Gauntlet Testing | Albert Cynarzewski">
+<meta property="og:description" content="Fanowska gra na Robloxie, w której używasz Rękawicy Nieskończoności przeciw NPC lub innym graczom, z PvP do włączania i wyłączania. Twórca solo: przebudowałem">
+<meta property="og:url" content="https://albertcynarzewski.github.io/pl/projects/infinity-gauntlet-testing/">
+<meta property="og:image" content="https://albertcynarzewski.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="/assets/css/site.css?v=mx210paq">
+<script src="/assets/js/site.js?v=mx210paq" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/pl/"><img class="brand-mark" src="/assets/img/piegeon-logo.webp" alt="" width="34" height="34"><span class="brand-name">Albert Cynarzewski</span></a>
+    <nav class="nav" aria-label="Główna">
+      <a href="/pl/#games">Gry</a>
+      <a href="/pl/#featured-in">W mediach</a>
+      <a href="/pl/#about">O mnie</a>
+    </nav>
+    <div class="header-actions">
+      <a class="lang" href="/projects/infinity-gauntlet-testing/" hreflang="en" lang="en" aria-label="EN, English version">EN</a>
+      <a class="btn btn-accent btn-sm" href="/pl/#contact">Kontakt</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="project">
+  <div class="wrap">
+    <a class="back" href="/pl/#games"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Wszystkie projekty</a>
+    <header class="project-head">
+      <p class="feat-meta">Projekt solo</p>
+      <h1>Infinity Gauntlet Testing</h1>
+      <p class="project-pitch">Fanowska gra na Robloxie, w której używasz Rękawicy Nieskończoności przeciw NPC lub innym graczom, z PvP do włączania i wyłączania.</p>
+      <p class="feat-stack">Roblox / Roblox Studio / Luau</p>
+    </header>
+    <div class="project-media"><div class="window"><div class="project-cover"><img src="/assets/img/infinity-gauntlet-testing/cover.webp" alt="Infinity Gauntlet Testing" fetchpriority="high" decoding="async" width="1280" height="720"></div></div></div>
+    <div class="project-grid">
+      <div class="project-main">
+        <section class="block"><h2>Moja rola</h2><p>Twórca solo: przebudowałem grę od zera z w pełni własną rękawicą zamiast skopiowanych narzędzi.</p></section>
+        <section class="block"><h2>Wyzwanie</h2><p>Dać każdemu kamieniowi własną moc i wyraźny efekt, a wszystko obsługiwać z klawiatury.</p></section>
+        <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Pstryknięcie: cel rozsypuje się w pył część po części, z cząsteczkami popiołu.</li><li>Kamień pod każdym klawiszem: Czas zamienia cel w szkielet, Rzeczywistość w losowy przedmiot, Moc to mocny cios z odrzutem, Przestrzeń zrzuca meteoryt tam, gdzie celujesz, a Dusza wystrzeliwuje kulę energii.</li><li>Każdy kamień świeci na rękawicy własnym kolorem, z własną animacją i dźwiękiem.</li><li>Gamepassy na zatrzymanie czasu i zamianę w Thanosa, z okienkiem zakupu dla graczy, którzy ich jeszcze nie mają.</li><li>PvP jest opcjonalne: kamienie trafiają tylko graczy, którzy je włączyli.</li></ul></section>
+        
+        <section class="block code-block"><h2>Fragment kodu</h2><p>Serwerowa część rękawicy: klient wysyła klawisz i to, w co gracz celuje, a serwer sprawdza odnowienie, odpala animację i podświetla właściwy kamień. Ten fragment to początek pstryknięcia.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">infinity-gauntlet-testing.lua</span><span class="muted">Luau · pierwsze 40 z 400 linii</span></figcaption>
+        <div class="code-scroll"><pre><code><span class="c-fn">wait</span>()
+<span class="c-kw">local</span> plr = game.Players:<span class="c-fn">FindFirstChild</span>(script.Parent.Name)
+<span class="c-kw">local</span> Market = game:<span class="c-fn">GetService</span>(<span class="c-str">&quot;MarketplaceService&quot;</span>)
+<span class="c-kw">local</span> Vips = {<span class="c-str">&quot;Xerbss&quot;</span> <span class="c-com">--[[, plus two friends ]]}</span>
+plr.PlayerGui.PressKey.OnServerEvent:<span class="c-fn">Connect</span>(<span class="c-kw">function</span>(player,key,Target,Mhit)
+    <span class="c-kw">local</span> CanHit = <span class="c-kw">false</span>
+    <span class="c-com">--player</span>
+    <span class="c-kw">local</span> char = game.Workspace:<span class="c-fn">FindFirstChild</span>(player.Name)
+    <span class="c-kw">local</span> anim = char.Animation
+    <span class="c-kw">local</span> hum = char.Humanoid
+
+    <span class="c-com">--Stones</span>
+    <span class="c-kw">local</span> Ga = char:<span class="c-fn">WaitForChild</span>(<span class="c-str">&quot;Ga&quot;</span>)
+    <span class="c-kw">local</span> stone1 = Ga.stone1
+    <span class="c-kw">local</span> stone2 = Ga.Finger1.a1
+    <span class="c-kw">local</span> stone3 = Ga.Finger5.e1
+    <span class="c-kw">local</span> stone4 = Ga.Finger2.b1
+    <span class="c-kw">local</span> stone5 = Ga.Finger4.d1
+    <span class="c-kw">local</span> light = Ga.Maine.Light
+    <span class="c-kw">local</span> mainglove = Ga.Maine
+
+    <span class="c-com">-- Snap</span>
+    <span class="c-kw">if</span> key == <span class="c-str">&quot;e&quot;</span> <span class="c-kw">and</span> script.CanSnap.Value == <span class="c-kw">true</span> <span class="c-kw">then</span>
+        script.CanSnap.Value = <span class="c-kw">false</span>
+
+        anim.AnimationId = <span class="c-str">&quot;rbxassetid://8949724402&quot;</span>
+
+        <span class="c-fn">wait</span>()
+
+        <span class="c-kw">local</span> humanim = hum:<span class="c-fn">LoadAnimation</span>(anim)
+        humanim:<span class="c-fn">Play</span>()
+        script.Snap:<span class="c-fn">Play</span>()
+
+        light.Enabled = <span class="c-kw">true</span>
+        light.Color = Color3.<span class="c-fn">new</span>(<span class="c-num">1</span>, <span class="c-num">1</span>, <span class="c-num">1</span>)
+
+        stone1.Material = <span class="c-str">&quot;Neon&quot;</span>
+        stone2.Material = <span class="c-str">&quot;Neon&quot;</span>
+        stone3.Material = <span class="c-str">&quot;Neon&quot;</span>
+        stone4.Material = <span class="c-str">&quot;Neon&quot;</span></code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
+      </figure></section>
+      </div>
+      <aside class="project-side">
+        <section class="block"><h2>Wynik</h2><ul class="results" role="list"><li><span class="result-value">8</span><span class="result-label">mocy, każda pod osobnym klawiszem</span></li><li><span class="result-value">2</span><span class="result-label">gamepassy</span></li></ul></section>
+        
+        <section class="block"><h2>Technologie</h2><p class="tags">Roblox Studio, Luau, RemoteEvents, Game passes</p></section>
+      </aside>
+    </div>
+    
+    <section class="block"><h2>Zrzuty ekranu</h2><ul class="gallery" role="list"><li><a href="/assets/img/infinity-gauntlet-testing/shot-1.webp"><img src="/assets/img/infinity-gauntlet-testing/shot-1.webp" alt="Pstryknięcie: klasyczny awatar z Robloxa rozsypuje się w pył, jedna ręka już znika." width="768" height="418" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/infinity-gauntlet-testing/shot-2.webp"><img src="/assets/img/infinity-gauntlet-testing/shot-2.webp" alt="Rękawica Nieskończoności na ziemi ze świecącymi kamieniami, obok kupka pyłu." width="768" height="418" loading="lazy" decoding="async"></a></li></ul></section>
+    <nav class="pager" aria-label="Inne projekty">
+      <a href="/pl/projects/weapon-tycoon/"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Weapon Tycoon</a>
+      <a href="/pl/projects/every-second-you-get-older/">Every Second You Get Older <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>© 2026 Albert Cynarzewski</p>
+    <p><a href="mailto:albert2g07@gmail.com">albert2g07@gmail.com</a></p>
+    <p class="muted">Zbudowane ręcznie w HTML, CSS i odrobinie JavaScriptu.</p>
+  </div>
+</footer>
+</body>
+</html>

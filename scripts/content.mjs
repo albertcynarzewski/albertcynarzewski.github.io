@@ -546,6 +546,61 @@ export const projects = [
       ],
     },
   },
+  {
+    slug: "infinity-gauntlet-testing",
+    title: "Infinity Gauntlet Testing",
+    platforms: ["Roblox", "Roblox Studio", "Luau"],
+    dates: null,
+    team: false,
+    video: null,
+    cover: "/assets/img/infinity-gauntlet-testing/cover.webp",
+    stat: { en: "8 gauntlet powers", pl: "8 mocy rękawicy" },
+    links: [],
+    stack: ["Roblox Studio", "Luau", "RemoteEvents", "Game passes"],
+    gallery: [
+      { src: "/assets/img/infinity-gauntlet-testing/shot-1.webp", w: 768, h: 418, alt: { en: "The snap: a classic Roblox avatar crumbling into dust, one arm already fading away.", pl: "Pstryknięcie: klasyczny awatar z Robloxa rozsypuje się w pył, jedna ręka już znika." } },
+      { src: "/assets/img/infinity-gauntlet-testing/shot-2.webp", w: 768, h: 418, alt: { en: "The Infinity Gauntlet on the ground with its stones glowing, next to a pile of dust.", pl: "Rękawica Nieskończoności na ziemi ze świecącymi kamieniami, obok kupka pyłu." } },
+    ],
+    highlights: [],
+    codeNote: {
+      en: "The server side of the gauntlet: the client sends the key and what the player is aiming at, and the server checks the cooldown, plays the animation and lights up the right stone. This part is the start of the snap.",
+      pl: "Serwerowa część rękawicy: klient wysyła klawisz i to, w co gracz celuje, a serwer sprawdza odnowienie, odpala animację i podświetla właściwy kamień. Ten fragment to początek pstryknięcia.",
+    },
+    en: {
+      pitch: "A Roblox fan game where you wield the Infinity Gauntlet against NPCs or other players, with PvP you can turn on and off.",
+      role: "Solo developer: I rebuilt the game from scratch with a fully custom gauntlet instead of cloned tools.",
+      challenge:
+        "Give every stone its own power and a clear visual effect, all played from the keyboard.",
+      built: [
+        "The snap: the target fades into dust part by part, with ash particles.",
+        "A stone on each key: Time turns the target into a skeleton, Reality turns them into a random object, Power is a heavy knockback punch, Space drops a meteor where you aim, and Soul fires an energy ball.",
+        "Each stone lights up on the gauntlet in its own colour, with its own animation and sound.",
+        "Game passes for stopping time and turning into Thanos, with a purchase prompt for players who don't own them yet.",
+        "PvP is opt-in: the stones only hit players who have it turned on.",
+      ],
+      result: [
+        { value: "8", label: "powers, each on its own key" },
+        { value: "2", label: "game passes" },
+      ],
+    },
+    pl: {
+      pitch: "Fanowska gra na Robloxie, w której używasz Rękawicy Nieskończoności przeciw NPC lub innym graczom, z PvP do włączania i wyłączania.",
+      role: "Twórca solo: przebudowałem grę od zera z w pełni własną rękawicą zamiast skopiowanych narzędzi.",
+      challenge:
+        "Dać każdemu kamieniowi własną moc i wyraźny efekt, a wszystko obsługiwać z klawiatury.",
+      built: [
+        "Pstryknięcie: cel rozsypuje się w pył część po części, z cząsteczkami popiołu.",
+        "Kamień pod każdym klawiszem: Czas zamienia cel w szkielet, Rzeczywistość w losowy przedmiot, Moc to mocny cios z odrzutem, Przestrzeń zrzuca meteoryt tam, gdzie celujesz, a Dusza wystrzeliwuje kulę energii.",
+        "Każdy kamień świeci na rękawicy własnym kolorem, z własną animacją i dźwiękiem.",
+        "Gamepassy na zatrzymanie czasu i zamianę w Thanosa, z okienkiem zakupu dla graczy, którzy ich jeszcze nie mają.",
+        "PvP jest opcjonalne: kamienie trafiają tylko graczy, którzy je włączyli.",
+      ],
+      result: [
+        { value: "8", label: "mocy, każda pod osobnym klawiszem" },
+        { value: "2", label: "gamepassy" },
+      ],
+    },
+  },
 ];
 
 // Smaller cards. No separate pages.
@@ -563,13 +618,6 @@ export const more = [
     ],
     en: "A Unity aiming game for Android: set the angle and power, allow for the wind, and knock the enemies off their boats. Upgrade your raft between levels. AdMob mediation.",
     pl: "Gra celownicza w Unity na Androida: ustaw kąt i siłę, uwzględnij wiatr i strąć wrogów z ich łodzi. Między poziomami ulepszasz tratwę. Mediacja AdMob.",
-  },
-  {
-    title: "Infinity Gauntlet Testing",
-    tags: ["Roblox", "Luau", "Combat"],
-    links: [],
-    en: "A Roblox fan game where you use the Infinity Gauntlet on NPCs or other players, with PvP you can switch on and off. I rebuilt it from scratch with a custom gauntlet: the Time, Space, Power, Reality and Soul stones and the snap each on their own key, plus time stop and a Thanos form as game passes.",
-    pl: "Fanowska gra na Robloxie, w której używasz Rękawicy Nieskończoności na NPC lub innych graczach, z PvP do włączania i wyłączania. Przebudowałem ją od zera z własną rękawicą: Kamienie Czasu, Przestrzeni, Mocy, Rzeczywistości i Duszy oraz pstryknięcie, każde pod osobnym klawiszem, a do tego zatrzymanie czasu i forma Thanosa jako gamepassy.",
   },
   {
     title: "Grzybomapa",

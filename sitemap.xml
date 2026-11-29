@@ -96,4 +96,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/weapon-tycoon/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/weapon-tycoon/"/>
   </url>
+  <url>
+    <loc>https://albertcynarzewski.github.io/projects/infinity-gauntlet-testing/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/infinity-gauntlet-testing/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/infinity-gauntlet-testing/"/>
+  </url>
+  <url>
+    <loc>https://albertcynarzewski.github.io/pl/projects/infinity-gauntlet-testing/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/infinity-gauntlet-testing/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/infinity-gauntlet-testing/"/>
+  </url>
 </urlset>

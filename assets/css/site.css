@@ -263,6 +263,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 72px; }
 .about-text { display: flex; flex-direction: column; gap: 16px; max-width: 60ch; }
 .about-text h2, .about-skills h2 { margin-bottom: 8px; }
+.about-photo { width: 11rem; height: auto; border: 2px solid var(--line); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--accent); margin-bottom: 16px; }
 .about-skills dl { display: flex; flex-direction: column; }
 .skill-group { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--line); }
 .skill-group:last-child { border-bottom: 1px solid var(--line); }

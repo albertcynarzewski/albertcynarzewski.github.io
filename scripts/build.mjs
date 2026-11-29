@@ -265,6 +265,7 @@ function home(lang) {
     jobTitle: t.role,
     email: `mailto:${site.email}`,
     url: site.url,
+    image: `${site.url}/assets/img/albert.webp`,
     address: { "@type": "PostalAddress", addressLocality: "Bydgoszcz", addressCountry: "PL" },
     sameAs: [site.links.github, site.links.githubGames, site.links.linkedin, site.links.youtube],
   };
@@ -336,6 +337,7 @@ ${pressCards}
   <section id="about" class="section">
     <div class="wrap about">
       <div class="about-text">
+        <img class="about-photo" src="/assets/img/albert.webp" alt="${esc(site.name)}" width="480" height="600" loading="lazy" decoding="async">
         <h2>${t.aboutTitle}</h2>
         ${about[lang].map((p) => `<p>${esc(p)}</p>`).join("\n        ")}
       </div>

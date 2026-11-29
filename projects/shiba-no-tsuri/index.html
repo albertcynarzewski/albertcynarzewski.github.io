@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx26a4ls">
-<script src="/assets/js/site.js?v=mx26a4ls" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx26oh8a">
+<script src="/assets/js/site.js?v=mx26oh8a" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -68,7 +68,92 @@
         <section class="block"><h2>The challenge</h2><p>Ship a complete, polished mobile game alone, with real monetization and cloud saves, and get it through Google Play review.</p></section>
         <section class="block"><h2>What I built</h2><ul class="bullets"><li>Fishing gameplay and progression in Unity and C#.</li><li>In-app purchases with Unity IAP.</li><li>Cloud save through Google Play Games Services, so progress follows the player across devices.</li><li>Ad mediation set up to balance revenue against player experience.</li><li>Flat vector art style, store listing and trailer.</li></ul></section>
         
-        
+        <section class="block code-block"><h2>Code sample</h2><p>The reeling fight: holding while the fish pulls builds strain on the line, reeling while it rests is the safe move, and some fish spin or make long runs. Full strain snaps the line. The Steady Line purchase only slows the build-up.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">shiba-no-tsuri.cs</span><span class="muted">C# · lines 5–21, 220–279 of 280</span></figcaption>
+        <div class="code-scroll"><pre><code><span class="c-com">// Fish-fight pull/pause logic, plus a strain meter that can snap the line. The strain</span>
+<span class="c-com">// meter is about HOW you're fighting, not just physical distance:</span>
+<span class="c-com">//   - You pull (hold) while the fish pulls (not paused)  -&gt; strain RISES (fighting it</span>
+<span class="c-com">//     head-on is what actually risks the line, not distance).</span>
+<span class="c-com">//   - The fish pulls and you don't                        -&gt; strain RELAXES, unless the</span>
+<span class="c-com">//     line's already stretched out near FishingRod.maxLineLength (see lineRatio) - an</span>
+<span class="c-com">//     unresisted fish running with no line left to give IS dangerous.</span>
+<span class="c-com">//   - You pull while the fish is paused                   -&gt; the good state: strain falls</span>
+<span class="c-com">//     fast, and (see FishingRod) you're actually making real physical progress too.</span>
+<span class="c-com">//   - Neither is pulling                                  -&gt; nothing forcing it, gentle relax.</span>
+<span class="c-com">// Strain reaching 1 (full red) snaps the line (FishingRod.BreakLine) - no catch.</span>
+<span class="c-com">//</span>
+<span class="c-com">// Separately, CurrentPullStrength drives the physical tug in FishingRod.ApplyStruggleTug</span>
+<span class="c-com">// (the fish visibly dragging the hook back, compared directly against the rod's own real</span>
+<span class="c-com">// reelSpeed) - that's &quot;can you out-reel it,&quot; independent of this strain/snap risk from</span>
+<span class="c-com">// how you're fighting it. Small/common fish barely pull at all on either front; difficulty</span>
+<span class="c-com">// scales off Fish.sizeCategory and cashValue, no new per-fish fields needed.</span>
+
+<span class="c-com">// …</span>
+
+    <span class="c-kw">void</span> <span class="c-fn">Update</span>()
+    {
+        <span class="c-kw">if</span> (!active) <span class="c-kw">return</span>;
+
+        <span class="c-kw">bool</span> longRuns = Style == Fish.FightStyle.LongRuns;
+        <span class="c-kw">if</span> (pauseTimer &gt; 0f)
+        {
+            pauseTimer -= Time.deltaTime;
+        }
+        <span class="c-kw">else</span> <span class="c-kw">if</span> (Random.value &lt; pauseChancePerSecond * (longRuns ? longRunsPauseChanceMultiplier : 1f) * Time.deltaTime)
+        {
+            pauseTimer = Random.<span class="c-fn">Range</span>(pauseDurationRange.x, pauseDurationRange.y) * (longRuns ? longRunsPauseDurationMultiplier : 1f);
+            pullMultiplier = Random.<span class="c-fn">Range</span>(pauseMultiplierRange.x, pauseMultiplierRange.y);
+            isPaused = <span class="c-kw">true</span>;
+        }
+        <span class="c-kw">else</span>
+        {
+            pullMultiplier = 1f;
+            isPaused = <span class="c-kw">false</span>;
+        }
+
+        <span class="c-com">// Pointer, not Mouse - same reasoning as FishingRod: the reel-hold input has to</span>
+        <span class="c-com">// work identically for mouse and Android touch. Space doubles as reel input on</span>
+        <span class="c-com">// PC too, same as FishingRod's cast.</span>
+        <span class="c-kw">bool</span> holding = FishingRod.TestReelHeld
+            || (Pointer.current != <span class="c-kw">null</span> &amp;&amp; Pointer.current.press.isPressed)
+            || (Keyboard.current != <span class="c-kw">null</span> &amp;&amp; Keyboard.current.spaceKey.isPressed);
+        <span class="c-kw">bool</span> atLineEnd = lineRatio &gt;= lineEndRatio;
+
+        <span class="c-kw">float</span> delta;
+        <span class="c-kw">if</span> (holding &amp;&amp; !isPaused)
+            delta = strainRiseRate * Difficulty; <span class="c-com">// fighting it head-on - the actual risk</span>
+        <span class="c-kw">else</span> <span class="c-kw">if</span> (!holding &amp;&amp; !isPaused)
+            delta = atLineEnd ? strainRiseRate * Difficulty : -strainRelaxRate; <span class="c-com">// running free - safe unless there's no line left to give</span>
+        <span class="c-kw">else</span> <span class="c-kw">if</span> (holding) <span class="c-com">// holding &amp;&amp; isPaused</span>
+            delta = -strainGoodRelaxRate; <span class="c-com">// reeling during its rest - the good state</span>
+        <span class="c-kw">else</span>
+            delta = -strainRelaxRate; <span class="c-com">// neither pulling - nothing forcing it either way</span>
+
+        <span class="c-com">// Spin: rolls come at random, and reeling through one is the big strain risk -</span>
+        <span class="c-com">// regardless of whether it happened to also be mid-pause.</span>
+        <span class="c-kw">if</span> (Style == Fish.FightStyle.Spin)
+        {
+            <span class="c-kw">if</span> (spinTimer &gt; 0f) spinTimer -= Time.deltaTime;
+            <span class="c-kw">else</span> <span class="c-kw">if</span> (Random.value &lt; spinChancePerSecond * Time.deltaTime) spinTimer = Random.<span class="c-fn">Range</span>(spinDurationRange.x, spinDurationRange.y);
+        }
+        <span class="c-kw">if</span> (holding &amp;&amp; IsSpinning)
+            delta = strainRiseRate * Difficulty * spinStrainMultiplier;
+        <span class="c-kw">if</span> (FishIsDead)
+            delta = -strainGoodRelaxRate; <span class="c-com">// nothing pulling back any more - the bar just eases off</span>
+        <span class="c-kw">if</span> (delta &gt; 0f &amp;&amp; IAPManager.<span class="c-fn">Active</span>(IAPManager.Perk.EasyReel))
+            delta *= steadyLineStrainMultiplier; <span class="c-com">// only slows the build-up - relaxing stays the same</span>
+
+        strain = Mathf.<span class="c-fn">Clamp01</span>(strain + delta * Time.deltaTime);
+
+        <span class="c-kw">if</span> (markerRt != <span class="c-kw">null</span>) markerRt.anchoredPosition = <span class="c-kw">new</span> <span class="c-fn">Vector2</span>(strain * barSize.x, 0f);
+
+        <span class="c-kw">if</span> (strain &gt;= 1f)
+            FishingRod.Instance?.<span class="c-fn">BreakLine</span>(<span class="c-str">&quot;strain&quot;</span>);
+    }</code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Full script available on request.</p>
+      </figure></section>
       </div>
       <aside class="project-side">
         <section class="block"><h2>Result</h2><ul class="results" role="list"><li><span class="result-value">Live</span><span class="result-label">on Google Play</span></li><li><span class="result-value">1 person</span><span class="result-label">built all of it</span></li></ul></section>

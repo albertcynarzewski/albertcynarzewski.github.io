@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx26a4ls">
-<script src="/assets/js/site.js?v=mx26a4ls" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx26oh8a">
+<script src="/assets/js/site.js?v=mx26oh8a" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -68,7 +68,101 @@
         <section class="block"><h2>The challenge</h2><p>Make slingshot physics feel satisfying on a phone screen, and market a small game with no budget.</p></section>
         <section class="block"><h2>What I built</h2><ul class="bullets"><li>2D slingshot aiming and physics in Unity.</li><li>Ad mediation with AdMob and LevelPlay.</li><li>Official trailer, plus “Doctor Pigeon recommends”, a 1950s-style parody ad I filmed and edited.</li></ul></section>
         
-        
+        <section class="block code-block"><h2>Code sample</h2><p>From the slingshot script: the aim assist dots use the same launch speed and gravity as the real shot, so they show where the cat will actually fly. Below that, the next cats in line find a path over walls on their way to the slingshot.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">cats-vs-dogs.cs</span><span class="muted">C# · lines 222–257, 418–467 of 468</span></figcaption>
+        <div class="code-scroll"><pre><code>    <span class="c-kw">void</span> <span class="c-fn">ShowAimAssist</span>(Vector2 pullback)
+    {
+        <span class="c-kw">if</span> (pointsFolder == <span class="c-kw">null</span>)
+            pointsFolder = GameObject.<span class="c-fn">Find</span>(<span class="c-str">&quot;Points&quot;</span>) ?? <span class="c-kw">new</span> <span class="c-fn">GameObject</span>(<span class="c-str">&quot;Points&quot;</span>);
+
+        <span class="c-kw">while</span> (aimPoints.Count &lt; AimPointCount)
+        {
+            <span class="c-kw">if</span> (aimPointPrefab == <span class="c-kw">null</span>) <span class="c-kw">break</span>;
+            GameObject p = <span class="c-fn">Instantiate</span>(aimPointPrefab);
+            p.transform.<span class="c-fn">SetParent</span>(pointsFolder.transform);
+            aimPoints.<span class="c-fn">Add</span>(p);
+        }
+
+        Vector2 startPos = CurrentBird.transform.position;
+        Vector2 velocity = pullback * ShootPower;
+
+        <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; AimPointCount; i++)
+        {
+            <span class="c-kw">if</span> (i &gt;= aimPoints.Count) <span class="c-kw">break</span>;
+            <span class="c-kw">float</span> t = AimTimeStep * (i + <span class="c-num">1</span>);
+            Vector2 pos = startPos + velocity * t + <span class="c-num">0</span>.5f * Physics2D.gravity * t * t;
+
+            GameObject point = aimPoints[i];
+            <span class="c-kw">if</span> (point == <span class="c-kw">null</span>) <span class="c-kw">continue</span>;
+            point.transform.position = pos;
+            point.transform.localScale = Vector3.one * AimPointScale;
+
+            SpriteRenderer sr = point.GetComponent&lt;SpriteRenderer&gt;();
+            <span class="c-kw">if</span> (sr != <span class="c-kw">null</span>) sr.color = AimPointColor;
+
+            point.<span class="c-fn">SetActive</span>(<span class="c-kw">true</span>);
+        }
+
+        <span class="c-kw">for</span> (<span class="c-kw">int</span> i = AimPointCount; i &lt; aimPoints.Count; i++)
+            <span class="c-kw">if</span> (aimPoints[i] != <span class="c-kw">null</span>) aimPoints[i].<span class="c-fn">SetActive</span>(<span class="c-kw">false</span>);
+    }
+
+<span class="c-com">// …</span>
+
+    List&lt;Vector3&gt; <span class="c-fn">BuildWallAvoidingPath</span>(Vector3 from, Vector3 to,
+        <span class="c-kw">float</span> halfW, <span class="c-kw">float</span> halfH)
+    {
+        LayerMask groundLayer = LayerMask.<span class="c-fn">GetMask</span>(<span class="c-str">&quot;Ground&quot;</span>);
+        List&lt;Vector3&gt; waypoints = <span class="c-kw">new</span> List&lt;Vector3&gt;();
+
+        <span class="c-kw">float</span> dir = Mathf.<span class="c-fn">Sign</span>(to.x - from.x);
+
+        <span class="c-kw">if</span> (Mathf.<span class="c-fn">Approximately</span>(dir, 0f))
+        {
+            waypoints.<span class="c-fn">Add</span>(to);
+            <span class="c-kw">return</span> waypoints;
+        }
+
+        <span class="c-kw">float</span> scanStep = <span class="c-num">0</span>.25f * dir;
+        <span class="c-kw">float</span> scanX = from.x + scanStep;
+        <span class="c-kw">float</span> endX = to.x;
+        <span class="c-kw">float</span> destGroundY = levelControler.<span class="c-fn">SampleGroundY</span>(endX, halfH);
+
+        <span class="c-kw">bool</span> wasOnWall = <span class="c-kw">false</span>;
+
+        <span class="c-kw">while</span> ((dir &gt; 0f &amp;&amp; scanX &lt; endX) || (dir &lt; 0f &amp;&amp; scanX &gt; endX))
+        {
+            RaycastHit2D hit = Physics2D.<span class="c-fn">Raycast</span>(
+                <span class="c-kw">new</span> <span class="c-fn">Vector2</span>(scanX, from.y + 20f),
+                Vector2.down, 30f, groundLayer);
+
+            <span class="c-kw">if</span> (hit.collider != <span class="c-kw">null</span>)
+            {
+                <span class="c-kw">float</span> surfaceY = hit.point.y + halfH;
+                <span class="c-kw">bool</span> isRaised = surfaceY &gt; destGroundY + <span class="c-num">0</span>.15f;
+
+                <span class="c-kw">if</span> (isRaised &amp;&amp; !wasOnWall)
+                {
+                    waypoints.<span class="c-fn">Add</span>(<span class="c-kw">new</span> <span class="c-fn">Vector3</span>(scanX, surfaceY, 0f));
+                    wasOnWall = <span class="c-kw">true</span>;
+                }
+                <span class="c-kw">else</span> <span class="c-kw">if</span> (!isRaised &amp;&amp; wasOnWall)
+                {
+                    waypoints.<span class="c-fn">Add</span>(<span class="c-kw">new</span> <span class="c-fn">Vector3</span>(scanX, surfaceY, 0f));
+                    wasOnWall = <span class="c-kw">false</span>;
+                }
+            }
+
+            scanX += scanStep;
+        }
+
+        waypoints.<span class="c-fn">Add</span>(to);
+        <span class="c-kw">return</span> waypoints;
+    }</code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Full script available on request.</p>
+      </figure></section>
       </div>
       <aside class="project-side">
         <section class="block"><h2>Result</h2><ul class="results" role="list"><li><span class="result-value">Live</span><span class="result-label">on Google Play</span></li><li><span class="result-value">1.7K</span><span class="result-label">views on the official trailer</span></li></ul></section>

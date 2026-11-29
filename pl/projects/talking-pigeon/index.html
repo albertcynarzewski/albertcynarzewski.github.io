@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx26a4ls">
-<script src="/assets/js/site.js?v=mx26a4ls" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx26oh8a">
+<script src="/assets/js/site.js?v=mx26oh8a" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -68,7 +68,104 @@
         <section class="block"><h2>Wyzwanie</h2><p>Zamienić prosty pomysł, gołębia, który odpowiada, w aplikację, do której ludzie wracają.</p></section>
         <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Nagrywa twój głos i odtwarza go jako gołąb, z efektami głosu.</li><li>Przycisk dźwięków i tryb pytań, w którym gołąb ci odpowiada.</li><li>Reakcje na dotyk: szturchnij gołębia w brzuch albo szyję, a zareaguje.</li><li>Strona w sklepie, zrzuty ekranu i pionowy zwiastun na YouTube Shorts.</li></ul></section>
         <section class="block"><h2>Recenzje graczy</h2><ul class="quotes" role="list"><li><blockquote lang="en">“Pigeon told me that the capital of france was russia, best game ever”</blockquote></li><li><blockquote lang="en">“I loved it, super funny!”</blockquote></li><li><blockquote lang="en">“This is a fantastic app, it changed my life!”</blockquote></li></ul><p class="muted">Recenzje na 5 gwiazdek w Google Play, cytowane w oryginale.</p></section>
-        
+        <section class="block code-block"><h2>Fragment kodu</h2><p>Z głównego skryptu gołębia: słucha mikrofonu, najpierw mierzy szum tła w pokoju, a dźwięk uznaje za mowę dopiero, gdy przez około 50 ms jest głośniejszy od tego poziomu, więc kliknięcie czy stuknięcie go nie uruchomi. 1,2 sekundy ciszy kończy nagranie.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">talking-pigeon.cs</span><span class="muted">C# · linie 385–476 z 477</span></figcaption>
+        <div class="code-scroll"><pre><code>    <span class="c-kw">void</span> <span class="c-fn">UpdateListening</span>()
+    {
+        <span class="c-kw">if</span> (!Microphone.<span class="c-fn">IsRecording</span>(<span class="c-kw">null</span>))
+        {
+            Debug.<span class="c-fn">Log</span>(<span class="c-str">&quot;[Pigeon] Max record time reached — stopping.&quot;</span>);
+            <span class="c-fn">StopListening</span>();
+            <span class="c-kw">return</span>;
+        }
+
+        <span class="c-kw">int</span> pos = Microphone.<span class="c-fn">GetPosition</span>(<span class="c-kw">null</span>);
+        <span class="c-kw">int</span> channels = _micClip.channels;
+        <span class="c-kw">int</span> sampleFrames = _micSamples.Length / channels;
+        <span class="c-kw">int</span> totalFrames = _micClip.samples;
+
+        <span class="c-kw">if</span> (pos &lt; sampleFrames) <span class="c-kw">return</span>;
+
+        <span class="c-com">// Wait 2 frames after pos becomes valid for FMOD buffer to be ready</span>
+        <span class="c-kw">if</span> (_listenReadyFrame &lt; <span class="c-num">0</span>) { _listenReadyFrame = Time.frameCount; <span class="c-kw">return</span>; }
+        <span class="c-kw">if</span> (Time.frameCount &lt;= _listenReadyFrame + <span class="c-num">2</span>) <span class="c-kw">return</span>;
+
+        <span class="c-kw">int</span> offset = pos - sampleFrames;
+        <span class="c-kw">if</span> (offset &lt; <span class="c-num">0</span> || offset + sampleFrames &gt; totalFrames) <span class="c-kw">return</span>;
+
+        _micClip.<span class="c-fn">GetData</span>(_micSamples, offset);
+
+        <span class="c-kw">float</span> rms = 0f;
+        <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; _micSamples.Length; i++)
+            rms += _micSamples[i] * _micSamples[i];
+        rms = Mathf.<span class="c-fn">Sqrt</span>(rms / _micSamples.Length);
+
+        <span class="c-com">// Low-pass the energy signal itself before gating on it — raw per-chunk RMS is</span>
+        <span class="c-com">// spiky (a single click/pop chunk reads as loud as real speech), so smoothing it</span>
+        <span class="c-com">// first is standard VAD practice and makes both calibration and the threshold</span>
+        <span class="c-com">// check react to sustained level rather than one noisy sample.</span>
+        _smoothedRms = _smoothedRms &lt;= 0f ? rms : Mathf.<span class="c-fn">Lerp</span>(_smoothedRms, rms, <span class="c-num">0</span>.5f);
+        rms = _smoothedRms;
+
+        <span class="c-com">// Calibrate noise floor over a fixed real-time window (not frame count — frame</span>
+        <span class="c-com">// count made calibration length device/framerate-dependent). Track the quietest</span>
+        <span class="c-com">// chunk seen rather than the average, since kids often start talking immediately</span>
+        <span class="c-com">// on button press; a min-based floor stays accurate even if early chunks catch</span>
+        <span class="c-com">// the start of speech, as long as any chunk in the window lands in a word gap.</span>
+        <span class="c-kw">if</span> (!_calibrationDone)
+        {
+            _calibrationRmsMin = Mathf.<span class="c-fn">Min</span>(_calibrationRmsMin, rms);
+            _calibrationTime += Time.deltaTime;
+            <span class="c-kw">const</span> <span class="c-kw">float</span> calibrationDuration = <span class="c-num">0</span>.3f;
+            <span class="c-kw">if</span> (_calibrationTime &gt;= calibrationDuration)
+            {
+                _dynamicThreshold = Mathf.<span class="c-fn">Max</span>(silenceThreshold, _calibrationRmsMin * 3f);
+                _calibrationDone = <span class="c-kw">true</span>;
+                Debug.<span class="c-fn">Log</span>($<span class="c-str">&quot;[Pigeon] Mic calibrated — noise floor: {_calibrationRmsMin:F5}, speech threshold: {_dynamicThreshold:F5}&quot;</span>);
+            }
+            <span class="c-kw">return</span>;
+        }
+
+        <span class="c-kw">if</span> (rms &gt; _dynamicThreshold)
+        {
+            <span class="c-kw">if</span> (!_gotSpeech)
+            {
+                <span class="c-kw">if</span> (_aboveThresholdTime &lt;= 0f)
+                    _streakStartPos = pos;
+
+                <span class="c-com">// Require ~50ms of sustained volume before committing to &quot;speech&quot; so a</span>
+                <span class="c-com">// single click/pop chunk can't falsely trigger Yes/No or clip a Repeat take.</span>
+                _aboveThresholdTime += Time.deltaTime;
+                <span class="c-kw">const</span> <span class="c-kw">float</span> confirmDuration = <span class="c-num">0</span>.05f;
+                <span class="c-kw">if</span> (_aboveThresholdTime &gt;= confirmDuration)
+                {
+                    <span class="c-com">// 100ms pre-roll so the attack of the word isn't clipped</span>
+                    <span class="c-kw">int</span> preRoll = _micClip.frequency / <span class="c-num">10</span>;
+                    _speechStartSample = Mathf.<span class="c-fn">Max</span>(<span class="c-num">0</span>, _streakStartPos - preRoll);
+                    _gotSpeech = <span class="c-kw">true</span>;
+                    Debug.<span class="c-fn">Log</span>($<span class="c-str">&quot;[Pigeon] Speech detected at sample {_speechStartSample}.&quot;</span>);
+                }
+            }
+            _silenceTimer = 0f;
+        }
+        <span class="c-kw">else</span>
+        {
+            _aboveThresholdTime = 0f;
+            <span class="c-kw">if</span> (_gotSpeech)
+            {
+                _silenceTimer += Time.deltaTime;
+                <span class="c-kw">if</span> (_silenceTimer &gt;= silenceDuration)
+                {
+                    Debug.<span class="c-fn">Log</span>(<span class="c-str">&quot;[Pigeon] Silence detected — done listening.&quot;</span>);
+                    <span class="c-fn">StopListening</span>();
+                }
+            }
+        }
+    }</code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
+      </figure></section>
       </div>
       <aside class="project-side">
         <section class="block"><h2>Wynik</h2><ul class="results" role="list"><li><span class="result-value">6,5 tys.+</span><span class="result-label">pobrań w Google Play</span></li><li><span class="result-value">1,8 tys.</span><span class="result-label">aktywnych użytkowników miesięcznie</span></li><li><span class="result-value">7</span><span class="result-label">recenzji na 5 gwiazdek</span></li></ul></section>

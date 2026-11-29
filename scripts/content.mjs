@@ -258,6 +258,11 @@ export const projects = [
       "This is a fantastic app, it changed my life!",
     ],
     highlights: [],
+    codeParts: [[385, 476]],
+    codeNote: {
+      en: "From the pigeon's main script: it listens to the microphone, first measures the room's background noise, and only counts sound as speech once it stays above that level for about 50 ms, so a click or a bump doesn't set it off. 1.2 seconds of quiet ends the recording.",
+      pl: "Z głównego skryptu gołębia: słucha mikrofonu, najpierw mierzy szum tła w pokoju, a dźwięk uznaje za mowę dopiero, gdy przez około 50 ms jest głośniejszy od tego poziomu, więc kliknięcie czy stuknięcie go nie uruchomi. 1,2 sekundy ciszy kończy nagranie.",
+    },
     en: {
       pitch: "A talking pigeon for Android that repeats what you say. My most downloaded app.",
       role: "Solo developer: design, code, audio, publishing and the trailer. The 3D pigeon started as free models that I edited in Blender.",
@@ -315,6 +320,11 @@ export const projects = [
       { src: "/assets/img/shiba-no-tsuri/shot-4.webp", w: 1280, h: 720, alt: { en: "A school of fish near the lake bed, by the fishing line.", pl: "Ławica ryb przy dnie jeziora, obok żyłki." } },
     ],
     highlights: [],
+    codeParts: [[5, 21], [220, 279]],
+    codeNote: {
+      en: "The reeling fight: holding while the fish pulls builds strain on the line, reeling while it rests is the safe move, and some fish spin or make long runs. Full strain snaps the line. The Steady Line purchase only slows the build-up.",
+      pl: "Walka przy zwijaniu: trzymanie, gdy ryba ciągnie, napina żyłkę, zwijanie, gdy odpoczywa, jest bezpieczne, a niektóre ryby się kręcą albo robią długie odjazdy. Pełne napięcie zrywa żyłkę. Zakup Steady Line tylko spowalnia narastanie napięcia.",
+    },
     en: {
       pitch: "A Japanese-themed fishing game starring a Shiba Inu, in minimalist flat vector art.",
       role: "Everything, solo: design, code, art, audio, monetization, publishing and the trailer.",
@@ -373,6 +383,11 @@ export const projects = [
       { src: "/assets/img/cats-vs-dogs/shot-5.webp", w: 1280, h: 575, alt: { en: "Dogs float on red balloons above glass blocks.", pl: "Psy unoszą się na czerwonych balonach nad szklanymi blokami." } },
     ],
     highlights: [],
+    codeParts: [[222, 257], [418, 467]],
+    codeNote: {
+      en: "From the slingshot script: the aim assist dots use the same launch speed and gravity as the real shot, so they show where the cat will actually fly. Below that, the next cats in line find a path over walls on their way to the slingshot.",
+      pl: "Ze skryptu procy: kropki celowania liczą tor z tą samą prędkością i grawitacją co prawdziwy strzał, więc pokazują, gdzie kot naprawdę poleci. Niżej kolejne koty w kolejce szukają drogi przez ściany w drodze do procy.",
+    },
     en: {
       pitch: "A 2D slingshot physics game: cats against dogs.",
       role: "Everything, solo: design, code, art, monetization, publishing, the trailer and a parody ad.",

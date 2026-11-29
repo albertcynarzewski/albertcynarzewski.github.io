@@ -167,12 +167,17 @@ export const projects = [
     dates: "2023–2025",
     team: true,
     video: "3F3zbz0u2dE",
-    frame: "hq2", // the home page shows this gameplay frame (YouTube hq1/hq2/hq3), since the hero already uses the thumbnail
-    cover: null,
+    cover: "/assets/img/every-second-you-get-older/shot-1.webp",
     stat: { en: "~100M visits", pl: "~100 mln wizyt" },
     links: [{ kind: "video", url: "https://youtu.be/3F3zbz0u2dE" }],
     stack: ["Roblox Studio", "Luau", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
-    gallery: [],
+    gallery: [
+      { src: "/assets/img/every-second-you-get-older/shot-1.webp", w: 1280, h: 720, alt: { en: "The same avatar at age 2, age 99, and a hidden final form marked with question marks.", pl: "Ten sam awatar w wieku 2 i 99 lat oraz ukryta ostatnia forma oznaczona znakami zapytania." } },
+      { src: "/assets/img/every-second-you-get-older/shot-2.webp", w: 1280, h: 720, alt: { en: "The age-2 avatar on a playground swing, holding a teddy bear.", pl: "Dwuletni awatar na huśtawce na placu zabaw, z pluszowym misiem." } },
+      { src: "/assets/img/every-second-you-get-older/shot-3.webp", w: 1280, h: 720, alt: { en: "A young avatar with a propeller cap looks along a narrow beam towards a golden trophy.", pl: "Młody awatar w czapce z śmigłem patrzy po wąskiej belce w stronę złotego trofeum." } },
+      { src: "/assets/img/every-second-you-get-older/shot-4.webp", w: 1280, h: 720, alt: { en: "The age-99 avatar with a cane and long beard in front of a fountain, next to the obby and spinner levels.", pl: "99-letni awatar z laską i długą brodą przed fontanną, obok poziomów obby i spinner." } },
+      { src: "/assets/img/every-second-you-get-older/shot-5.webp", w: 1280, h: 720, alt: { en: "The old avatar gets knocked by a red spinning bar.", pl: "Stary awatar dostaje czerwoną obracającą się belką." } },
+    ],
     highlights: [],
     en: {
       pitch: "A Roblox game where your avatar gets older every second. Challenges, wins and rebirths.",

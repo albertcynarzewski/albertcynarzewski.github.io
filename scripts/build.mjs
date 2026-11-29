@@ -85,10 +85,10 @@ const icon = {
   back: `<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
-function ytThumb(id, alt, { eager = false, frame = "hqdefault" } = {}) {
+function ytThumb(id, alt, { eager = false } = {}) {
   return `<picture>
-      <source type="image/webp" srcset="https://i.ytimg.com/vi_webp/${id}/${frame}.webp">
-      <img src="https://i.ytimg.com/vi/${id}/${frame}.jpg" alt="${esc(alt)}" width="480" height="360" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      <source type="image/webp" srcset="https://i.ytimg.com/vi_webp/${id}/hqdefault.webp">
+      <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(alt)}" width="480" height="360" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
     </picture>`;
 }
 
@@ -104,7 +104,7 @@ function liteYT(id, title, t, opts = {}) {
 
 function cover(p, lang, eager = false) {
   if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="1280" height="720">`;
-  if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`, { frame: p.frame });
+  if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`);
   return "";
 }
 

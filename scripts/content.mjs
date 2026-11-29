@@ -62,6 +62,7 @@ export const ui = {
     pressLead: "Big creators played my games on their channels.",
     aboutTitle: "About",
     skillsTitle: "Skills",
+    certsTitle: "Certificates",
     contactTitle: "Contact",
     contactLead: "Open to Unity, game developer and mobile roles in Bydgoszcz or remote. Email is fastest.",
     copy: "Copy",
@@ -126,6 +127,7 @@ export const ui = {
     pressLead: "Duzi twórcy grali w moje gry na swoich kanałach.",
     aboutTitle: "O mnie",
     skillsTitle: "Umiejętności",
+    certsTitle: "Certyfikaty",
     contactTitle: "Kontakt",
     contactLead: "Szukam pracy jako Unity / game developer / mobile, w Bydgoszczy lub zdalnie. Najszybciej przez e-mail.",
     copy: "Kopiuj",
@@ -1074,5 +1076,22 @@ export const skills = [
       en: ["Photoshop", "Pixel art", "Blender", "Premiere Pro", "Ableton", "Sound design"],
       pl: ["Photoshop", "Pixel art", "Blender", "Premiere Pro", "Ableton", "Sound design"],
     },
+  },
+];
+
+// Certificates under Skills. `url` is optional; add the rest when Albert sends the links.
+export const certs = [
+  {
+    en: "English", pl: "Angielski",
+    items: [{ name: { en: "EF SET: C1 Advanced, 64/100", pl: "EF SET: C1 (zaawansowany), 64/100" }, url: "https://cert.efset.org/en/Wm1C9P" }],
+  },
+  { en: "Google", pl: "Google", items: [{ name: "Google Skills: Introduction to Generative AI" }] },
+  {
+    en: "Anthropic Academy (12)", pl: "Anthropic Academy (12)",
+    items: [
+      "Claude 101", "Claude Code 101", "Claude Platform 101", "Introduction to Claude Cowork", "Claude Code in Action",
+      "AI Fluency: Framework & Foundations", "Building with the Claude API", "Introduction to Model Context Protocol",
+      "Introduction to agent skills", "Introduction to subagents", "AI Fluency for Builders", "AI Fluency for Creative Work",
+    ].map((name) => ({ name })),
   },
 ];

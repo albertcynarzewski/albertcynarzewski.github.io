@@ -5,7 +5,7 @@
 import { writeFileSync, mkdirSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { site, ui, projects, more, press, about, skills } from "./content.mjs";
+import { site, ui, projects, more, press, about, skills, certs } from "./content.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANGS = ["en", "pl"];
@@ -172,6 +172,7 @@ function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="stylesheet" href="/assets/css/site.css?v=${CSS_VER}">
 <script src="/assets/js/site.js?v=${CSS_VER}" defer></script>
+<script src="/assets/js/pigeon.js?v=${CSS_VER}" defer></script>
 </head>`;
 }
 
@@ -276,6 +277,16 @@ function home(lang) {
     .map((g) => `<div class="skill-group"><dt>${esc(g[lang])}</dt><dd>${pick(g.items, lang).map(esc).join(", ")}</dd></div>`)
     .join("\n");
 
+  const certGroups = certs
+    .map((g) => {
+      const items = g.items.map((c) => {
+        const name = esc(typeof c.name === "string" ? c.name : c.name[lang]);
+        return c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${name}</a>` : name;
+      });
+      return `<div class="skill-group"><dt>${esc(g[lang])}</dt><dd>${items.join(", ")}</dd></div>`;
+    })
+    .join("\n");
+
   const contactLinks = [
     ["Studio", site.links.studio, "piegeon.de"],
     ...(site.links.itch ? [["itch.io", site.links.itch, site.links.itch.replace(/^https?:\/\//, "").replace(/\/$/, "")]] : []),
@@ -373,6 +384,10 @@ ${pressCards}
         <h2>${t.skillsTitle}</h2>
         <dl>
         ${skillGroups}
+        </dl>
+        <h2>${t.certsTitle}</h2>
+        <dl>
+        ${certGroups}
         </dl>
       </div>
     </div>

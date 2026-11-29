@@ -274,6 +274,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .skill-group:last-child { border-bottom: 1px solid var(--line); }
 .skill-group dt { font-weight: 800; }
 .skill-group dd { color: var(--muted); }
+.about-skills dl + h2 { margin-top: 40px; }
+.skill-group dd a { color: var(--text); text-underline-offset: 3px; }
+.skill-group dd a:hover { color: var(--accent); }
 @media (max-width: 900px) { .about { grid-template-columns: minmax(0, 1fr); gap: 56px; } }
 @media (max-width: 520px) { .skill-group { grid-template-columns: minmax(0, 1fr); } }
 
@@ -302,6 +305,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .footer-inner a { color: var(--text); text-decoration: none; }
 .footer-inner a:hover { color: var(--accent); }
 @media (max-width: 600px) { .footer-inner { flex-direction: column; } .footer-inner .muted { margin-left: 0; } }
+
+/* ---------- hidden pigeon minigame ---------- */
+.site-footer, .header-inner { position: relative; }
+.pigeon-walker { position: absolute; left: 0; bottom: 100%; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; }
+.pigeon-walker.on-top { bottom: 0; }
+.pigeon-walker.flying { position: fixed; top: 0; bottom: auto; z-index: 55; pointer-events: none; }
+.pigeon-walker canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.pigeon-walker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pigeon-walker.hop canvas { animation: pg-hop .7s ease-out; }
+@keyframes pg-hop { 30% { translate: 0 -12px; } 60% { translate: 0 -6px; } }
+.pg-overlay { position: fixed; inset: 0; z-index: 1000; background: #4fa9dc; clip-path: circle(0 at var(--cx) var(--cy)); transition: clip-path .6s cubic-bezier(.7, 0, .3, 1); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pg-overlay.open { clip-path: circle(150vmax at var(--cx) var(--cy)); }
+.pg-overlay canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.pg-btn { position: absolute; padding: 0; border: 0; background: none center / 100% 100% no-repeat; image-rendering: pixelated; cursor: pointer; }
+.pg-btn:active { translate: 0 2px; }
+.pg-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media print { .pigeon-walker { display: none; } }
 
 /* ---------- project page ---------- */
 .project { padding-block: 28px 96px; }

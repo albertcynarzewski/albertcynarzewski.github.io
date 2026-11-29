@@ -193,9 +193,7 @@ function footer(lang) {
 
 function home(lang) {
   const t = ui[lang];
-  const reel = site.hero.showreel;
-  const heroVideo = reel || site.hero.fallbackVideo;
-  const heroCaption = reel ? t.showreelCaption : t.heroVideoCaption;
+  const heroHref = pageUrl(lang, "/projects/every-second-you-get-older/");
 
   const featured = projects
     .map((p) => {
@@ -295,15 +293,15 @@ ${header(lang, "/", true)}
         <div class="window">
           <div class="screen-bar" aria-hidden="true">
             <span class="dots"><i></i><i></i><i></i></span>
-            <span class="screen-title">${reel ? "Showreel" : "Every Second You Get Older"}</span>
+            <span class="screen-title">Every Second You Get Older</span>
             <span class="hud-age">${t.hudAge} <b data-age>+0s</b></span>
           </div>
-          ${liteYT(heroVideo, heroCaption, t, { eager: true })}
+          <a class="hero-shot" href="${heroHref}"><img src="/assets/img/every-second-you-get-older/shot-1.webp" alt="${esc(t.heroAlt)}" width="1280" height="720" fetchpriority="high" decoding="async"></a>
           <ul class="hud" role="list" aria-label="${lang === "en" ? "Highlights" : "Najważniejsze liczby"}">
             ${t.stats.map((s) => `<li><span class="hud-value">${esc(s.value)}</span><span class="hud-label">${esc(s.label)}</span></li>`).join("\n            ")}
           </ul>
         </div>
-        <figcaption class="muted">${esc(heroCaption)}</figcaption>
+        <figcaption class="muted">${esc(t.heroCaption)} <a class="text-link" href="${heroHref}">${t.viewProject}</a></figcaption>
       </figure>
     </div>
   </section>

@@ -156,6 +156,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hud-age { margin-left: auto; white-space: nowrap; }
 .hud-age b { color: var(--accent); font-variant-numeric: tabular-nums; display: inline-block; min-width: 4.5ch; text-align: right; }
 .window .yt { border-radius: 0; }
+.hero-shot { display: block; }
+.hero-shot img { display: block; width: 100%; height: auto; }
 
 /* HUD strip under the hero video: the headline numbers */
 .hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface-2); border-top: 2px solid var(--line); }

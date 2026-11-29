@@ -3,7 +3,6 @@
 //
 // Optional fields are simply left out until you have them. The build hides
 // anything that is missing, so nothing half-finished shows on the live site:
-//   - hero.showreel: YouTube ID of your showreel (until then the hero shows the Tyler & Snowi video)
 //   - assets/cv-en.pdf / assets/cv-pl.pdf: the "Download CV" button appears once the file exists
 //   - project.cover: path to a WebP thumbnail, e.g. "/assets/img/shiba/cover.webp"
 //   - project.gallery: list of { src, alt } WebP screenshots
@@ -27,8 +26,6 @@ export const site = {
     playDev: "https://play.google.com/store/apps/dev?id=8822070114594190568",
   },
   hero: {
-    showreel: null,
-    fallbackVideo: "3F3zbz0u2dE",
   },
 };
 
@@ -49,8 +46,8 @@ export const ui = {
     downloadCv: "Download CV",
     contact: "Contact",
     location: "Based in Bydgoszcz, Poland. Open to remote work.",
-    heroVideoCaption: "Tyler & Snowi playing Every Second You Get Older, the Roblox game I led. 4M+ views.",
-    showreelCaption: "Showreel",
+    heroCaption: "Every Second You Get Older, the Roblox game I led: your avatar gets older every second.",
+    heroAlt: "The same Roblox avatar at age 2, age 99, and a hidden final form marked with question marks.",
     stats: [
       { value: "100M+", label: "visits on the Roblox game I led" },
       { value: "4", label: "games shipped on Google Play" },
@@ -112,8 +109,8 @@ export const ui = {
     downloadCv: "Pobierz CV",
     contact: "Kontakt",
     location: "Bydgoszcz. Również praca zdalna.",
-    heroVideoCaption: "Tyler & Snowi grają w Every Second You Get Older, grę na Robloxie, którą prowadziłem. Ponad 4 mln wyświetleń.",
-    showreelCaption: "Showreel",
+    heroCaption: "Every Second You Get Older, gra na Robloxie, którą prowadziłem: twój awatar starzeje się co sekundę.",
+    heroAlt: "Ten sam awatar z Robloxa w wieku 2 i 99 lat oraz ukryta ostatnia forma oznaczona znakami zapytania.",
     stats: [
       { value: "100 mln+", label: "wizyt w grze na Robloxie, którą prowadziłem" },
       { value: "4", label: "gry wydane w Google Play" },
@@ -171,7 +168,7 @@ export const projects = [
     dates: "2023–2025",
     team: true,
     video: "3F3zbz0u2dE",
-    cover: "/assets/img/every-second-you-get-older/shot-1.webp",
+    cover: "/assets/img/every-second-you-get-older/shot-5.webp",
     stat: { en: "~100M visits", pl: "~100 mln wizyt" },
     links: [{ kind: "video", url: "https://youtu.be/3F3zbz0u2dE" }],
     stack: ["Roblox Studio", "Luau", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
@@ -410,12 +407,12 @@ export const projects = [
     ],
     highlights: [],
     en: {
-      pitch: "A solo Roblox game about growing the longest neck, played on a 13.7M-subscriber channel.",
+      pitch: "A solo Roblox game where you explore the map and collect badges. Played on a 13.7M-subscriber channel.",
       role: "Solo developer: idea, building and scripting.",
       challenge:
-        "Make a simple, funny idea that streamers want to play together on camera.",
+        "Make a small map worth exploring, with enough badges to find that players keep looking around.",
       built: [
-        "Neck-growing gameplay built for group play and funny moments on stream.",
+        "A map to explore, with badges hidden around it to find and collect.",
         "The original game files were lost, so the video and two screenshots below are what is left of it.",
       ],
       result: [
@@ -424,12 +421,12 @@ export const projects = [
       ],
     },
     pl: {
-      pitch: "Solowa gra na Robloxie o hodowaniu najdłuższej szyi, pokazana na kanale z 13,7 mln subskrypcji.",
+      pitch: "Solowa gra na Robloxie, w której zwiedzasz mapę i zbierasz odznaki. Pokazana na kanale z 13,7 mln subskrypcji.",
       role: "Twórca solo: pomysł, budowa i skrypty.",
       challenge:
-        "Zrobić prosty, zabawny pomysł, w który streamerzy chcą grać razem przed kamerą.",
+        "Zrobić małą mapę, którą warto zwiedzać, z odznakami, dla których gracze szukają dalej.",
       built: [
-        "Rozgrywka z rosnącą szyją, zaprojektowana pod wspólną grę i zabawne momenty na streamie.",
+        "Mapa do zwiedzania z odznakami ukrytymi w różnych miejscach.",
         "Oryginalne pliki gry przepadły, więc film i dwa zrzuty ekranu poniżej to wszystko, co z niej zostało.",
       ],
       result: [

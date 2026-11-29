@@ -565,6 +565,13 @@ export const more = [
     pl: "Gra celownicza w Unity na Androida: ustaw kąt i siłę, uwzględnij wiatr i strąć wrogów z ich łodzi. Między poziomami ulepszasz tratwę. Mediacja AdMob.",
   },
   {
+    title: "Infinity Gauntlet Testing",
+    tags: ["Roblox", "Luau", "Combat"],
+    links: [],
+    en: "A Roblox fan game where you use the Infinity Gauntlet on NPCs or other players, with PvP you can switch on and off. I rebuilt it from scratch with a custom gauntlet: the Time, Space, Power, Reality and Soul stones and the snap each on their own key, plus time stop and a Thanos form as game passes.",
+    pl: "Fanowska gra na Robloxie, w której używasz Rękawicy Nieskończoności na NPC lub innych graczach, z PvP do włączania i wyłączania. Przebudowałem ją od zera z własną rękawicą: Kamienie Czasu, Przestrzeni, Mocy, Rzeczywistości i Duszy oraz pstryknięcie, każde pod osobnym klawiszem, a do tego zatrzymanie czasu i forma Thanosa jako gamepassy.",
+  },
+  {
     title: "Grzybomapa",
     tags: ["JavaScript", "Geodata", "APIs"],
     links: [{ kind: "live", url: "https://rodzicdlakonta-arch.github.io/grzybomapa/" }],

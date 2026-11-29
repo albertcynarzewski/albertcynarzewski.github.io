@@ -102,11 +102,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 .header-inner { display: flex; align-items: center; gap: 24px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; white-space: nowrap; }
-.brand-mark {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm);
-  background: var(--accent); color: var(--ink); box-shadow: 0 3px 0 var(--accent-deep);
-  font-family: var(--display); font-size: 1.05rem; letter-spacing: -.04em; line-height: 1; padding-bottom: 2px;
-}
+.brand-mark { width: 34px; height: 34px; border-radius: var(--radius-sm); box-shadow: 0 3px 0 var(--accent-deep); }
 .nav { display: flex; gap: 24px; margin-left: auto; }
 .nav a { text-decoration: none; color: var(--muted); font-weight: 700; font-size: .95rem; }
 .nav a:hover { color: var(--text); }
@@ -230,10 +226,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .more-title { font-size: var(--step-1); letter-spacing: -.015em; }
 .more-title:has(img) { display: flex; align-items: center; gap: 12px; }
 .more-title img { width: 40px; height: 40px; flex: none; }
-.more-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 11rem)); gap: 8px; margin-top: 8px; }
+.more-shots { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 11rem)); gap: 8px; margin-top: 8px; }
 .more-shots a { display: block; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); }
 .more-shots a:hover { border-color: var(--accent); }
-.more-shots img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+.more-shots img { display: block; width: 100%; aspect-ratio: var(--ratio, 4 / 3); height: auto; object-fit: cover; }
 .more-body { display: flex; flex-direction: column; gap: 6px; max-width: 64ch; }
 .more-body .tags { color: var(--muted); font-size: var(--step--1); font-weight: 600; }
 .more-links { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end; }
@@ -241,7 +237,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (max-width: 860px) {
   .more-item { grid-template-columns: minmax(0, 1fr); }
   .more-links { justify-content: flex-start; }
-  .more-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .more-shots { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
 }
 
 /* ---------- plain tag text (project page) ---------- */

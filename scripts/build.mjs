@@ -144,7 +144,8 @@ function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }
 <meta property="og:locale:alternate" content="${alt === "en" ? "en_US" : "pl_PL"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#16181d">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -161,7 +162,7 @@ function header(lang, path, onHome) {
   return `<a class="skip" href="#main">${lang === "en" ? "Skip to content" : "Przejdź do treści"}</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="${home}"><span class="brand-mark" aria-hidden="true">ac</span><span class="brand-name">Albert Cynarzewski</span></a>
+    <a class="brand" href="${home}"><img class="brand-mark" src="/assets/img/piegeon-logo.webp" alt="" width="34" height="34"><span class="brand-name">Albert Cynarzewski</span></a>
     <nav class="nav" aria-label="${lang === "en" ? "Main" : "Główna"}">
       <a href="${a("games")}">${t.nav.games}</a>
       <a href="${a("featured-in")}">${t.nav.featured}</a>
@@ -221,7 +222,7 @@ function home(lang) {
   <div class="more-body">
     <p>${esc(m[lang])}</p>
     ${plain(m.tags)}
-    ${m.shots ? `<ul class="more-shots" role="list">${m.shots
+    ${m.shots ? `<ul class="more-shots" role="list" style="--cols: ${m.shots.length > 5 ? 3 : m.shots.length}${m.shotRatio ? `; --ratio: ${m.shotRatio}` : ""}">${m.shots
       .map((s) => `<li><a href="${s.src}"><img src="${s.src}" alt="${esc(pick(s.alt, lang))}" width="240" height="180" loading="lazy" decoding="async"></a></li>`)
       .join("")}</ul>` : ""}
   </div>

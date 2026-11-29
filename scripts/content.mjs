@@ -173,7 +173,7 @@ export const projects = [
     cover: "/assets/img/every-second-you-get-older/shot-5.webp",
     stat: { en: "~100M visits", pl: "~100 mln wizyt" },
     links: [{ kind: "video", url: "https://youtu.be/3F3zbz0u2dE" }],
-    stack: ["Roblox Studio", "Luau", "DataStores", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
+    stack: ["Roblox Studio", "Luau", "DataStores", "ModuleScripts", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
     gallery: [
       { src: "/assets/img/every-second-you-get-older/shot-1.webp", w: 1280, h: 720, alt: { en: "The same avatar at age 2, age 99, and a hidden final form marked with question marks.", pl: "Ten sam awatar w wieku 2 i 99 lat oraz ukryta ostatnia forma oznaczona znakami zapytania." } },
       { src: "/assets/img/every-second-you-get-older/shot-2.webp", w: 1280, h: 720, alt: { en: "The age-2 avatar on a playground swing, holding a teddy bear.", pl: "Dwuletni awatar na huśtawce na placu zabaw, z pluszowym misiem." } },
@@ -194,8 +194,9 @@ export const projects = [
       challenge:
         "Turn a one-line idea (your character ages every second) into a game people come back to every day, and make it pay for a team.",
       built: [
-        "Core loop: age goes up every second, challenges and wins push you further, rebirths reset you with a bonus.",
+        "Core loop: age goes up every second, challenges and wins push you further, rebirths reset you with a bonus, across four maps (Grassland, Moon, Arctic and Island), each with its own stages to unlock.",
         "Game economy: gamepasses and developer products, priced and adjusted from player data.",
+        "Live-game systems: anti-cheat, an admin panel and stat editor, data rollback, daily and playtime rewards, luck crates, codes, trophies and badges, a global leaderboard, a custom player list, an effects shop, and soft shutdowns so updates don't kick everyone out.",
         "A/B tests on thumbnails, icons and pricing to raise click-through and conversion.",
         "Team lead: hired, briefed and paid scripters, builders and testers, and reviewed their work.",
         "Community: ran moderation and the Discord server.",
@@ -214,8 +215,9 @@ export const projects = [
       challenge:
         "Zamienić pomysł w jednym zdaniu (postać starzeje się co sekundę) w grę, do której ludzie wracają codziennie i która utrzyma zespół.",
       built: [
-        "Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem.",
+        "Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem, na czterech mapach (Grassland, Moon, Arctic i Island), każda z własnymi etapami do odblokowania.",
         "Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.",
+        "Systemy działającej gry: anty-cheat, panel admina i edytor statystyk, przywracanie danych, nagrody dzienne i za czas gry, skrzynki z szansą, kody, trofea i odznaki, globalny ranking, własna lista graczy, sklep z efektami oraz miękkie wyłączanie serwerów, żeby aktualizacje nie wyrzucały wszystkich z gry.",
         "Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.",
         "Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.",
         "Społeczność: moderacja i serwer Discord.",

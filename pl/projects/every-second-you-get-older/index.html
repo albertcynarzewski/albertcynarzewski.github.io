@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx21ux3l">
-<script src="/assets/js/site.js?v=mx21ux3l" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx21x1lm">
+<script src="/assets/js/site.js?v=mx21x1lm" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -66,7 +66,7 @@
       <div class="project-main">
         <section class="block"><h2>Moja rola</h2><p>Założyciel i Lead Developer. Sam zbudowałem zespół: rekrutowałem i opłacałem skrypterów, builderów, testerów i managera społeczności, wyznaczałem kierunek, prowadziłem ekonomię gry i społeczność.</p></section>
         <section class="block"><h2>Wyzwanie</h2><p>Zamienić pomysł w jednym zdaniu (postać starzeje się co sekundę) w grę, do której ludzie wracają codziennie i która utrzyma zespół.</p></section>
-        <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem.</li><li>Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.</li><li>Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.</li><li>Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.</li><li>Społeczność: moderacja i serwer Discord.</li><li>System zapisu odporny na zmiany serwera: blokady sesji, żeby dwa serwery nigdy nie zapisywały tego samego, numerowane zapisy, żeby spóźniona próba nie nadpisała nowszego postępu, autozapis i czekanie na każdy zapis przy zamykaniu serwera.</li></ul></section>
+        <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem, na czterech mapach (Grassland, Moon, Arctic i Island), każda z własnymi etapami do odblokowania.</li><li>Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.</li><li>Systemy działającej gry: anty-cheat, panel admina i edytor statystyk, przywracanie danych, nagrody dzienne i za czas gry, skrzynki z szansą, kody, trofea i odznaki, globalny ranking, własna lista graczy, sklep z efektami oraz miękkie wyłączanie serwerów, żeby aktualizacje nie wyrzucały wszystkich z gry.</li><li>Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.</li><li>Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.</li><li>Społeczność: moderacja i serwer Discord.</li><li>System zapisu odporny na zmiany serwera: blokady sesji, żeby dwa serwery nigdy nie zapisywały tego samego, numerowane zapisy, żeby spóźniona próba nie nadpisała nowszego postępu, autozapis i czekanie na każdy zapis przy zamykaniu serwera.</li></ul></section>
         
         <section class="block code-block"><h2>Fragment kodu</h2><p>Dwie części systemu zapisu. Wczytywanie: serwer otwiera zapis przez UpdateAsync z blokadą sesji, czeka, jeśli gracz właśnie przeszedł z serwera, który jeszcze zapisuje, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych. Zapisywanie: każdy zapis ma numer, więc spóźniona próba nigdy nie nadpisze nowszego postępu, a blokada jest zwalniana, gdy gracz wychodzi.</p>
       <figure class="code">
@@ -175,7 +175,7 @@
       <aside class="project-side">
         <section class="block"><h2>Wynik</h2><ul class="results" role="list"><li><span class="result-value">~100 mln</span><span class="result-label">wizyt</span></li><li><span class="result-value">tysiące</span><span class="result-label">graczy dziennie</span></li><li><span class="result-value">4 mln+</span><span class="result-label">wyświetleń filmu Tyler &amp; Snowi (6,57 mln subskrypcji)</span></li></ul></section>
         <section class="block"><h2>Linki</h2><div class="link-row"><a class="btn btn-ghost" href="https://youtu.be/3F3zbz0u2dE" target="_blank" rel="noopener">Obejrzyj wideo <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
-        <section class="block"><h2>Technologie</h2><p class="tags">Roblox Studio, Luau, DataStores, Gamepasses, Developer Products, A/B testing, Discord</p></section>
+        <section class="block"><h2>Technologie</h2><p class="tags">Roblox Studio, Luau, DataStores, ModuleScripts, Gamepasses, Developer Products, A/B testing, Discord</p></section>
       </aside>
     </div>
     

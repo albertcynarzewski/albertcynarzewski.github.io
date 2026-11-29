@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx21ux3l">
-<script src="/assets/js/site.js?v=mx21ux3l" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx21x1lm">
+<script src="/assets/js/site.js?v=mx21x1lm" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -66,7 +66,7 @@
       <div class="project-main">
         <section class="block"><h2>My role</h2><p>Founder and Lead Developer. I built the team myself: recruited and paid the scripters, builders, testers and a community manager, set the direction, and ran the game economy and the community.</p></section>
         <section class="block"><h2>The challenge</h2><p>Turn a one-line idea (your character ages every second) into a game people come back to every day, and make it pay for a team.</p></section>
-        <section class="block"><h2>What I built</h2><ul class="bullets"><li>Core loop: age goes up every second, challenges and wins push you further, rebirths reset you with a bonus.</li><li>Game economy: gamepasses and developer products, priced and adjusted from player data.</li><li>A/B tests on thumbnails, icons and pricing to raise click-through and conversion.</li><li>Team lead: hired, briefed and paid scripters, builders and testers, and reviewed their work.</li><li>Community: ran moderation and the Discord server.</li><li>A save system built for server hopping: session locks so two servers never write the same save, numbered saves so a late retry can't overwrite newer progress, autosave, and a wait for every save on shutdown.</li></ul></section>
+        <section class="block"><h2>What I built</h2><ul class="bullets"><li>Core loop: age goes up every second, challenges and wins push you further, rebirths reset you with a bonus, across four maps (Grassland, Moon, Arctic and Island), each with its own stages to unlock.</li><li>Game economy: gamepasses and developer products, priced and adjusted from player data.</li><li>Live-game systems: anti-cheat, an admin panel and stat editor, data rollback, daily and playtime rewards, luck crates, codes, trophies and badges, a global leaderboard, a custom player list, an effects shop, and soft shutdowns so updates don't kick everyone out.</li><li>A/B tests on thumbnails, icons and pricing to raise click-through and conversion.</li><li>Team lead: hired, briefed and paid scripters, builders and testers, and reviewed their work.</li><li>Community: ran moderation and the Discord server.</li><li>A save system built for server hopping: session locks so two servers never write the same save, numbered saves so a late retry can't overwrite newer progress, autosave, and a wait for every save on shutdown.</li></ul></section>
         
         <section class="block code-block"><h2>Code sample</h2><p>Two parts of the save system. Loading: the server opens the save with UpdateAsync and a session lock, waits if the player just hopped from a server that is still saving, retries on errors, and kicks with a clear message rather than ever starting a player on empty data. Saving: every save gets a number, so a slow retry can never overwrite newer progress, and the lock is released when the player leaves.</p>
       <figure class="code">
@@ -175,7 +175,7 @@
       <aside class="project-side">
         <section class="block"><h2>Result</h2><ul class="results" role="list"><li><span class="result-value">~100M</span><span class="result-label">visits</span></li><li><span class="result-value">1000s</span><span class="result-label">of daily players</span></li><li><span class="result-value">4M+</span><span class="result-label">views on the Tyler &amp; Snowi video (6.57M subscribers)</span></li></ul></section>
         <section class="block"><h2>Links</h2><div class="link-row"><a class="btn btn-ghost" href="https://youtu.be/3F3zbz0u2dE" target="_blank" rel="noopener">Watch video <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
-        <section class="block"><h2>Tech stack</h2><p class="tags">Roblox Studio, Luau, DataStores, Gamepasses, Developer Products, A/B testing, Discord</p></section>
+        <section class="block"><h2>Tech stack</h2><p class="tags">Roblox Studio, Luau, DataStores, ModuleScripts, Gamepasses, Developer Products, A/B testing, Discord</p></section>
       </aside>
     </div>
     

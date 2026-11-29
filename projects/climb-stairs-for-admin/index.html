@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx21bpe9">
-<script src="/assets/js/site.js?v=mx21bpe9" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx21exik">
+<script src="/assets/js/site.js?v=mx21exik" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -62,7 +62,7 @@
         
         <section class="block code-block"><h2>Code sample</h2><p>From the ModuleScript: every command is looked up by name or alias, checked against the player's rank, and run inside pcall so one broken command can't take the admin system down.</p>
       <figure class="code">
-        <figcaption><span class="code-file">climb-stairs-for-admin.lua</span><span class="muted">Luau · first 44 of 73 lines</span></figcaption>
+        <figcaption><span class="code-file">climb-stairs-for-admin.lua</span><span class="muted">Luau · lines 1–33, 50–55 of 73</span></figcaption>
         <div class="code-scroll"><pre><code><span class="c-kw">local</span> <span class="c-kw">function</span> <span class="c-fn">ExecuteCommandSafely</span>(Executor: Player,Command,Arg1,Arg2,Arg3)
     <span class="c-kw">local</span> success, err = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
         <span class="c-fn">ExecuteCommand</span>(Executor,Command,Arg1,Arg2,Arg3)
@@ -97,16 +97,14 @@
                 Admin.<span class="c-fn">SendNotification</span>(Executor,<span class="c-str">&quot;Argument 1 missing&quot;</span>,<span class="c-kw">nil</span>)
                 <span class="c-kw">return</span>
 
-            <span class="c-kw">else</span>
-                <span class="c-kw">if</span> ListOfCommands[EditedCommand].UsesPlayer == <span class="c-kw">true</span> <span class="c-kw">then</span>
-                    <span class="c-kw">local</span> PlayerName = <span class="c-kw">nil</span>
-                    <span class="c-kw">if</span> ListOfCommands[EditedCommand].Arg1 == <span class="c-str">&quot;Player&quot;</span> <span class="c-kw">then</span>
-                        PlayerName = Arg1
-                    <span class="c-kw">elseif</span> ListOfCommands[EditedCommand].Arg2 == <span class="c-str">&quot;Player&quot;</span> <span class="c-kw">then</span>
-                        PlayerName = Arg2
-                    <span class="c-kw">elseif</span> ListOfCommands[EditedCommand].Arg3 == <span class="c-str">&quot;Player&quot;</span> <span class="c-kw">then</span>
-                        PlayerName = Arg3
-                    <span class="c-kw">end</span></code></pre></div>
+<span class="c-com">-- …</span>
+
+                            <span class="c-kw">local</span> FindPlayer = <span class="c-fn">FindPlayer</span>(PlayerName)
+                            <span class="c-kw">if</span> FindPlayer ~= <span class="c-kw">nil</span> <span class="c-kw">then</span>
+                                <span class="c-kw">if</span> Ranks[ExRank].CanUseCommandsOnOthers == <span class="c-kw">false</span> <span class="c-kw">and</span> FindPlayer ~= Executor <span class="c-kw">then</span>
+                                    Admin.<span class="c-fn">SendNotification</span>(Executor,<span class="c-str">&quot;You don't have permision to use commands on others&quot;</span>,<span class="c-kw">nil</span>)
+                                    <span class="c-kw">return</span>
+                                <span class="c-kw">end</span></code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">Full script available on request.</p>
       </figure></section>

@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx21bpe9">
-<script src="/assets/js/site.js?v=mx21bpe9" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx21exik">
+<script src="/assets/js/site.js?v=mx21exik" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -60,31 +60,10 @@
         <section class="block"><h2>The challenge</h2><p>Give every stone its own power and a clear visual effect, all played from the keyboard.</p></section>
         <section class="block"><h2>What I built</h2><ul class="bullets"><li>The snap: the target fades into dust part by part, with ash particles.</li><li>A stone on each key: Time turns the target into a skeleton, Reality turns them into a random object, Power is a heavy knockback punch, Space drops a meteor where you aim, and Soul fires an energy ball.</li><li>Each stone lights up on the gauntlet in its own colour, with its own animation and sound.</li><li>Game passes for stopping time and turning into Thanos, with a purchase prompt for players who don't own them yet.</li><li>PvP is opt-in: the stones only hit players who have it turned on.</li></ul></section>
         
-        <section class="block code-block"><h2>Code sample</h2><p>The server side of the gauntlet: the client sends the key and what the player is aiming at, and the server checks the cooldown, plays the animation and lights up the right stone. This part is the start of the snap.</p>
+        <section class="block code-block"><h2>Code sample</h2><p>The server side of the gauntlet: the client sends the key and what the player is aiming at, and the server checks the cooldown, plays the animation and lights up the right stone. Shown here: the snap, which dissolves the target into dust part by part, and the Power stone's knockback punch.</p>
       <figure class="code">
-        <figcaption><span class="code-file">infinity-gauntlet-testing.lua</span><span class="muted">Luau · first 100 of 400 lines</span></figcaption>
-        <div class="code-scroll"><pre><code><span class="c-fn">wait</span>()
-<span class="c-kw">local</span> plr = game.Players:<span class="c-fn">FindFirstChild</span>(script.Parent.Name)
-<span class="c-kw">local</span> Market = game:<span class="c-fn">GetService</span>(<span class="c-str">&quot;MarketplaceService&quot;</span>)
-<span class="c-kw">local</span> Vips = {<span class="c-str">&quot;Xerbss&quot;</span>,<span class="c-str">&quot;Friend1&quot;</span>,<span class="c-str">&quot;Friend2&quot;</span>}
-plr.PlayerGui.PressKey.OnServerEvent:<span class="c-fn">Connect</span>(<span class="c-kw">function</span>(player,key,Target,Mhit)
-    <span class="c-kw">local</span> CanHit = <span class="c-kw">false</span>
-    <span class="c-com">--player</span>
-    <span class="c-kw">local</span> char = game.Workspace:<span class="c-fn">FindFirstChild</span>(player.Name)
-    <span class="c-kw">local</span> anim = char.Animation
-    <span class="c-kw">local</span> hum = char.Humanoid
-
-    <span class="c-com">--Stones</span>
-    <span class="c-kw">local</span> Ga = char:<span class="c-fn">WaitForChild</span>(<span class="c-str">&quot;Ga&quot;</span>)
-    <span class="c-kw">local</span> stone1 = Ga.stone1
-    <span class="c-kw">local</span> stone2 = Ga.Finger1.a1
-    <span class="c-kw">local</span> stone3 = Ga.Finger5.e1
-    <span class="c-kw">local</span> stone4 = Ga.Finger2.b1
-    <span class="c-kw">local</span> stone5 = Ga.Finger4.d1
-    <span class="c-kw">local</span> light = Ga.Maine.Light
-    <span class="c-kw">local</span> mainglove = Ga.Maine
-
-    <span class="c-com">-- Snap</span>
+        <figcaption><span class="code-file">infinity-gauntlet-testing.lua</span><span class="muted">Luau · lines 22–89, 144–169 of 400</span></figcaption>
+        <div class="code-scroll"><pre><code>    <span class="c-com">-- Snap</span>
     <span class="c-kw">if</span> key == <span class="c-str">&quot;e&quot;</span> <span class="c-kw">and</span> script.CanSnap.Value == <span class="c-kw">true</span> <span class="c-kw">then</span>
         script.CanSnap.Value = <span class="c-kw">false</span>
 
@@ -152,17 +131,35 @@ plr.PlayerGui.PressKey.OnServerEvent:<span class="c-fn">Connect</span>(<span cla
     <span class="c-kw">elseif</span>  key == <span class="c-str">&quot;e&quot;</span> <span class="c-kw">and</span>  script.CanSnap.Value == <span class="c-kw">false</span> <span class="c-kw">then</span>
         script.Grunt:<span class="c-fn">Play</span>()
     <span class="c-kw">end</span>
-    <span class="c-fn">wait</span>()
-    stone1.Material = <span class="c-str">&quot;Metal&quot;</span>
-    stone2.Material = <span class="c-str">&quot;Metal&quot;</span>
-    stone3.Material = <span class="c-str">&quot;Metal&quot;</span>
-    stone4.Material = <span class="c-str">&quot;Metal&quot;</span>
-    stone5.Material = <span class="c-str">&quot;Metal&quot;</span>
-    light.Enabled = <span class="c-kw">false</span>
 
-    <span class="c-com">--print(key)</span>
+<span class="c-com">-- …</span>
 
-    <span class="c-com">-- Time stone</span></code></pre></div>
+    <span class="c-com">-- Power stone</span>
+    <span class="c-kw">if</span> key == <span class="c-str">&quot;f&quot;</span> <span class="c-kw">and</span> script.PowerStoneC.Value == <span class="c-kw">true</span> <span class="c-kw">then</span>
+        script.PowerStoneC.Value = <span class="c-kw">false</span>
+
+        CanHit = <span class="c-kw">true</span>
+
+        anim.AnimationId = <span class="c-str">&quot;rbxassetid://8784896242&quot;</span>
+        <span class="c-fn">wait</span>()
+        <span class="c-kw">local</span> humanim = hum:<span class="c-fn">LoadAnimation</span>(anim)
+        humanim:<span class="c-fn">Play</span>()
+
+        script.Slash:<span class="c-fn">Play</span>()
+
+        light.Enabled = <span class="c-kw">true</span>
+        light.Color = Color3.<span class="c-fn">new</span>(<span class="c-num">0.568627</span>, <span class="c-num">0.137255</span>, <span class="c-num">0.584314</span>)
+        stone3.Material = <span class="c-str">&quot;Neon&quot;</span>
+
+        mainglove.Touched:<span class="c-fn">Connect</span>(<span class="c-kw">function</span>(hit)
+            <span class="c-kw">if</span> hit.Parent:<span class="c-fn">FindFirstChildOfClass</span>(<span class="c-str">&quot;Humanoid&quot;</span>) <span class="c-kw">and</span> CanHit <span class="c-kw">and</span> hit.Parent.Name ~= player.Name <span class="c-kw">and</span> hit.Parent:<span class="c-fn">FindFirstChild</span>(<span class="c-str">&quot;PVP&quot;</span>) <span class="c-kw">then</span>
+                script.Smack:<span class="c-fn">Play</span>()
+                hit.Parent:<span class="c-fn">FindFirstChildOfClass</span>(<span class="c-str">&quot;Humanoid&quot;</span>).Health -= <span class="c-num">45</span>
+                hit.Velocity = (hit.Position - mainglove.Position).unit * <span class="c-num">100</span>
+                hit.RotVelocity = Vector3.<span class="c-fn">new</span>(math.<span class="c-fn">random</span>(-<span class="c-num">100</span>, <span class="c-num">100</span>), math.<span class="c-fn">random</span>(-<span class="c-num">100</span>, <span class="c-num">100</span>), math.<span class="c-fn">random</span>(-<span class="c-num">100</span>, <span class="c-num">100</span>))
+                CanHit = <span class="c-kw">false</span>
+            <span class="c-kw">end</span>
+        <span class="c-kw">end</span>)</code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">Full script available on request.</p>
       </figure></section>

@@ -90,7 +90,7 @@ export const ui = {
     notFound: "That page doesn't exist.",
     codeTitle: "Code sample",
     codeShown: (a, b) => `first ${a} of ${b} lines`,
-    codeRange: (a, b, n) => `lines ${a}–${b} of ${n}`,
+    codeRange: (r, n) => `lines ${r} of ${n}`,
     codeMore: "Full script available on request.",
     highlights: "Highlights",
     linkKinds: { play: "Google Play", roblox: "Play on Roblox", video: "Watch video", trailer: "Trailer", github: "GitHub", live: "Open live site", spotify: "Listen on Spotify", web: "Website" },
@@ -154,7 +154,7 @@ export const ui = {
     notFound: "Ta strona nie istnieje.",
     codeTitle: "Fragment kodu",
     codeShown: (a, b) => `pierwsze ${a} z ${b} linii`,
-    codeRange: (a, b, n) => `linie ${a}–${b} z ${n}`,
+    codeRange: (r, n) => `linie ${r} z ${n}`,
     codeMore: "Pełny skrypt udostępnię na prośbę.",
     highlights: "Wyróżnione",
     linkKinds: { play: "Google Play", roblox: "Zagraj na Robloxie", video: "Obejrzyj wideo", trailer: "Zwiastun", github: "GitHub", live: "Otwórz stronę", spotify: "Posłuchaj na Spotify", web: "Strona" },
@@ -181,10 +181,10 @@ export const projects = [
       { src: "/assets/img/every-second-you-get-older/shot-4.webp", w: 1280, h: 720, alt: { en: "The age-99 avatar with a cane and long beard in front of a fountain, next to the obby and spinner levels.", pl: "99-letni awatar z laską i długą brodą przed fontanną, obok poziomów obby i spinner." } },
       { src: "/assets/img/every-second-you-get-older/shot-5.webp", w: 1280, h: 720, alt: { en: "The old avatar gets knocked by a red spinning bar.", pl: "Stary awatar dostaje czerwoną obracającą się belką." } },
     ],
-    codeFrom: "-- Load data and open the save for this server.",
+    codeParts: [[187, 241], [334, 372]],
     codeNote: {
-      en: "From the save system: when a player joins, the server opens their save with UpdateAsync and a session lock. If they just hopped from another server, it waits for that server to finish saving instead of loading old data, retries on errors, and kicks with a clear message rather than ever starting a player on empty data.",
-      pl: "Z systemu zapisu: gdy gracz dołącza, serwer otwiera jego zapis przez UpdateAsync z blokadą sesji. Jeśli gracz właśnie przeszedł z innego serwera, czeka, aż tamten skończy zapisywać, zamiast wczytać stare dane, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych.",
+      en: "Two parts of the save system. Loading: the server opens the save with UpdateAsync and a session lock, waits if the player just hopped from a server that is still saving, retries on errors, and kicks with a clear message rather than ever starting a player on empty data. Saving: every save gets a number, so a slow retry can never overwrite newer progress, and the lock is released when the player leaves.",
+      pl: "Dwie części systemu zapisu. Wczytywanie: serwer otwiera zapis przez UpdateAsync z blokadą sesji, czeka, jeśli gracz właśnie przeszedł z serwera, który jeszcze zapisuje, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych. Zapisywanie: każdy zapis ma numer, więc spóźniona próba nigdy nie nadpisze nowszego postępu, a blokada jest zwalniana, gdy gracz wychodzi.",
     },
     highlights: [],
     en: {
@@ -460,6 +460,7 @@ export const projects = [
       { src: "/assets/img/climb-stairs-for-admin/shot-2.webp", w: 1280, h: 720, alt: { en: "Climbing a long snowy staircase between mountain peaks.", pl: "Wspinaczka po długich zaśnieżonych schodach między szczytami." } },
       { src: "/assets/img/climb-stairs-for-admin/shot-3.webp", w: 563, h: 563, alt: { en: "The game icon: an avatar looking up the stairs at a glowing ADMIN sign.", pl: "Ikona gry: awatar patrzy w górę schodów na świecący napis ADMIN." } },
     ],
+    codeParts: [[1, 33], [50, 55]],
     highlights: [],
     codeNote: {
       en: "From the ModuleScript: every command is looked up by name or alias, checked against the player's rank, and run inside pcall so one broken command can't take the admin system down.",
@@ -519,6 +520,7 @@ export const projects = [
       en: "The buy-button script: when the factory's owner steps on a button and can afford it, it takes the cash, builds the item and unlocks the next buttons in the chain.",
       pl: "Skrypt przycisków zakupu: gdy właściciel fabryki stanie na przycisku i ma dość kasy, skrypt pobiera pieniądze, buduje przedmiot i odblokowuje kolejne przyciski.",
     },
+    codeParts: [[8, 65]],
     highlights: [],
     en: {
       pitch: "A Roblox tycoon where you build up a weapon factory, grab cash crates and fight bosses. Every script and every build made from zero.",
@@ -570,10 +572,11 @@ export const projects = [
       { src: "/assets/img/infinity-gauntlet-testing/shot-1.webp", w: 768, h: 418, alt: { en: "The snap: a classic Roblox avatar crumbling into dust, one arm already fading away.", pl: "Pstryknięcie: klasyczny awatar z Robloxa rozsypuje się w pył, jedna ręka już znika." } },
       { src: "/assets/img/infinity-gauntlet-testing/shot-2.webp", w: 768, h: 418, alt: { en: "The Infinity Gauntlet on the ground with its stones glowing, next to a pile of dust.", pl: "Rękawica Nieskończoności na ziemi ze świecącymi kamieniami, obok kupka pyłu." } },
     ],
+    codeParts: [[22, 89], [144, 169]],
     highlights: [],
     codeNote: {
-      en: "The server side of the gauntlet: the client sends the key and what the player is aiming at, and the server checks the cooldown, plays the animation and lights up the right stone. This part is the start of the snap.",
-      pl: "Serwerowa część rękawicy: klient wysyła klawisz i to, w co gracz celuje, a serwer sprawdza odnowienie, odpala animację i podświetla właściwy kamień. Ten fragment to początek pstryknięcia.",
+      en: "The server side of the gauntlet: the client sends the key and what the player is aiming at, and the server checks the cooldown, plays the animation and lights up the right stone. Shown here: the snap, which dissolves the target into dust part by part, and the Power stone's knockback punch.",
+      pl: "Serwerowa część rękawicy: klient wysyła klawisz i to, w co gracz celuje, a serwer sprawdza odnowienie, odpala animację i podświetla właściwy kamień. Tu widać pstryknięcie, które rozsypuje cel w pył część po części, oraz cios Kamienia Mocy z odrzutem.",
     },
     en: {
       pitch: "A Roblox fan game where you wield the Infinity Gauntlet against NPCs or other players, with PvP you can turn on and off.",

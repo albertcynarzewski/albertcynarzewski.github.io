@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx21bpe9">
-<script src="/assets/js/site.js?v=mx21bpe9" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx21exik">
+<script src="/assets/js/site.js?v=mx21exik" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -68,9 +68,9 @@
         <section class="block"><h2>Wyzwanie</h2><p>Zamienić pomysł w jednym zdaniu (postać starzeje się co sekundę) w grę, do której ludzie wracają codziennie i która utrzyma zespół.</p></section>
         <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem.</li><li>Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.</li><li>Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.</li><li>Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.</li><li>Społeczność: moderacja i serwer Discord.</li><li>System zapisu odporny na zmiany serwera: blokady sesji, żeby dwa serwery nigdy nie zapisywały tego samego, numerowane zapisy, żeby spóźniona próba nie nadpisała nowszego postępu, autozapis i czekanie na każdy zapis przy zamykaniu serwera.</li></ul></section>
         
-        <section class="block code-block"><h2>Fragment kodu</h2><p>Z systemu zapisu: gdy gracz dołącza, serwer otwiera jego zapis przez UpdateAsync z blokadą sesji. Jeśli gracz właśnie przeszedł z innego serwera, czeka, aż tamten skończy zapisywać, zamiast wczytać stare dane, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych.</p>
+        <section class="block code-block"><h2>Fragment kodu</h2><p>Dwie części systemu zapisu. Wczytywanie: serwer otwiera zapis przez UpdateAsync z blokadą sesji, czeka, jeśli gracz właśnie przeszedł z serwera, który jeszcze zapisuje, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych. Zapisywanie: każdy zapis ma numer, więc spóźniona próba nigdy nie nadpisze nowszego postępu, a blokada jest zwalniana, gdy gracz wychodzi.</p>
       <figure class="code">
-        <figcaption><span class="code-file">every-second-you-get-older.lua</span><span class="muted">Luau · linie 187–288 z 419</span></figcaption>
+        <figcaption><span class="code-file">every-second-you-get-older.lua</span><span class="muted">Luau · linie 187–241, 334–372 z 419</span></figcaption>
         <div class="code-scroll"><pre><code>    <span class="c-com">-- Load data and open the save for this server.</span>
     <span class="c-com">-- If another server still has it open (player just hopped servers), wait for that</span>
     <span class="c-com">-- server's leave-save so we don't load old data.</span>
@@ -127,52 +127,47 @@
 
     SessionData[player.UserId] = PlayerData
 
-    <span class="c-com">-- Bind flat stats (missing ones get defaults and still save)</span>
-    <span class="c-kw">for</span> _, folderDef <span class="c-kw">in</span> <span class="c-fn">ipairs</span>(FOLDERS) <span class="c-kw">do</span>
-        <span class="c-kw">for</span> _, stat <span class="c-kw">in</span> <span class="c-fn">ipairs</span>(folderDef.stats) <span class="c-kw">do</span>
-            <span class="c-kw">if</span> <span class="c-kw">not</span> stat.noSave <span class="c-kw">then</span>
-                <span class="c-fn">bindValue</span>(values[stat.name], PlayerData, stat.name, stat.default)
-            <span class="c-kw">end</span>
+<span class="c-com">-- …</span>
+
+<span class="c-com">-- release = true when the player leaves or the server closes (lets the next server open the save)</span>
+<span class="c-kw">local</span> <span class="c-kw">function</span> <span class="c-fn">SaveData</span>(player, dataOverride, release)
+    <span class="c-kw">local</span> data = dataOverride <span class="c-kw">or</span> SessionData[player.UserId]
+    <span class="c-kw">if</span> <span class="c-kw">not</span> data <span class="c-kw">then</span> <span class="c-kw">return</span> <span class="c-kw">end</span> <span class="c-com">-- never save if load failed</span>
+
+    <span class="c-kw">local</span> toSave = <span class="c-fn">deepCopy</span>(data)
+    <span class="c-kw">local</span> userId = player.UserId
+    <span class="c-kw">local</span> name = player.Name
+    <span class="c-kw">local</span> seq = <span class="c-fn">nextSeq</span>()
+    <span class="c-kw">local</span> snapshotTime = os.<span class="c-fn">time</span>()
+
+    PendingSaves += <span class="c-num">1</span>
+    task.<span class="c-fn">spawn</span>(<span class="c-kw">function</span>()
+        <span class="c-kw">local</span> success, err
+        <span class="c-kw">local</span> skipped = <span class="c-kw">false</span>
+        <span class="c-kw">for</span> attempt = <span class="c-num">1</span>, MaxAttempts <span class="c-kw">do</span>
+            success, err = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
+                DS:<span class="c-fn">UpdateAsync</span>(userId, <span class="c-kw">function</span>(old)
+                    <span class="c-kw">local</span> new = SessionLock.<span class="c-fn">Write</span>(old, toSave, JOB_ID, seq, snapshotTime, release)
+                    skipped = new == <span class="c-kw">nil</span>
+                    <span class="c-kw">if</span> skipped <span class="c-kw">then</span> <span class="c-kw">return</span> <span class="c-kw">nil</span> <span class="c-kw">end</span>
+                    <span class="c-kw">return</span> new, { userId }
+                <span class="c-kw">end</span>)
+            <span class="c-kw">end</span>)
+            <span class="c-kw">if</span> success <span class="c-kw">then</span> <span class="c-kw">break</span> <span class="c-kw">end</span>
+            <span class="c-fn">warn</span>(err)
+            <span class="c-kw">if</span> attempt &lt; MaxAttempts <span class="c-kw">then</span> task.<span class="c-fn">wait</span>(RetryDelay) <span class="c-kw">end</span>
         <span class="c-kw">end</span>
-    <span class="c-kw">end</span>
 
-    <span class="c-fn">bindValue</span>(EquippedEffect, PlayerData, <span class="c-str">&quot;EquippedEffect&quot;</span>, <span class="c-str">&quot;&quot;</span>)
-    <span class="c-fn">bindValue</span>(HasMoreStorage, PlayerData, <span class="c-str">&quot;HasMoreStorage&quot;</span>, <span class="c-kw">false</span>)
-
-    <span class="c-com">-- Bind nested tables</span>
-    <span class="c-fn">bindFolder</span>(PlayerOwnedEffects, PlayerData, <span class="c-str">&quot;PlayerOwnedEffects&quot;</span>, <span class="c-num">0</span>)
-    <span class="c-kw">for</span> folderName, folder <span class="c-kw">in</span> <span class="c-fn">pairs</span>(stageFolders) <span class="c-kw">do</span>
-        <span class="c-fn">bindFolder</span>(folder, PlayerData, folderName, <span class="c-kw">false</span>)
-    <span class="c-kw">end</span>
-    <span class="c-fn">bindFolder</span>(Codes, PlayerData, <span class="c-str">&quot;Codes&quot;</span>, <span class="c-kw">false</span>)
-
-    player:<span class="c-fn">SetAttribute</span>(<span class="c-str">&quot;DataLoaded&quot;</span>, <span class="c-kw">true</span>)
-
-    <span class="c-com">----------------------------------------------------------</span>
-    <span class="c-com">--// Other stats checks</span>
-    <span class="c-com">----------------------------------------------------------</span>
-    <span class="c-kw">local</span> Wins = values[<span class="c-str">&quot;Wins&quot;</span>]
-    <span class="c-kw">local</span> GotWins = values[<span class="c-str">&quot;GotWins&quot;</span>]
-    <span class="c-kw">local</span> ChoseGender = values[<span class="c-str">&quot;ChoseGender&quot;</span>]
-    <span class="c-kw">local</span> Gender = values[<span class="c-str">&quot;Gender&quot;</span>]
-    <span class="c-kw">local</span> Music = values[<span class="c-str">&quot;Music&quot;</span>]
-
-    <span class="c-kw">local</span> PlayerGui = player:<span class="c-fn">WaitForChild</span>(<span class="c-str">&quot;PlayerGui&quot;</span>, GuiTimeout)
-    <span class="c-kw">if</span> <span class="c-kw">not</span> PlayerGui <span class="c-kw">then</span> <span class="c-kw">return</span> <span class="c-kw">end</span>
-
-    <span class="c-com">-- Group bonus</span>
-    <span class="c-kw">if</span> GotWins.Value == <span class="c-kw">false</span> <span class="c-kw">then</span>
-        <span class="c-kw">local</span> ok, inGroup = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
-            <span class="c-kw">return</span> player:<span class="c-fn">IsInGroupAsync</span>(GroupId)
-        <span class="c-kw">end</span>)
-        <span class="c-kw">if</span> ok <span class="c-kw">and</span> inGroup <span class="c-kw">then</span>
-            <span class="c-kw">local</span> GuiScreen = PlayerGui:<span class="c-fn">WaitForChild</span>(<span class="c-str">&quot;GroupWins&quot;</span>, GuiTimeout)
-            <span class="c-kw">if</span> GuiScreen <span class="c-kw">then</span>
-                GuiScreen.Enabled = <span class="c-kw">true</span>
-            <span class="c-kw">end</span>
-            Wins.Value += <span class="c-num">5</span>
-            GotWins.Value = <span class="c-kw">true</span>
-        <span class="c-kw">end</span></code></pre></div>
+        <span class="c-kw">if</span> success <span class="c-kw">and</span> skipped <span class="c-kw">then</span>
+            <span class="c-fn">warn</span>(<span class="c-str">&quot;Skipped an outdated save for &quot;</span> .. name .. <span class="c-str">&quot; (a newer save or another server owns it)&quot;</span>)
+        <span class="c-kw">elseif</span> success <span class="c-kw">then</span>
+            <span class="c-fn">print</span>(<span class="c-str">&quot;Data saved for &quot;</span> .. name)
+        <span class="c-kw">else</span>
+            <span class="c-fn">warn</span>(<span class="c-str">&quot;Data saving error for &quot;</span> .. name)
+        <span class="c-kw">end</span>
+        PendingSaves -= <span class="c-num">1</span>
+    <span class="c-kw">end</span>)
+<span class="c-kw">end</span></code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
       </figure></section>

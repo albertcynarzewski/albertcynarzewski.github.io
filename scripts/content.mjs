@@ -429,6 +429,8 @@ export const more = [
     icon: "/assets/img/dziadek-komodor/logo.webp",
     shots: [
       { src: "/assets/img/dziadek-komodor/shot-1.webp", alt: { en: "The repair bench: an opened laptop, a graphics card and a PC with its side panel off.", pl: "Stanowisko naprawcze: otwarty laptop, karta graficzna i komputer bez bocznego panelu." } },
+      { src: "/assets/img/dziadek-komodor/shot-5.webp", alt: { en: "The two of us fitting a graphics card into a customer's PC in the workshop.", pl: "We dwóch montujemy kartę graficzną w komputerze klienta w warsztacie." } },
+      { src: "/assets/img/dziadek-komodor/shot-6.webp", alt: { en: "Handling orders at the desk in the shop.", pl: "Obsługa zamówień przy biurku w firmie." } },
       { src: "/assets/img/dziadek-komodor/shot-2.webp", alt: { en: "A white custom PC build with liquid cooling and an RTX graphics card.", pl: "Biały komputer na zamówienie z chłodzeniem wodnym i kartą RTX." } },
       { src: "/assets/img/dziadek-komodor/shot-3.webp", alt: { en: "A black PC build with an MSI liquid cooler and sleeved cables.", pl: "Czarny komputer z chłodzeniem wodnym MSI i oplecionymi kablami." } },
       { src: "/assets/img/dziadek-komodor/shot-4.webp", alt: { en: "A laptop opened up for repair, with the motherboard and fan exposed.", pl: "Laptop rozebrany do naprawy, z odsłoniętą płytą główną i wentylatorem." } },

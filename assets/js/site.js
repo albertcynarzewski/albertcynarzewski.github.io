@@ -34,8 +34,7 @@ const age = document.querySelector("[data-age]");
 if (age) {
   const start = Date.now();
   setInterval(() => {
-    const s = Math.floor((Date.now() - start) / 1000);
-    age.textContent = s < 60 ? `+${s}s` : `+${Math.floor(s / 60)}m ${s % 60}s`;
+    age.textContent = `+${Math.floor((Date.now() - start) / 1000)}s`;
   }, 1000);
 }
 

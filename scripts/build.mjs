@@ -242,7 +242,7 @@ function home(lang) {
     <p>${esc(m[lang])}</p>
     ${plain(m.tags)}
     ${m.shots ? `<ul class="more-shots" role="list" style="--cols: ${m.shotCols ?? (m.shots.length > 5 ? 3 : m.shots.length)}${m.shotCols === 1 ? "; --colw: 1fr" : ""}${m.shotRatio ? `; --ratio: ${m.shotRatio}` : ""}">${m.shots
-      .map((s) => `<li><a href="${s.src}"><img src="${hasSmall(s.src) ? small(s.src) : s.src}" alt="${esc(pick(s.alt, lang))}" width="${s.w || 240}" height="${s.h || 180}" loading="lazy" decoding="async"></a></li>`)
+      .map((s) => `<li><a href="${s.src}"><img src="${s.w ? s.src : hasSmall(s.src) ? small(s.src) : s.src}"${s.w ? srcset(s.src, s.w, m.shotCols === 1 ? "(max-width: 860px) 100vw, 40rem" : "180px") : ""} alt="${esc(pick(s.alt, lang))}" width="${s.w || 240}" height="${s.h || 180}" loading="lazy" decoding="async"></a></li>`)
       .join("")}</ul>` : ""}
   </div>
   <p class="more-links">${linkButtons(m.links, t, "text-link")}</p>

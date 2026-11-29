@@ -486,6 +486,7 @@ export const more = [
     title: { en: "Photo color-grading tool", pl: "Narzędzie do korekcji kolorów" },
     tags: ["Python", "Pillow", "NumPy"],
     links: [],
+    icon: "/assets/img/photo-grading/icon.svg",
     shotCols: 1,
     shotRatio: "auto",
     shots: [

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- photo grading tool: a simple camera -->
+  <rect width="96" height="96" rx="20" fill="#252932"/>
+  <path d="M36 26h24l5 8h9a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V40a6 6 0 0 1 6-6h9z" fill="#eeece7"/>
+  <circle cx="48" cy="54" r="15" fill="#252932"/>
+  <circle cx="48" cy="54" r="10" fill="#f5b85c"/>
+  <circle cx="44" cy="50" r="3" fill="#fff4dc"/>
+  <rect x="66" y="40" width="7" height="4" rx="2" fill="#252932"/>
+</svg>

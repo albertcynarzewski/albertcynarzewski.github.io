@@ -457,8 +457,16 @@ export const more = [
     title: "Grzybomapa",
     tags: ["JavaScript", "Geodata", "APIs"],
     links: [{ kind: "live", url: "https://rodzicdlakonta-arch.github.io/grzybomapa/" }],
-    en: "A mushroom-finding map of Poland, with forest, water and field layers built from geodata and APIs. Live beta.",
-    pl: "Mapa grzybowa Polski z warstwami lasów, wód i pól z danych geoprzestrzennych i API. Działająca beta.",
+    icon: "/assets/img/grzybomapa/icon.svg",
+    shotRatio: "2 / 1",
+    shots: [
+      { src: "/assets/img/grzybomapa/shot-1.webp", alt: { en: "Porcini (Boletus edulis) selected: a heatmap of likely spots over the forests, next to its season, soil pH and habitat card.", pl: "Wybrany borowik szlachetny: mapa prawdopodobnych miejsc nad lasami, obok karta z sezonem, pH gleby i siedliskiem." } },
+      { src: "/assets/img/grzybomapa/shot-2.webp", alt: { en: "Orange birch bolete hotspots inside a pine forest, with a tooltip naming the forest type.", pl: "Miejsca koźlarza czerwonego w borze sosnowym, z dymkiem podającym typ lasu." } },
+      { src: "/assets/img/grzybomapa/shot-3.webp", alt: { en: "The weather panel: -3°C, rain over the last 7 days and a 12% rating for today, with a frost warning.", pl: "Panel pogody: -3°C, opady z ostatnich 7 dni i ocena 12% na dziś, z ostrzeżeniem o przymrozku." } },
+      { src: "/assets/img/grzybomapa/shot-4.webp", alt: { en: "The soil pH layer across northern Poland, from acidic pine forests to alkaline fields.", pl: "Warstwa pH gleby w północnej Polsce, od kwaśnych borów po zasadowe pola." } },
+    ],
+    en: "A mushroom-finding map of Poland. 119 species, each with a heatmap of likely spots built from forest type, soil pH and terrain data, plus live weather that rates today's conditions. Live beta.",
+    pl: "Mapa grzybowa Polski. 119 gatunków, każdy z mapą prawdopodobnych miejsc liczoną z typu lasu, pH gleby i ukształtowania terenu, oraz pogoda na żywo, która ocenia dzisiejsze warunki. Działająca beta.",
   },
   {
     title: { en: "Router control app", pl: "Aplikacja do sterowania routerami" },

@@ -225,7 +225,7 @@ export const projects = [
   {
     slug: "talking-pigeon",
     title: "Talking Pigeon",
-    platforms: ["Android"],
+    platforms: ["Android", "Unity", "C#"],
     dates: null,
     team: false,
     video: "WGCVa7-mqgg",
@@ -235,7 +235,7 @@ export const projects = [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.talkingpigeon" },
       { kind: "trailer", url: "https://youtube.com/shorts/WGCVa7-mqgg" },
     ],
-    stack: ["Android", "Voice recording", "Voice effects", "Google Play Console"],
+    stack: ["Unity", "C#", "Blender", "Voice recording", "Voice effects", "Google Play Console"],
     gallery: [
       { src: "/assets/img/talking-pigeon/shot-1.webp", w: 500, h: 1000, alt: { en: "Plays sounds: the pigeon on a brick ledge, with microphone, sound and question buttons.", pl: "Odtwarza dźwięki: gołąb na ceglanym murku, z przyciskami mikrofonu, dźwięku i pytań." } },
       { src: "/assets/img/talking-pigeon/shot-2.webp", w: 500, h: 1000, alt: { en: "Answers questions: the pigeon replies with its beak open.", pl: "Odpowiada na pytania: gołąb odpowiada z otwartym dziobem." } },
@@ -251,7 +251,7 @@ export const projects = [
     highlights: [],
     en: {
       pitch: "A talking pigeon for Android that repeats what you say. My most downloaded app.",
-      role: "Solo developer: design, code, audio, publishing and the trailer.",
+      role: "Solo developer: design, code, audio, publishing and the trailer. The 3D pigeon started as free models that I edited in Blender.",
       challenge:
         "Turn a simple idea, a pigeon that talks back, into an app people keep coming back to.",
       built: [
@@ -268,7 +268,7 @@ export const projects = [
     },
     pl: {
       pitch: "Gadający gołąb na Androida, który powtarza, co mówisz. Moja najczęściej pobierana aplikacja.",
-      role: "Twórca solo: projekt, kod, dźwięk, publikacja i zwiastun.",
+      role: "Twórca solo: projekt, kod, dźwięk, publikacja i zwiastun. Gołąb 3D powstał z darmowych modeli, które przerobiłem w Blenderze.",
       challenge:
         "Zamienić prosty pomysł, gołębia, który odpowiada, w aplikację, do której ludzie wracają.",
       built: [

@@ -102,8 +102,17 @@ function liteYT(id, title, t, opts = {}) {
 </div>`;
 }
 
+// Big images have "-640.webp" (and landscape ones "-960.webp") copies next to them; let small screens take those.
+const sized = (src, w) => src.replace(/\.webp$/, `-${w}.webp`);
+const small = (src) => sized(src, 640);
+const hasSmall = (src) => existsSync(join(ROOT, small(src)));
+const srcset = (src, w, sizes) => {
+  const set = [640, 960].filter((x) => existsSync(join(ROOT, sized(src, x)))).map((x) => `${sized(src, x)} ${x}w`);
+  return set.length ? ` srcset="${[...set, `${src} ${w}w`].join(", ")}" sizes="${sizes}"` : "";
+};
+
 function cover(p, lang, eager = false) {
-  if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="1280" height="720">`;
+  if (p.cover) return `<img src="${p.cover}"${srcset(p.cover, 1280, "(max-width: 860px) 100vw, 680px")} alt="${esc(p.title)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="1280" height="720">`;
   if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`);
   return "";
 }
@@ -221,7 +230,7 @@ function home(lang) {
     <p>${esc(m[lang])}</p>
     ${plain(m.tags)}
     ${m.shots ? `<ul class="more-shots" role="list" style="--cols: ${m.shots.length > 5 ? 3 : m.shots.length}${m.shotRatio ? `; --ratio: ${m.shotRatio}` : ""}">${m.shots
-      .map((s) => `<li><a href="${s.src}"><img src="${s.src}" alt="${esc(pick(s.alt, lang))}" width="240" height="180" loading="lazy" decoding="async"></a></li>`)
+      .map((s) => `<li><a href="${s.src}"><img src="${hasSmall(s.src) ? small(s.src) : s.src}" alt="${esc(pick(s.alt, lang))}" width="240" height="180" loading="lazy" decoding="async"></a></li>`)
       .join("")}</ul>` : ""}
   </div>
   <p class="more-links">${linkButtons(m.links, t, "text-link")}</p>
@@ -296,7 +305,7 @@ ${header(lang, "/", true)}
             <span class="screen-title">Every Second You Get Older</span>
             <span class="hud-age">${t.hudAge} <b data-age>+0s</b></span>
           </div>
-          <a class="hero-shot" href="${heroHref}"><img src="/assets/img/every-second-you-get-older/shot-1.webp" alt="${esc(t.heroAlt)}" width="1280" height="720" fetchpriority="high" decoding="async"></a>
+          <a class="hero-shot" href="${heroHref}"><img src="/assets/img/every-second-you-get-older/shot-1.webp"${srcset("/assets/img/every-second-you-get-older/shot-1.webp", 1280, "(max-width: 1240px) 100vw, 1180px")} alt="${esc(t.heroAlt)}" width="1280" height="720" fetchpriority="high" decoding="async"></a>
           <ul class="hud" role="list" aria-label="${lang === "en" ? "Highlights" : "Najważniejsze liczby"}">
             ${t.stats.map((s) => `<li><span class="hud-value">${esc(s.value)}</span><span class="hud-label">${esc(s.label)}</span></li>`).join("\n            ")}
           </ul>
@@ -386,7 +395,7 @@ function projectPage(lang, p, i) {
 
   const gallery = p.gallery.length
     ? `<section class="block"><h2>${t.screenshots}</h2><ul class="gallery${p.gallery[0].h > p.gallery[0].w ? " gallery-tall" : ""}" role="list">${p.gallery
-        .map((g) => `<li><a href="${g.src}"><img src="${g.src}" alt="${esc(pick(g.alt, lang))}" width="${g.w}" height="${g.h}" loading="lazy" decoding="async"></a></li>`)
+        .map((g) => `<li><a href="${g.src}"><img src="${g.src}"${srcset(g.src, g.w, "(max-width: 860px) 100vw, 1200px")} alt="${esc(pick(g.alt, lang))}" width="${g.w}" height="${g.h}" loading="lazy" decoding="async"></a></li>`)
         .join("")}</ul></section>`
     : "";
 

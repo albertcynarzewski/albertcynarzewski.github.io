@@ -29,6 +29,16 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// Hero HUD: "Your age +12s", a nod to Every Second You Get Older.
+const age = document.querySelector("[data-age]");
+if (age) {
+  const start = Date.now();
+  setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    age.textContent = s < 60 ? `+${s}s` : `+${Math.floor(s / 60)}m ${s % 60}s`;
+  }, 1000);
+}
+
 function selectEmail() {
   const el = document.querySelector(".email");
   if (!el) return;

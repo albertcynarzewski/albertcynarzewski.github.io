@@ -85,10 +85,10 @@ const icon = {
   back: `<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
-function ytThumb(id, alt, { eager = false } = {}) {
+function ytThumb(id, alt, { eager = false, frame = "hqdefault" } = {}) {
   return `<picture>
-      <source type="image/webp" srcset="https://i.ytimg.com/vi_webp/${id}/hqdefault.webp">
-      <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(alt)}" width="480" height="360" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      <source type="image/webp" srcset="https://i.ytimg.com/vi_webp/${id}/${frame}.webp">
+      <img src="https://i.ytimg.com/vi/${id}/${frame}.jpg" alt="${esc(alt)}" width="480" height="360" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
     </picture>`;
 }
 
@@ -104,11 +104,13 @@ function liteYT(id, title, t, opts = {}) {
 
 function cover(p, lang) {
   if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1280" height="720">`;
-  if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`);
+  if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`, { frame: p.frame });
   return `<div class="art art-${p.coverStyle}" role="img" aria-label="${esc(p.title)}"><i></i><i></i><i></i></div>`;
 }
 
-const badges = (list, cls = "badge") => `<ul class="${cls}s" role="list">${list.map((b) => `<li class="${cls}">${esc(b)}</li>`).join("")}</ul>`;
+// Tags and platforms are plain text, not pills.
+const plain = (list, cls = "tags", sep = ", ") => `<p class="${cls}">${list.map(esc).join(sep)}</p>`;
+const metaLine = (p, t) => [p.team ? t.team : t.solo, p.dates].filter(Boolean).map(esc).join(", ");
 
 function linkButtons(links, t, cls = "btn btn-ghost") {
   return links
@@ -141,11 +143,11 @@ function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }
 <meta property="og:locale" content="${lang === "en" ? "en_US" : "pl_PL"}">
 <meta property="og:locale:alternate" content="${alt === "en" ? "en_US" : "pl_PL"}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#141820">
+<meta name="theme-color" content="#16181d">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Manrope:wght@400;600;800&display=swap">
+<link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="stylesheet" href="/assets/css/site.css?v=${CSS_VER}">
 <script src="/assets/js/site.js?v=${CSS_VER}" defer></script>
 </head>`;
@@ -159,14 +161,14 @@ function header(lang, path, onHome) {
   return `<a class="skip" href="#main">${lang === "en" ? "Skip to content" : "Przejdź do treści"}</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="${home}"><span class="brand-mark" aria-hidden="true">AC</span><span class="brand-name">Albert Cynarzewski</span></a>
+    <a class="brand" href="${home}"><span class="brand-mark" aria-hidden="true">ac</span><span class="brand-name">Albert Cynarzewski</span></a>
     <nav class="nav" aria-label="${lang === "en" ? "Main" : "Główna"}">
       <a href="${a("games")}">${t.nav.games}</a>
       <a href="${a("featured-in")}">${t.nav.featured}</a>
       <a href="${a("about")}">${t.nav.about}</a>
     </nav>
     <div class="header-actions">
-      <a class="lang" href="${pageUrl(alt, path)}" hreflang="${alt}" lang="${alt}" aria-label="${esc(t.langSwitchLabel)}">${t.langSwitch}</a>
+      <a class="lang" href="${pageUrl(alt, path)}" hreflang="${alt}" lang="${alt}" aria-label="${t.langSwitch}, ${esc(t.langSwitchLabel)}">${t.langSwitch}</a>
       <a class="btn btn-accent btn-sm" href="${a("contact")}">${t.nav.contact}</a>
     </div>
   </div>
@@ -177,7 +179,8 @@ function footer(lang) {
   const t = ui[lang];
   return `<footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>© ${new Date().getFullYear()} Albert Cynarzewski · <a href="mailto:${site.email}">${site.email}</a></p>
+    <p>© ${new Date().getFullYear()} Albert Cynarzewski</p>
+    <p><a href="mailto:${site.email}">${site.email}</a></p>
     <p class="muted">${t.footer}</p>
   </div>
 </footer>
@@ -194,49 +197,52 @@ function home(lang) {
   const heroCaption = reel ? t.showreelCaption : t.heroVideoCaption;
 
   const featured = projects
-    .map((p, i) => {
+    .map((p) => {
       const c = p[lang];
-      return `<li class="card">
-  <a class="card-link" href="${pageUrl(lang, `/projects/${p.slug}/`)}">
-    <div class="card-media">${cover(p, lang)}${p.video ? `<span class="card-play">${icon.play}</span>` : ""}</div>
-    <div class="card-body">
-      <p class="card-meta">${esc(p.team ? t.team : t.solo)}${p.dates ? ` · ${esc(p.dates)}` : ""}</p>
-      <h3 class="card-title">${esc(p.title)}</h3>
-      <p class="card-pitch">${esc(c.pitch)}</p>
-      ${badges(p.platforms)}
-      <p class="card-foot"><span class="card-stat">${esc(p.stat[lang])}</span><span class="card-cta">${t.viewProject} ${icon.arrow}</span></p>
-    </div>
-  </a>
+      const href = pageUrl(lang, `/projects/${p.slug}/`);
+      return `<li class="feat">
+  <a class="feat-media" href="${href}" tabindex="-1" aria-hidden="true">${cover(p, lang)}${p.video ? `<span class="feat-play">${icon.play}</span>` : ""}</a>
+  <div class="feat-text">
+    <p class="feat-meta">${metaLine(p, t)}</p>
+    <h3 class="feat-title">${esc(p.title)}</h3>
+    <p class="feat-pitch">${esc(c.pitch)}</p>
+    <p class="feat-stat">${esc(p.stat[lang])}</p>
+    ${plain(p.platforms, "feat-stack", " / ")}
+    <a class="btn btn-ghost" href="${href}">${t.viewProject}<span class="sr-only">: ${esc(p.title)}</span></a>
+  </div>
 </li>`;
     })
     .join("\n");
 
   const moreCards = more
     .map(
-      (m) => `<li class="mini">
-  <h3 class="mini-title">${esc(pick(m.title, lang))}</h3>
-  <p>${esc(m[lang])}</p>
-  ${badges(m.tags, "tag")}
-  ${m.links.length ? `<p class="mini-links">${linkButtons(m.links, t, "text-link")}</p>` : ""}
+      (m) => `<li class="more-item">
+  <h3 class="more-title">${esc(pick(m.title, lang))}</h3>
+  <div class="more-body">
+    <p>${esc(m[lang])}</p>
+    ${plain(m.tags)}
+  </div>
+  <p class="more-links">${linkButtons(m.links, t, "text-link")}</p>
 </li>`
     )
     .join("\n");
 
+  // No thumbnails here: both videos are already on the page as the hero and in the game rows.
   const pressCards = press
     .map(
       (v) => `<li class="press">
-  ${liteYT(v.id, `${v.creator}: ${v.title}`, t)}
+  <p class="press-views"><strong>${esc(v.views[lang])}</strong> <span>${t.views}</span></p>
   <div class="press-body">
-    <p class="press-creator">${esc(v.creator)} <span class="muted">· ${esc(v.subs[lang])} ${t.subs}</span></p>
-    <h3 class="press-title">${esc(v.title)}</h3>
-    <p class="muted"><strong class="accent-text">${esc(v.views[lang])}</strong> ${t.views} · ${esc(v.game)}</p>
+    <h3 class="press-title">${esc(v.creator)}</h3>
+    <p class="muted">${esc(v.subs[lang])} ${t.subs}. ${lang === "pl" ? "„" : "“"}${esc(v.title)}”, ${t.playing} ${esc(v.game)}.</p>
   </div>
+  <a class="text-link press-link" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${t.watch}<span class="sr-only">: ${esc(v.creator)}, ${esc(v.title)}</span>${icon.out}</a>
 </li>`
     )
     .join("\n");
 
   const skillGroups = skills
-    .map((g) => `<div class="skill-group"><h3>${esc(g[lang])}</h3>${badges(pick(g.items, lang), "tag")}</div>`)
+    .map((g) => `<div class="skill-group"><dt>${esc(g[lang])}</dt><dd>${pick(g.items, lang).map(esc).join(", ")}</dd></div>`)
     .join("\n");
 
   const contactLinks = [
@@ -246,7 +252,7 @@ function home(lang) {
     [lang === "en" ? "YouTube (trailers)" : "YouTube (zwiastuny)", site.links.youtube, "@Piegeon-Studios"],
     ...(site.links.playDev ? [["Google Play", site.links.playDev, "Piegeon"]] : []),
   ]
-    .map(([k, href, label]) => `<li><span class="contact-k">${k}</span><a href="${href}" target="_blank" rel="noopener">${label} ${icon.out}</a></li>`)
+    .map(([k, href, label]) => `<li><span class="contact-k">${k}</span><a href="${href}" target="_blank" rel="noopener">${label}${icon.out}</a></li>`)
     .join("\n");
 
   const jsonld = {
@@ -266,30 +272,35 @@ function home(lang) {
 ${header(lang, "/", true)}
 <main id="main">
   <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-text">
-        <p class="eyebrow">${t.role}</p>
+    <div class="wrap">
+      <div class="hero-top">
         <h1 class="hero-name"><span>Albert</span> <span class="sheen">Cynarzewski</span></h1>
-        <p class="hero-pitch">${t.pitch}</p>
-        <div class="hero-ctas">
-          <a class="btn btn-accent" href="#games">${t.seeGames} ${icon.arrow}</a>
-          ${cv[lang] ? `<a class="btn btn-ghost" href="${cv[lang]}" download>${t.downloadCv}</a>` : ""}
-          <a class="btn btn-ghost" href="#contact">${t.contact}</a>
+        <div class="hero-text">
+          <p class="hero-role">${t.role}</p>
+          <p class="hero-pitch">${t.pitch}</p>
+          <div class="hero-ctas">
+            <a class="btn btn-accent" href="#games">${t.seeGames}</a>
+            ${cv[lang] ? `<a class="btn btn-ghost" href="${cv[lang]}" download>${t.downloadCv}</a>` : ""}
+            <a class="btn btn-ghost" href="#contact">${t.contact}</a>
+          </div>
+          <p class="hero-loc muted">${t.location}</p>
         </div>
-        <p class="hero-loc muted">${t.location}</p>
       </div>
       <figure class="hero-video">
-        <div class="screen-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>${reel ? "showreel.mp4" : lang === "en" ? "now playing" : "teraz gramy"}</span></div>
-        ${liteYT(heroVideo, heroCaption, t, { eager: true })}
+        <div class="window">
+          <div class="screen-bar" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="screen-title">${reel ? "Showreel" : "Every Second You Get Older"}</span>
+            <span class="hud-age">${t.hudAge} <b data-age>+0s</b></span>
+          </div>
+          ${liteYT(heroVideo, heroCaption, t, { eager: true })}
+          <ul class="hud" role="list" aria-label="${lang === "en" ? "Highlights" : "Najważniejsze liczby"}">
+            ${t.stats.map((s) => `<li><span class="hud-value">${esc(s.value)}</span><span class="hud-label">${esc(s.label)}</span></li>`).join("\n            ")}
+          </ul>
+        </div>
         <figcaption class="muted">${esc(heroCaption)}</figcaption>
       </figure>
     </div>
-  </section>
-
-  <section class="stats" aria-label="${lang === "en" ? "Highlights" : "Najważniejsze liczby"}">
-    <ul class="wrap stats-inner" role="list">
-      ${t.stats.map((s) => `<li class="stat"><span class="stat-value">${esc(s.value)}</span><span class="stat-label">${esc(s.label)}</span></li>`).join("\n      ")}
-    </ul>
   </section>
 
   <section id="games" class="section">
@@ -327,23 +338,24 @@ ${pressCards}
       </div>
       <div class="about-skills">
         <h2>${t.skillsTitle}</h2>
+        <dl>
         ${skillGroups}
+        </dl>
       </div>
     </div>
   </section>
 
   <section id="contact" class="section contact">
     <div class="wrap contact-inner">
-      <div>
+      <div class="contact-main">
         <h2>${t.contactTitle}</h2>
         <p class="muted">${t.contactLead}</p>
-      </div>
-      <div class="contact-card">
-        <p class="contact-k">${t.email}</p>
         <div class="email-row">
           <a class="email" href="mailto:${site.email}">${site.email}</a>
           <button class="btn btn-ghost btn-sm copy" type="button" data-copy="${site.email}" data-done="${t.copied}">${t.copy}</button>
         </div>
+      </div>
+      <div class="contact-side">
         <ul class="contact-links" role="list">
 ${contactLinks}
           <li><span class="contact-k">${lang === "en" ? "Location" : "Lokalizacja"}</span><span>${t.location}</span></li>
@@ -365,8 +377,8 @@ function projectPage(lang, p, i) {
   const next = projects[(i + 1) % projects.length];
 
   const media = p.video
-    ? liteYT(p.video, `${p.title}: ${c.pitch}`, t, { eager: true })
-    : `<div class="project-cover">${cover(p, lang)}</div>`;
+    ? `<div class="window">${liteYT(p.video, `${p.title}: ${c.pitch}`, t, { eager: true })}</div>`
+    : `<div class="window"><div class="project-cover">${cover(p, lang)}</div></div>`;
 
   const gallery = p.gallery.length
     ? `<section class="block"><h2>${t.screenshots}</h2><ul class="gallery" role="list">${p.gallery
@@ -399,10 +411,10 @@ ${header(lang, path, false)}
   <div class="wrap">
     <a class="back" href="${pageUrl(lang, "/")}#games">${icon.back} ${t.backHome}</a>
     <header class="project-head">
-      <p class="eyebrow">${esc(p.team ? t.team : t.solo)}${p.dates ? ` · ${esc(p.dates)}` : ""}</p>
+      <p class="feat-meta">${metaLine(p, t)}</p>
       <h1>${esc(p.title)}</h1>
       <p class="project-pitch">${esc(c.pitch)}</p>
-      ${badges(p.platforms)}
+      ${plain(p.platforms, "feat-stack", " / ")}
     </header>
     <div class="project-media">${media}</div>
     <div class="project-grid">
@@ -417,7 +429,7 @@ ${header(lang, path, false)}
           .map((r) => `<li><span class="result-value">${esc(r.value)}</span><span class="result-label">${esc(r.label)}</span></li>`)
           .join("")}</ul></section>
         <section class="block"><h2>${t.links}</h2><div class="link-row">${linkButtons(p.links, t)}</div></section>
-        <section class="block"><h2>${t.stack}</h2>${badges(p.stack, "tag")}</section>
+        <section class="block"><h2>${t.stack}</h2>${plain(p.stack)}</section>
       </aside>
     </div>
     ${highlights}

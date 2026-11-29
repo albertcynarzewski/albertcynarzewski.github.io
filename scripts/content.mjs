@@ -19,8 +19,8 @@ export const site = {
   name: "Albert Cynarzewski",
   email: "albert2g07@gmail.com",
   links: {
-    github: "https://github.com/albertcynarzewski",
-    githubGames: "https://github.com/Xerbss",
+    studio: "https://piegeon.de",
+    itch: null, // TODO: real itch.io URL from Albert
     linkedin: "https://linkedin.com/in/albert-cynarzewski",
     youtube: "https://www.youtube.com/@Piegeon-Studios",
     playDev: "https://play.google.com/store/apps/dev?id=8822070114594190568",

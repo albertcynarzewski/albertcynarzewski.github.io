@@ -269,8 +269,8 @@ function home(lang) {
     .join("\n");
 
   const contactLinks = [
-    ["GitHub", site.links.github, "github.com/albertcynarzewski"],
-    [lang === "en" ? "GitHub (games)" : "GitHub (gry)", site.links.githubGames, "github.com/Xerbss"],
+    ["Studio", site.links.studio, "piegeon.de"],
+    ...(site.links.itch ? [["itch.io", site.links.itch, site.links.itch.replace(/^https?:\/\//, "").replace(/\/$/, "")]] : []),
     ["LinkedIn", site.links.linkedin, "linkedin.com/in/albert-cynarzewski"],
     [lang === "en" ? "YouTube (trailers)" : "YouTube (zwiastuny)", site.links.youtube, "@Piegeon-Studios"],
     ...(site.links.playDev ? [["Google Play", site.links.playDev, "Piegeon"]] : []),
@@ -287,7 +287,7 @@ function home(lang) {
     url: site.url,
     image: `${site.url}/assets/img/albert.webp`,
     address: { "@type": "PostalAddress", addressLocality: "Bydgoszcz", addressCountry: "PL" },
-    sameAs: [site.links.github, site.links.githubGames, site.links.linkedin, site.links.youtube],
+    sameAs: [site.links.studio, site.links.itch, site.links.linkedin, site.links.youtube].filter(Boolean),
   };
 
   return `${head(lang, { title: t.title, description: t.description, path: "/" })}

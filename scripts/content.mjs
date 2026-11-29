@@ -426,6 +426,13 @@ export const more = [
     title: "Dziadek Komodor",
     tags: ["Web", "Discord webhooks"],
     links: [{ kind: "web", url: "https://dziadekkomodor.pl" }],
+    icon: "/assets/img/dziadek-komodor/logo.webp",
+    shots: [
+      { src: "/assets/img/dziadek-komodor/shot-1.webp", alt: { en: "The repair bench: an opened laptop, a graphics card and a PC with its side panel off.", pl: "Stanowisko naprawcze: otwarty laptop, karta graficzna i komputer bez bocznego panelu." } },
+      { src: "/assets/img/dziadek-komodor/shot-2.webp", alt: { en: "A white custom PC build with liquid cooling and an RTX graphics card.", pl: "Biały komputer na zamówienie z chłodzeniem wodnym i kartą RTX." } },
+      { src: "/assets/img/dziadek-komodor/shot-3.webp", alt: { en: "A black PC build with an MSI liquid cooler and sleeved cables.", pl: "Czarny komputer z chłodzeniem wodnym MSI i oplecionymi kablami." } },
+      { src: "/assets/img/dziadek-komodor/shot-4.webp", alt: { en: "A laptop opened up for repair, with the motherboard and fan exposed.", pl: "Laptop rozebrany do naprawy, z odsłoniętą płytą główną i wentylatorem." } },
+    ],
     en: "Website for my PC and electronics repair business: contact forms that post to Discord, plus business email.",
     pl: "Strona mojej firmy naprawiającej komputery i elektronikę: formularze kontaktowe wysyłane na Discorda i firmowy e-mail.",
   },

@@ -217,10 +217,13 @@ function home(lang) {
   const moreCards = more
     .map(
       (m) => `<li class="more-item">
-  <h3 class="more-title">${esc(pick(m.title, lang))}</h3>
+  <h3 class="more-title">${m.icon ? `<img src="${m.icon}" alt="" width="40" height="40" loading="lazy">` : ""}${esc(pick(m.title, lang))}</h3>
   <div class="more-body">
     <p>${esc(m[lang])}</p>
     ${plain(m.tags)}
+    ${m.shots ? `<ul class="more-shots" role="list">${m.shots
+      .map((s) => `<li><a href="${s.src}"><img src="${s.src}" alt="${esc(pick(s.alt, lang))}" width="240" height="180" loading="lazy" decoding="async"></a></li>`)
+      .join("")}</ul>` : ""}
   </div>
   <p class="more-links">${linkButtons(m.links, t, "text-link")}</p>
 </li>`

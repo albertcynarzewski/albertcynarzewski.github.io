@@ -472,6 +472,13 @@ export const more = [
     title: { en: "Router control app", pl: "Aplikacja do sterowania routerami" },
     tags: ["Android", "Claude Code", "GitHub Actions"],
     links: [],
+    icon: "/assets/img/router-app/icon.webp",
+    shotRatio: "12 / 25",
+    shots: [
+      { src: "/assets/img/router-app/shot-1.webp", alt: { en: "Home screen: one big button blocks or unblocks the chosen laptop, with both routers' status below.", pl: "Ekran główny: jeden duży przycisk blokuje lub odblokowuje wybrany laptop, a pod nim stan obu routerów." } },
+      { src: "/assets/img/router-app/shot-2.webp", alt: { en: "Devices from both routers in one list, with search, online and blocked filters, and a Block button on each.", pl: "Urządzenia z obu routerów na jednej liście, z wyszukiwaniem, filtrami online i zablokowanych oraz przyciskiem Blokuj przy każdym." } },
+      { src: "/assets/img/router-app/shot-3.webp", alt: { en: "Settings: both routers, the big-button device, an event log, and a note that passwords stay encrypted on the phone.", pl: "Ustawienia: oba routery, urządzenie pod dużym przyciskiem, dziennik zdarzeń i informacja, że hasła zostają zaszyfrowane w telefonie." } },
+    ],
     en: "Lists devices on two home routers, blocks or unblocks them in one tap, switches Wi-Fi automatically and keeps credentials encrypted. APK built with GitHub Actions.",
     pl: "Pokazuje urządzenia na dwóch domowych routerach, blokuje i odblokowuje je jednym dotknięciem, sam przełącza Wi-Fi i szyfruje dane logowania. APK budowany przez GitHub Actions.",
   },

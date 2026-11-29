@@ -229,8 +229,8 @@ function home(lang) {
   <div class="more-body">
     <p>${esc(m[lang])}</p>
     ${plain(m.tags)}
-    ${m.shots ? `<ul class="more-shots" role="list" style="--cols: ${m.shots.length > 5 ? 3 : m.shots.length}${m.shotRatio ? `; --ratio: ${m.shotRatio}` : ""}">${m.shots
-      .map((s) => `<li><a href="${s.src}"><img src="${hasSmall(s.src) ? small(s.src) : s.src}" alt="${esc(pick(s.alt, lang))}" width="240" height="180" loading="lazy" decoding="async"></a></li>`)
+    ${m.shots ? `<ul class="more-shots" role="list" style="--cols: ${m.shotCols ?? (m.shots.length > 5 ? 3 : m.shots.length)}${m.shotCols === 1 ? "; --colw: 1fr" : ""}${m.shotRatio ? `; --ratio: ${m.shotRatio}` : ""}">${m.shots
+      .map((s) => `<li><a href="${s.src}"><img src="${hasSmall(s.src) ? small(s.src) : s.src}" alt="${esc(pick(s.alt, lang))}" width="${s.w || 240}" height="${s.h || 180}" loading="lazy" decoding="async"></a></li>`)
       .join("")}</ul>` : ""}
   </div>
   <p class="more-links">${linkButtons(m.links, t, "text-link")}</p>

@@ -486,6 +486,13 @@ export const more = [
     title: { en: "Photo color-grading tool", pl: "Narzędzie do korekcji kolorów" },
     tags: ["Python", "Pillow", "NumPy"],
     links: [],
+    shotCols: 1,
+    shotRatio: "auto",
+    shots: [
+      { src: "/assets/img/photo-grading/shot-1.webp", w: 1280, h: 318, alt: { en: "Before, natural and moody versions of a night flash photo: a man holding a cardboard shield on a park bench.", pl: "Wersja przed, naturalna i nastrojowa nocnego zdjęcia z lampą: mężczyzna z tekturową tarczą na ławce w parku." } },
+      { src: "/assets/img/photo-grading/shot-2.webp", w: 1280, h: 474, alt: { en: "Before and after: a night portrait in a vest, with the flash glare toned down and the background pushed into deep black.", pl: "Przed i po: nocny portret w kamizelce, ze złagodzonym światłem lampy i tłem zepchniętym w głęboką czerń." } },
+      { src: "/assets/img/photo-grading/shot-3.webp", w: 1280, h: 474, alt: { en: "Before and after: a man holding a crowbar under street lights, with softer skin tones and a darker sky.", pl: "Przed i po: mężczyzna z łomem pod latarniami, z łagodniejszymi odcieniami skóry i ciemniejszym niebem." } },
+    ],
     en: "Splits a photo into sky, terrain and foreground zones and grades each one using researched color rules.",
     pl: "Dzieli zdjęcie na strefy nieba, terenu i pierwszego planu i koryguje każdą według sprawdzonych zasad koloru.",
   },

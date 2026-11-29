@@ -190,13 +190,13 @@ export const projects = [
     en: {
       pitch: "A Roblox game where your avatar gets older every second. Challenges, wins and rebirths.",
       role:
-        "Founder and Lead Developer. I built the team myself: recruited and paid the scripters, builders, testers and a community manager, set the direction, and ran the game economy and the community.",
+        "Founder and Lead Developer. I wrote most of the game's scripts myself, and built the team around it: recruited and paid the scripters, builders, testers and a community manager, set the direction, and ran the game economy and the community.",
       challenge:
         "Turn a one-line idea (your character ages every second) into a game people come back to every day, and make it pay for a team.",
       built: [
         "Core loop: age goes up every second, challenges and wins push you further, rebirths reset you with a bonus, across four maps (Grassland, Moon, Arctic and Island), each with its own stages to unlock.",
         "Game economy: gamepasses and developer products, priced and adjusted from player data.",
-        "Live-game systems: anti-cheat, an admin panel and stat editor, data rollback, daily and playtime rewards, luck crates, codes, trophies and badges, a global leaderboard, a custom player list, an effects shop, and soft shutdowns so updates don't kick everyone out.",
+        "Live-game systems, about 85% scripted by me (the rest are edited public modules or work from our scripters): anti-cheat, an admin panel and stat editor, data rollback, daily and playtime rewards, luck crates, codes, trophies and badges, a global leaderboard, a custom player list, an effects shop, and soft shutdowns so updates don't kick everyone out.",
         "A/B tests on thumbnails, icons and pricing to raise click-through and conversion.",
         "Team lead: hired, briefed and paid scripters, builders and testers, and reviewed their work.",
         "Community: ran moderation and the Discord server.",
@@ -211,13 +211,13 @@ export const projects = [
     pl: {
       pitch: "Gra na Robloxie, w której twój awatar starzeje się co sekundę. Wyzwania, wygrane i rebirthy.",
       role:
-        "Założyciel i Lead Developer. Sam zbudowałem zespół: rekrutowałem i opłacałem skrypterów, builderów, testerów i managera społeczności, wyznaczałem kierunek, prowadziłem ekonomię gry i społeczność.",
+        "Założyciel i Lead Developer. Większość skryptów gry napisałem sam, a wokół niej zbudowałem zespół: rekrutowałem i opłacałem skrypterów, builderów, testerów i managera społeczności, wyznaczałem kierunek, prowadziłem ekonomię gry i społeczność.",
       challenge:
         "Zamienić pomysł w jednym zdaniu (postać starzeje się co sekundę) w grę, do której ludzie wracają codziennie i która utrzyma zespół.",
       built: [
         "Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem, na czterech mapach (Grassland, Moon, Arctic i Island), każda z własnymi etapami do odblokowania.",
         "Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.",
-        "Systemy działającej gry: anty-cheat, panel admina i edytor statystyk, przywracanie danych, nagrody dzienne i za czas gry, skrzynki z szansą, kody, trofea i odznaki, globalny ranking, własna lista graczy, sklep z efektami oraz miękkie wyłączanie serwerów, żeby aktualizacje nie wyrzucały wszystkich z gry.",
+        "Systemy działającej gry, w około 85% napisane przeze mnie (reszta to przerobione publiczne moduły lub praca naszych skrypterów): anty-cheat, panel admina i edytor statystyk, przywracanie danych, nagrody dzienne i za czas gry, skrzynki z szansą, kody, trofea i odznaki, globalny ranking, własna lista graczy, sklep z efektami oraz miękkie wyłączanie serwerów, żeby aktualizacje nie wyrzucały wszystkich z gry.",
         "Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.",
         "Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.",
         "Społeczność: moderacja i serwer Discord.",

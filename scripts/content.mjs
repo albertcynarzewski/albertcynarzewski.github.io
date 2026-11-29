@@ -506,6 +506,10 @@ export const projects = [
       { src: "/assets/img/weapon-tycoon/shot-1.webp", w: 768, h: 418, alt: { en: "Inside the factory: weapons and tanks on display and a golden statue to claim.", pl: "Wnętrze fabryki: bronie i czołgi na wystawie oraz złota figura do odebrania." } },
       { src: "/assets/img/weapon-tycoon/shot-2.webp", w: 768, h: 418, alt: { en: "Furnaces lined up behind a conveyor on the factory floor.", pl: "Piece ustawione za taśmociągiem na hali fabryki." } },
     ],
+    codeNote: {
+      en: "The buy-button script: when the factory's owner steps on a button and can afford it, it takes the cash, builds the item and unlocks the next buttons in the chain.",
+      pl: "Skrypt przycisków zakupu: gdy właściciel fabryki stanie na przycisku i ma dość kasy, skrypt pobiera pieniądze, buduje przedmiot i odblokowuje kolejne przyciski.",
+    },
     highlights: [],
     en: {
       pitch: "A Roblox tycoon where you build up a weapon factory, grab cash crates and fight bosses. Every script and every build made from zero.",

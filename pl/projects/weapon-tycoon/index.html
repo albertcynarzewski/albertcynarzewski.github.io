@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx20n33d">
-<script src="/assets/js/site.js?v=mx20n33d" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx20qdat">
+<script src="/assets/js/site.js?v=mx20qdat" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -60,7 +60,52 @@
         <section class="block"><h2>Wyzwanie</h2><p>Zrobić tycoona, który nie wygląda jak szablon, z każdym systemem napisanym przeze mnie zamiast gotowego zestawu.</p></section>
         <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Cała pętla tycoona od zera: zajmowanie fabryki, piece i taśmociągi, które zarabiają, oraz kupowanie ulepszeń.</li><li>Skrzynki z kasą, które pojawiają się na mapie i znikają, jeśli nikt ich nie zbierze na czas.</li><li>Walki z bossami i odznaki.</li><li>Każdy budynek zrobiony ręcznie z części Robloxa.</li><li>Bronie oparte na publicznych modelach, naprawione i mocno zmienione, żeby pasowały do gry.</li></ul></section>
         
-        
+        <section class="block code-block"><h2>Fragment kodu</h2><p>Skrypt przycisków zakupu: gdy właściciel fabryki stanie na przycisku i ma dość kasy, skrypt pobiera pieniądze, buduje przedmiot i odblokowuje kolejne przyciski.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">weapon-tycoon.lua</span><span class="muted">Luau · pierwsze 40 z 113 linii</span></figcaption>
+        <div class="code-scroll"><pre><code><span class="c-kw">local</span> en1 = <span class="c-kw">true</span>
+<span class="c-com">--Get Buttons</span>
+<span class="c-kw">local</span> buttons = script.Parent:<span class="c-fn">GetDescendants</span>()
+<span class="c-kw">for</span> i = <span class="c-num">1</span>, #buttons <span class="c-kw">do</span>
+    <span class="c-kw">for</span> i,v <span class="c-kw">in</span> <span class="c-fn">pairs</span>(buttons) <span class="c-kw">do</span>
+        <span class="c-kw">if</span> v.Name == <span class="c-str">&quot;Button&quot;</span> <span class="c-kw">then</span>
+
+            v.Touched:<span class="c-fn">Connect</span>(<span class="c-kw">function</span>(hit) <span class="c-com">--Touch Funcion</span>
+                <span class="c-kw">local</span> Button = v
+                <span class="c-kw">local</span> Tycoon = script.Parent.Parent
+                <span class="c-kw">local</span> objname = Button.Parent.ObjName.Value
+                <span class="c-kw">if</span> game.Players:<span class="c-fn">FindFirstChild</span>(hit.Parent.Name) <span class="c-kw">then</span>
+                    <span class="c-kw">if</span> game.Players:<span class="c-fn">FindFirstChild</span>(hit.Parent.Name) == Tycoon.Owner.Value <span class="c-kw">then</span>
+                        <span class="c-kw">if</span> en1 <span class="c-kw">then</span>
+                            <span class="c-kw">local</span> player = game.Players:<span class="c-fn">FindFirstChild</span>(hit.Parent.Name)
+                            <span class="c-kw">if</span> player.leaderstats.Cash.Value &gt;= Button.Parent.Price.Value <span class="c-kw">then</span>
+                                Button.BrickColor = BrickColor.<span class="c-fn">new</span>(<span class="c-str">&quot;Bright red&quot;</span>)
+                                Button.BuySound:<span class="c-fn">Play</span>()
+                                player.leaderstats.Cash.Value -= Button.Parent.Price.Value
+                                player.PlayerGui.CashCounter.ItemsBought.Value += <span class="c-num">1</span>
+                                en1 = <span class="c-kw">false</span>
+                                <span class="c-fn">wait</span>(<span class="c-num">0.5</span>)
+                                Button.Transparency = <span class="c-num">1</span>
+                                Button.Parent.Bottom.Transparency = <span class="c-num">1</span>
+                                Button.CanCollide = <span class="c-kw">false</span>
+                                Button.Parent.Bottom.CanCollide = <span class="c-kw">false</span>
+                                Button.BillboardGui.Enabled = <span class="c-kw">false</span>
+                                Button.CanTouch = <span class="c-kw">false</span>
+                                Button.Parent.Bottom.CanTouch = <span class="c-kw">false</span>
+                                Button.Parent.Used.Value = <span class="c-kw">true</span>
+
+                                <span class="c-kw">local</span> Obj = game.ReplicatedStorage:<span class="c-fn">FindFirstChild</span>(Tycoon.Name..<span class="c-str">&quot;Objects&quot;</span>):<span class="c-fn">FindFirstChild</span>(objname):<span class="c-fn">Clone</span>()
+                                Obj.Parent = Tycoon.Purchased
+                                Button.BrickColor = BrickColor.<span class="c-fn">new</span>(<span class="c-str">&quot;Shamrock&quot;</span>)
+
+                                <span class="c-com">--Make Apear</span>
+                                <span class="c-kw">local</span> ButtonsFolder = Tycoon.Buttons
+
+                                <span class="c-kw">local</span> Button1 = <span class="c-kw">nil</span>
+                                <span class="c-kw">local</span> Button2 = <span class="c-kw">nil</span></code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
+      </figure></section>
       </div>
       <aside class="project-side">
         <section class="block"><h2>Wynik</h2><ul class="results" role="list"><li><span class="result-value">100%</span><span class="result-label">skryptów napisanych od zera</span></li><li><span class="result-value">0</span><span class="result-label">szablonów i gotowych zestawów</span></li></ul></section>

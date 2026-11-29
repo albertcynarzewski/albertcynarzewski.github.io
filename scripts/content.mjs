@@ -338,7 +338,10 @@ export const projects = [
     stat: { en: "Played by H2ODelirious", pl: "Grał w nią H2ODelirious" },
     links: [{ kind: "video", url: "https://youtu.be/Z9E9MepRah8" }],
     stack: ["Roblox Studio", "Luau"],
-    gallery: [],
+    gallery: [
+      { src: "/assets/img/long-neck-testing/shot-1.webp", w: 768, h: 432, alt: { en: "A classic Roblox avatar with a long yellow neck curving up from its body, with other long necks around it.", pl: "Klasyczny awatar z Robloxa z długą żółtą szyją wygiętą w górę, a wokół inne długie szyje." } },
+      { src: "/assets/img/long-neck-testing/shot-2.webp", w: 512, h: 512, alt: { en: "A sad long-necked avatar covered in oil stains, standing in the desert.", pl: "Smutny awatar z długą szyją, poplamiony olejem, na pustyni." } },
+    ],
     highlights: [],
     en: {
       pitch: "A solo Roblox game about growing the longest neck, played on a 13.7M-subscriber channel.",
@@ -347,7 +350,7 @@ export const projects = [
         "Make a simple, funny idea that streamers want to play together on camera.",
       built: [
         "Neck-growing gameplay built for group play and funny moments on stream.",
-        "The original game files were lost, so the video below is the best record of the game.",
+        "The original game files were lost, so the video and two screenshots below are what is left of it.",
       ],
       result: [
         { value: "855K+", label: "views on H2ODelirious’ video" },
@@ -361,7 +364,7 @@ export const projects = [
         "Zrobić prosty, zabawny pomysł, w który streamerzy chcą grać razem przed kamerą.",
       built: [
         "Rozgrywka z rosnącą szyją, zaprojektowana pod wspólną grę i zabawne momenty na streamie.",
-        "Oryginalne pliki gry przepadły, więc film poniżej to najlepszy zapis tej gry.",
+        "Oryginalne pliki gry przepadły, więc film i dwa zrzuty ekranu poniżej to wszystko, co z niej zostało.",
       ],
       result: [
         { value: "855 tys.+", label: "wyświetleń filmu H2ODelirious" },

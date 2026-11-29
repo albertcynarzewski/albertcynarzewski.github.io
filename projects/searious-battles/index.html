@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searious Battles | Albert Cynarzewski</title>
+<meta name="description" content="A turn-based artillery game for Android: set the angle and power, allow for the wind, and knock enemy crews off their boats. Everything, solo: design, code, a">
+<link rel="canonical" href="https://albertcynarzewski.github.io/projects/searious-battles/">
+<link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/searious-battles/">
+<link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/searious-battles/">
+<link rel="alternate" hreflang="x-default" href="https://albertcynarzewski.github.io/projects/searious-battles/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Searious Battles | Albert Cynarzewski">
+<meta property="og:description" content="A turn-based artillery game for Android: set the angle and power, allow for the wind, and knock enemy crews off their boats. Everything, solo: design, code, a">
+<meta property="og:url" content="https://albertcynarzewski.github.io/projects/searious-battles/">
+<meta property="og:image" content="https://albertcynarzewski.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="/assets/css/site.css?v=mx26sigx">
+<script src="/assets/js/site.js?v=mx26sigx" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/piegeon-logo.webp" alt="" width="34" height="34"><span class="brand-name">Albert Cynarzewski</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#games">Games</a>
+      <a href="/#featured-in">Featured in</a>
+      <a href="/#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="lang" href="/pl/projects/searious-battles/" hreflang="pl" lang="pl" aria-label="PL, Polska wersja">PL</a>
+      <a class="btn btn-accent btn-sm" href="/#contact">Contact</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="project">
+  <div class="wrap">
+    <a class="back" href="/#games"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All projects</a>
+    <header class="project-head">
+      <p class="feat-meta">Solo project, 2026</p>
+      <h1>Searious Battles</h1>
+      <p class="project-pitch">A turn-based artillery game for Android: set the angle and power, allow for the wind, and knock enemy crews off their boats.</p>
+      <p class="feat-stack">Android / Unity / C#</p>
+    </header>
+    <div class="project-media"><div class="window"><div class="project-cover"><img src="/assets/img/searious-battles/shot-2.webp" srcset="/assets/img/searious-battles/shot-2-640.webp 640w, /assets/img/searious-battles/shot-2-960.webp 960w, /assets/img/searious-battles/shot-2.webp 1280w" sizes="(max-width: 860px) 100vw, 680px" alt="Searious Battles" fetchpriority="high" decoding="async" width="1280" height="720"></div></div></div>
+    <div class="project-grid">
+      <div class="project-main">
+        <section class="block"><h2>My role</h2><p>Everything, solo: design, code, art, monetization and publishing.</p></section>
+        <section class="block"><h2>The challenge</h2><p>Make enemies that feel fair: beatable on the first levels, sharper later, and never perfect.</p></section>
+        <section class="block"><h2>What I built</h2><ul class="bullets"><li>15 levels, each against its own crew with its own weapon: bottles, axes, snowballs, rockets and more, up to boss fights.</li><li>Enemy AI that picks an angle, lobs over obstacles and gets more accurate level by level and shot by shot.</li><li>Wind, destructible blocks and towers, and raft upgrades between levels.</li><li>A duel mode, crew against crew, on 6 maps.</li><li>The game logic is plain C# with no Unity code in it, so I can test whole battles without opening the editor.</li><li>In-app purchases, cloud save through Google Play Games Services, and AdMob ads.</li></ul></section>
+        
+        <section class="block code-block"><h2>Code sample</h2><p>How enemies aim: they lob over towers and rocks in the way, check the power against a simulated flight with their real weapon and most of the wind, and miss by less each level and with every shot they take. Now and then one throws a wild shot.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">searious-battles.cs</span><span class="muted">C# · lines 19–21, 34–63 of 65</span></figcaption>
+        <div class="code-scroll"><pre><code>        <span class="c-com">/// &lt;summary&gt;Enemy shot: power from distance + a random angle; inaccuracy shrinks with level and with shots taken.</span>
+        <span class="c-com">/// Corrected by a simulated flight from where the raider really stands, with its real weapon and 70 % of the wind.&lt;/summary&gt;</span>
+        <span class="c-kw">public</span> AiPlan <span class="c-fn">PlanAIShot</span>(Character shooterC = <span class="c-kw">null</span>)
+
+<span class="c-com">// …</span>
+
+            <span class="c-com">// a tower or rock standing in the way → lob it over</span>
+            <span class="c-kw">bool</span> blocked = Plats.<span class="c-fn">Any</span>(p =&gt; p.Solid &amp;&amp; p != shooterC.Plat &amp;&amp; p.X &gt; raft.X + raft.W &amp;&amp; p.X + p.W &lt; shooterC.P0.X &amp;&amp; p.Y &lt; shooterC.P0.Y + <span class="c-num">10</span>);
+            <span class="c-kw">int</span> angle = blocked ? <span class="c-num">42</span> + Rng.<span class="c-fn">Rnd</span>(<span class="c-num">10</span>) : shooterC.AimHigh ? <span class="c-num">34</span> + Rng.<span class="c-fn">Rnd</span>(<span class="c-num">12</span>) : <span class="c-num">18</span> + Rng.<span class="c-fn">Rnd</span>(<span class="c-num">28</span>);
+            <span class="c-kw">double</span> <span class="c-fn">BasePower</span>(<span class="c-kw">double</span> dist)
+            {
+                <span class="c-kw">double</span> p = dist / <span class="c-num">2900</span>;
+                <span class="c-kw">double</span> p2 = p + p / <span class="c-num">2.4</span>;
+                p = (p2 * <span class="c-num">5</span> + <span class="c-num">0.5</span>) / <span class="c-num">6.2</span>;
+                <span class="c-kw">double</span> k = Math.<span class="c-fn">Abs</span>(<span class="c-num">7</span> - (angle - <span class="c-num">30</span>));
+                <span class="c-kw">if</span> (angle &gt; <span class="c-num">45</span>) p += (p - <span class="c-num">0.5</span>) / <span class="c-num">4</span>;
+                <span class="c-kw">return</span> <span class="c-num">10</span> + p * (<span class="c-num">132</span> - <span class="c-num">17</span>) + k * <span class="c-num">1.1</span>;
+            }
+            <span class="c-kw">double</span> distance = shooterC.P0.X - target - off;
+            <span class="c-kw">double</span> power = <span class="c-fn">BasePower</span>(distance);
+            <span class="c-kw">double</span> ty = Cfg.RaftLevel - <span class="c-num">20</span>, deg = angle - <span class="c-num">180</span>;
+            <span class="c-kw">if</span> (LevelIndex &gt;= <span class="c-num">2</span>)   <span class="c-com">// levels 1-2 keep a gentler aim</span>
+                power *= JsMath.<span class="c-fn">Clamp</span>(Ballistics.<span class="c-fn">SolvePower</span>(shooterC.P0.X, shooterC.P0.Y, deg, ammo, target - off, ty, Wind * Cfg.WindAiComp)
+                    / Ballistics.<span class="c-fn">SolvePower</span>(shooterC.P0.X, Cfg.RaftLevel - <span class="c-num">4</span> - Cfg.CharR, deg, <span class="c-str">&quot;enemy&quot;</span>, target - off, ty, <span class="c-num">0</span>), <span class="c-num">0.5</span>, <span class="c-num">2.2</span>);
+            <span class="c-kw">int</span> lv = LevelIndex + <span class="c-num">1</span>, e = <span class="c-num">7</span> - lv;
+            <span class="c-kw">double</span> afw = e &gt; <span class="c-num">2</span> ? e / (lv &lt; <span class="c-num">4</span> ? <span class="c-num">16.0</span> : <span class="c-num">13.0</span>) : Math.<span class="c-fn">Max</span>(<span class="c-num">0.06</span>, <span class="c-num">0.15</span> - (lv - <span class="c-num">5</span>) * <span class="c-num">0.015</span>);   <span class="c-com">// sharpens up to level 5 (L1-3 use /16, not /13, or they never hit), then keeps sharpening</span>
+            <span class="c-kw">if</span> (L.EasyAim != <span class="c-num">0</span>) afw /= L.EasyAim;
+            <span class="c-kw">int</span> steps = AiBeginSteps - (AiShotsFired - <span class="c-num">1</span>);
+            <span class="c-kw">double</span> m = <span class="c-num">1</span>;
+            <span class="c-kw">if</span> (steps &gt; <span class="c-num">0</span>) { m = afw * steps / <span class="c-num">3.5</span>; m = Rng.<span class="c-fn">Next</span>() &gt; <span class="c-num">0.5</span> ? <span class="c-num">1</span> + m : <span class="c-num">1</span> - m; afw /= steps; }
+            power *= m;
+            power *= <span class="c-num">1</span> + afw / <span class="c-num">2</span> - Rng.<span class="c-fn">Next</span>() * afw;
+            <span class="c-kw">if</span> (Rng.<span class="c-fn">Next</span>() &gt; <span class="c-num">0.92</span>) power *= <span class="c-num">1.5</span> - Rng.<span class="c-fn">Next</span>();         <span class="c-com">// occasional wild shot</span>
+            power = Math.<span class="c-fn">Min</span>(<span class="c-num">170</span>, power);
+            <span class="c-kw">return</span> <span class="c-kw">new</span> AiPlan { C = shooterC, Deg = deg, Power = power, T = <span class="c-num">0</span>, Cur = -<span class="c-num">180</span> + <span class="c-num">10</span>, Look = look, Ammo = ammo };
+        }</code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Full script available on request.</p>
+      </figure></section>
+      </div>
+      <aside class="project-side">
+        <section class="block"><h2>Result</h2><ul class="results" role="list"><li><span class="result-value">Live</span><span class="result-label">on Google Play</span></li><li><span class="result-value">15</span><span class="result-label">levels and enemy crews</span></li></ul></section>
+        <section class="block"><h2>Links</h2><div class="link-row"><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" target="_blank" rel="noopener">Google Play <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="https://piegeon-studios.itch.io/searious-battles" target="_blank" rel="noopener">itch.io <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
+        <section class="block"><h2>Tech stack</h2><p class="tags">Unity, C#, Unity IAP, Play Games Services, AdMob, Google Play Console</p></section>
+      </aside>
+    </div>
+    
+    <section class="block"><h2>Screenshots</h2><ul class="gallery" role="list"><li><a href="/assets/img/searious-battles/shot-1.webp"><img src="/assets/img/searious-battles/shot-1.webp" srcset="/assets/img/searious-battles/shot-1-640.webp 640w, /assets/img/searious-battles/shot-1-960.webp 960w, /assets/img/searious-battles/shot-1.webp 1280w" sizes="(max-width: 860px) 100vw, 1200px" alt="Level 1: a snorkelling hero on a raft aims a water gun at 20 degrees and 63% power, with a shark nearby." width="1280" height="720" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/searious-battles/shot-2.webp"><img src="/assets/img/searious-battles/shot-2.webp" srcset="/assets/img/searious-battles/shot-2-640.webp 640w, /assets/img/searious-battles/shot-2-960.webp 960w, /assets/img/searious-battles/shot-2.webp 1280w" sizes="(max-width: 860px) 100vw, 1200px" alt="Level 10, The Big Bosses: crowned enemies on boats and a stone tower, with a headshot." width="1280" height="720" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/searious-battles/shot-3.webp"><img src="/assets/img/searious-battles/shot-3.webp" srcset="/assets/img/searious-battles/shot-3-640.webp 640w, /assets/img/searious-battles/shot-3-960.webp 960w, /assets/img/searious-battles/shot-3.webp 1280w" sizes="(max-width: 860px) 100vw, 1200px" alt="Level 4, Pebble Pirates: pirates on a sand island and a sailboat, with a shot in mid-air." width="1280" height="720" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/searious-battles/shot-4.webp"><img src="/assets/img/searious-battles/shot-4.webp" srcset="/assets/img/searious-battles/shot-4-640.webp 640w, /assets/img/searious-battles/shot-4-960.webp 960w, /assets/img/searious-battles/shot-4.webp 1280w" sizes="(max-width: 860px) 100vw, 1200px" alt="An upgraded raft with crates and three crew members, aiming into a strong wind." width="1280" height="720" loading="lazy" decoding="async"></a></li></ul></section>
+    <nav class="pager" aria-label="More projects">
+      <a href="/projects/cats-vs-dogs/"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Cats vs Dogs</a>
+      <a href="/projects/long-neck-testing/">Long Neck Testing <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>© 2026 Albert Cynarzewski</p>
+    <p><a href="mailto:albert2g07@gmail.com">albert2g07@gmail.com</a></p>
+    <p class="muted">Built by hand with HTML, CSS and a little JavaScript.</p>
+  </div>
+</footer>
+</body>
+</html>

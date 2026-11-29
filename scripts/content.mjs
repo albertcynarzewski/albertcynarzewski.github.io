@@ -55,7 +55,7 @@ export const ui = {
       { value: "13.7M", label: "subscribers on the biggest channel that played my game" },
     ],
     featuredTitle: "Featured games",
-    featuredLead: "Best first. Each one has gameplay video, my role and the numbers.",
+    featuredLead: "Best first, with gameplay, my role and the numbers.",
     moreTitle: "More projects",
     moreLead: "Smaller games, tools and side projects.",
     pressTitle: "Featured in",
@@ -119,7 +119,7 @@ export const ui = {
       { value: "13,7 mln", label: "subskrypcji ma największy kanał, który grał w moją grę" },
     ],
     featuredTitle: "Wybrane gry",
-    featuredLead: "Najlepsze na początku. Przy każdej: gameplay, moja rola i liczby.",
+    featuredLead: "Najlepsze na początku: gameplay, moja rola i liczby.",
     moreTitle: "Inne projekty",
     moreLead: "Mniejsze gry, narzędzia i projekty poboczne.",
     pressTitle: "W mediach",
@@ -420,6 +420,69 @@ export const projects = [
     },
   },
   {
+    slug: "searious-battles",
+    title: "Searious Battles",
+    platforms: ["Android", "Unity", "C#"],
+    dates: "2026",
+    team: false,
+    video: null,
+    cover: "/assets/img/searious-battles/shot-2.webp",
+    stat: { en: "15 enemy crews", pl: "15 wrogich załóg" },
+    links: [
+      { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" },
+      { kind: "itch", url: "https://piegeon-studios.itch.io/searious-battles" },
+    ],
+    stack: ["Unity", "C#", "Unity IAP", "Play Games Services", "AdMob", "Google Play Console"],
+    gallery: [
+      { src: "/assets/img/searious-battles/shot-1.webp", w: 1280, h: 720, alt: { en: "Level 1: a snorkelling hero on a raft aims a water gun at 20 degrees and 63% power, with a shark nearby.", pl: "Poziom 1: bohater z fajką na tratwie celuje z pistoletu na wodę pod kątem 20 stopni z siłą 63%, obok rekin." } },
+      { src: "/assets/img/searious-battles/shot-2.webp", w: 1280, h: 720, alt: { en: "Level 10, The Big Bosses: crowned enemies on boats and a stone tower, with a headshot.", pl: "Poziom 10, The Big Bosses: wrogowie w koronach na łodziach i kamiennej wieży, trafienie w głowę." } },
+      { src: "/assets/img/searious-battles/shot-3.webp", w: 1280, h: 720, alt: { en: "Level 4, Pebble Pirates: pirates on a sand island and a sailboat, with a shot in mid-air.", pl: "Poziom 4, Pebble Pirates: piraci na piaszczystej wyspie i żaglówce, pocisk w locie." } },
+      { src: "/assets/img/searious-battles/shot-4.webp", w: 1280, h: 720, alt: { en: "An upgraded raft with crates and three crew members, aiming into a strong wind.", pl: "Ulepszona tratwa ze skrzyniami i trzema członkami załogi, celowanie pod silny wiatr." } },
+    ],
+    highlights: [],
+    codeParts: [[19, 21], [34, 63]],
+    codeNote: {
+      en: "How enemies aim: they lob over towers and rocks in the way, check the power against a simulated flight with their real weapon and most of the wind, and miss by less each level and with every shot they take. Now and then one throws a wild shot.",
+      pl: "Jak celują wrogowie: przerzucają nad wieżami i skałami na drodze, sprawdzają siłę na symulowanym locie z prawdziwą bronią i większością wiatru, a z każdym poziomem i każdym strzałem pudłują mniej. Co jakiś czas któryś rzuca na oślep.",
+    },
+    en: {
+      pitch: "A turn-based artillery game for Android: set the angle and power, allow for the wind, and knock enemy crews off their boats.",
+      role: "Everything, solo: design, code, art, monetization and publishing.",
+      challenge:
+        "Make enemies that feel fair: beatable on the first levels, sharper later, and never perfect.",
+      built: [
+        "15 levels, each against its own crew with its own weapon: bottles, axes, snowballs, rockets and more, up to boss fights.",
+        "Enemy AI that picks an angle, lobs over obstacles and gets more accurate level by level and shot by shot.",
+        "Wind, destructible blocks and towers, and raft upgrades between levels.",
+        "A duel mode, crew against crew, on 6 maps.",
+        "The game logic is plain C# with no Unity code in it, so I can test whole battles without opening the editor.",
+        "In-app purchases, cloud save through Google Play Games Services, and AdMob ads.",
+      ],
+      result: [
+        { value: "Live", label: "on Google Play" },
+        { value: "15", label: "levels and enemy crews" },
+      ],
+    },
+    pl: {
+      pitch: "Turowa gra artyleryjska na Androida: ustaw kąt i siłę, uwzględnij wiatr i strąć wrogie załogi z ich łodzi.",
+      role: "Wszystko, solo: projekt, kod, grafika, monetyzacja i publikacja.",
+      challenge:
+        "Zrobić wrogów, którzy grają uczciwie: do pokonania na pierwszych poziomach, celniejsi później i nigdy idealni.",
+      built: [
+        "15 poziomów, każdy z własną załogą i własną bronią: butelki, topory, śnieżki, rakiety i więcej, aż po walki z bossami.",
+        "AI wrogów, które wybiera kąt, przerzuca nad przeszkodami i z poziomu na poziom oraz ze strzału na strzał trafia coraz celniej.",
+        "Wiatr, niszczalne bloki i wieże oraz ulepszanie tratwy między poziomami.",
+        "Tryb pojedynku, załoga na załogę, na 6 mapach.",
+        "Logika gry to czysty C# bez kodu Unity, więc mogę testować całe bitwy bez otwierania edytora.",
+        "Zakupy w aplikacji, zapis w chmurze przez Google Play Games Services i reklamy AdMob.",
+      ],
+      result: [
+        { value: "Dostępna", label: "w Google Play" },
+        { value: "15", label: "poziomów i wrogich załóg" },
+      ],
+    },
+  },
+  {
     slug: "long-neck-testing",
     title: "Long Neck Testing",
     platforms: ["Roblox", "Roblox Studio", "Luau"],
@@ -637,20 +700,6 @@ export const projects = [
 
 // Smaller cards. No separate pages.
 export const more = [
-  {
-    title: "Searious Battles",
-    tags: ["Unity", "Android", "AdMob"],
-    links: [{ kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" }, { kind: "itch", url: "https://piegeon-studios.itch.io/searious-battles" }],
-    icon: "/assets/img/searious-battles/icon.webp",
-    shots: [
-      { src: "/assets/img/searious-battles/shot-1.webp", alt: { en: "Level 1: a snorkelling hero on a raft aims a water gun at 20 degrees and 63% power, with a shark nearby.", pl: "Poziom 1: bohater z fajką na tratwie celuje z pistoletu na wodę pod kątem 20 stopni z siłą 63%, obok rekin." } },
-      { src: "/assets/img/searious-battles/shot-2.webp", alt: { en: "Level 10, The Big Bosses: crowned enemies on boats and a stone tower, with a headshot.", pl: "Poziom 10, The Big Bosses: wrogowie w koronach na łodziach i kamiennej wieży, trafienie w głowę." } },
-      { src: "/assets/img/searious-battles/shot-3.webp", alt: { en: "Level 4, Pebble Pirates: pirates on a sand island and a sailboat, with a shot in mid-air.", pl: "Poziom 4, Pebble Pirates: piraci na piaszczystej wyspie i żaglówce, pocisk w locie." } },
-      { src: "/assets/img/searious-battles/shot-4.webp", alt: { en: "An upgraded raft with crates and three crew members, aiming into a strong wind.", pl: "Ulepszona tratwa ze skrzyniami i trzema członkami załogi, celowanie pod silny wiatr." } },
-    ],
-    en: "A Unity aiming game for Android: set the angle and power, allow for the wind, and knock the enemies off their boats. Upgrade your raft between levels. AdMob mediation.",
-    pl: "Gra celownicza w Unity na Androida: ustaw kąt i siłę, uwzględnij wiatr i strąć wrogów z ich łodzi. Między poziomami ulepszasz tratwę. Mediacja AdMob.",
-  },
   {
     title: "Grzybomapa",
     tags: ["JavaScript", "Geodata", "APIs"],

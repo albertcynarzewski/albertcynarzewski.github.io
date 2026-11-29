@@ -72,4 +72,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/long-neck-testing/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/long-neck-testing/"/>
   </url>
+  <url>
+    <loc>https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/climb-stairs-for-admin/"/>
+  </url>
+  <url>
+    <loc>https://albertcynarzewski.github.io/pl/projects/climb-stairs-for-admin/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/climb-stairs-for-admin/"/>
+  </url>
 </urlset>

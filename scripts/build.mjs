@@ -444,7 +444,7 @@ ${header(lang, path, false)}
         <section class="block"><h2>${t.result}</h2><ul class="results" role="list">${c.result
           .map((r) => `<li><span class="result-value">${esc(r.value)}</span><span class="result-label">${esc(r.label)}</span></li>`)
           .join("")}</ul></section>
-        <section class="block"><h2>${t.links}</h2><div class="link-row">${linkButtons(p.links, t)}</div></section>
+        ${p.links.length ? `<section class="block"><h2>${t.links}</h2><div class="link-row">${linkButtons(p.links, t)}</div></section>` : ""}
         <section class="block"><h2>${t.stack}</h2>${plain(p.stack)}</section>
       </aside>
     </div>

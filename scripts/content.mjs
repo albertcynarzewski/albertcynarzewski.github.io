@@ -435,6 +435,62 @@ export const projects = [
       ],
     },
   },
+  {
+    slug: "climb-stairs-for-admin",
+    title: "Climb Stairs For Admin",
+    platforms: ["Roblox", "Roblox Studio", "Luau"],
+    dates: null,
+    team: false,
+    video: null,
+    cover: "/assets/img/climb-stairs-for-admin/cover.webp",
+    stat: { en: "135 admin commands", pl: "135 komend admina" },
+    links: [],
+    stack: ["Roblox Studio", "Luau", "ModuleScripts", "RemoteEvents", "DataStores", "TextService"],
+    gallery: [
+      { src: "/assets/img/climb-stairs-for-admin/shot-1.webp", w: 1280, h: 720, alt: { en: "The top of the climb: a purple platform in space, with Earth and the Moon behind.", pl: "Szczyt wspinaczki: fioletowa platforma w kosmosie, za nią Ziemia i Księżyc." } },
+      { src: "/assets/img/climb-stairs-for-admin/shot-2.webp", w: 1280, h: 720, alt: { en: "Climbing a long snowy staircase between mountain peaks.", pl: "Wspinaczka po długich zaśnieżonych schodach między szczytami." } },
+      { src: "/assets/img/climb-stairs-for-admin/shot-3.webp", w: 563, h: 563, alt: { en: "The game icon: an avatar looking up the stairs at a glowing ADMIN sign.", pl: "Ikona gry: awatar patrzy w górę schodów na świecący napis ADMIN." } },
+    ],
+    highlights: [],
+    codeNote: {
+      en: "From the ModuleScript: every command is looked up by name or alias, checked against the player's rank, and run inside pcall so one broken command can't take the admin system down.",
+      pl: "Z ModuleScriptu: każda komenda jest szukana po nazwie lub aliasie, sprawdzana względem rangi gracza i uruchamiana w pcall, więc jedna zepsuta komenda nie wyłączy całego systemu admina.",
+    },
+    en: {
+      pitch: "A Roblox climbing game I made for our group: reach the top to get admin, powered by my own admin system.",
+      role: "Solo developer: the game and the whole admin system behind it.",
+      challenge:
+        "Give players a big set of fun admin powers while making sure nobody can go past their rank or break the server.",
+      built: [
+        "A custom admin system in three parts: a LocalScript for the player's side and UI, a server Script that receives commands, and a ModuleScript that holds all the command logic.",
+        "135 commands, from fly, noclip and morphs to jail, server lock, bans and data rollback, plus aliases for the common ones.",
+        "Ranks with permission levels: each command has a minimum level, and lower ranks can't target other players or use all and others.",
+        "Partial name matching, so a few letters of a player's name are enough, and targets like me, all, others and random.",
+        "A notification queue, so messages slide in one at a time instead of piling up, and Roblox's text filter on everything players can type.",
+      ],
+      result: [
+        { value: "135", label: "admin commands" },
+        { value: "3", label: "script types working together" },
+      ],
+    },
+    pl: {
+      pitch: "Gra wspinaczkowa na Robloxie, którą zrobiłem dla naszej grupy: dojdź na szczyt, żeby dostać admina, działającego na moim własnym systemie.",
+      role: "Twórca solo: gra i cały system admina.",
+      challenge:
+        "Dać graczom dużo zabawnych mocy admina, a przy tym dopilnować, żeby nikt nie wyszedł poza swoją rangę ani nie popsuł serwera.",
+      built: [
+        "Własny system admina z trzech części: LocalScript po stronie gracza i interfejsu, Script na serwerze, który odbiera komendy, i ModuleScript z całą logiką komend.",
+        "135 komend, od latania, noclipa i morphów po więzienie, blokadę serwera, bany i przywracanie danych, plus aliasy dla najczęstszych.",
+        "Rangi z poziomami uprawnień: każda komenda ma minimalny poziom, a niższe rangi nie mogą celować w innych graczy ani używać all i others.",
+        "Dopasowanie po fragmencie nazwy, więc wystarczy kilka liter nicku, oraz cele typu me, all, others i random.",
+        "Kolejka powiadomień, żeby wiadomości wjeżdżały po jednej, a nie nakładały się, i filtr tekstu Robloxa na wszystkim, co gracze mogą wpisać.",
+      ],
+      result: [
+        { value: "135", label: "komend admina" },
+        { value: "3", label: "typy skryptów współpracujące ze sobą" },
+      ],
+    },
+  },
 ];
 
 // Smaller cards. No separate pages.

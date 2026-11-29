@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climb Stairs For Admin | Albert Cynarzewski</title>
+<meta name="description" content="A Roblox climbing game I made for our group: reach the top to get admin, powered by my own admin system. Solo developer: the game and the whole admin system b">
+<link rel="canonical" href="https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/">
+<link rel="alternate" hreflang="en" href="https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/">
+<link rel="alternate" hreflang="pl" href="https://albertcynarzewski.github.io/pl/projects/climb-stairs-for-admin/">
+<link rel="alternate" hreflang="x-default" href="https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Climb Stairs For Admin | Albert Cynarzewski">
+<meta property="og:description" content="A Roblox climbing game I made for our group: reach the top to get admin, powered by my own admin system. Solo developer: the game and the whole admin system b">
+<meta property="og:url" content="https://albertcynarzewski.github.io/projects/climb-stairs-for-admin/">
+<meta property="og:image" content="https://albertcynarzewski.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="/assets/css/site.css?v=mx208dm6">
+<script src="/assets/js/site.js?v=mx208dm6" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/piegeon-logo.webp" alt="" width="34" height="34"><span class="brand-name">Albert Cynarzewski</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#games">Games</a>
+      <a href="/#featured-in">Featured in</a>
+      <a href="/#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="lang" href="/pl/projects/climb-stairs-for-admin/" hreflang="pl" lang="pl" aria-label="PL, Polska wersja">PL</a>
+      <a class="btn btn-accent btn-sm" href="/#contact">Contact</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="project">
+  <div class="wrap">
+    <a class="back" href="/#games"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All projects</a>
+    <header class="project-head">
+      <p class="feat-meta">Solo project</p>
+      <h1>Climb Stairs For Admin</h1>
+      <p class="project-pitch">A Roblox climbing game I made for our group: reach the top to get admin, powered by my own admin system.</p>
+      <p class="feat-stack">Roblox / Roblox Studio / Luau</p>
+    </header>
+    <div class="project-media"><div class="window"><div class="project-cover"><img src="/assets/img/climb-stairs-for-admin/cover.webp" srcset="/assets/img/climb-stairs-for-admin/cover-640.webp 640w, /assets/img/climb-stairs-for-admin/cover-960.webp 960w, /assets/img/climb-stairs-for-admin/cover.webp 1280w" sizes="(max-width: 860px) 100vw, 680px" alt="Climb Stairs For Admin" fetchpriority="high" decoding="async" width="1280" height="720"></div></div></div>
+    <div class="project-grid">
+      <div class="project-main">
+        <section class="block"><h2>My role</h2><p>Solo developer: the game and the whole admin system behind it.</p></section>
+        <section class="block"><h2>The challenge</h2><p>Give players a big set of fun admin powers while making sure nobody can go past their rank or break the server.</p></section>
+        <section class="block"><h2>What I built</h2><ul class="bullets"><li>A custom admin system in three parts: a LocalScript for the player's side and UI, a server Script that receives commands, and a ModuleScript that holds all the command logic.</li><li>135 commands, from fly, noclip and morphs to jail, server lock, bans and data rollback, plus aliases for the common ones.</li><li>Ranks with permission levels: each command has a minimum level, and lower ranks can't target other players or use all and others.</li><li>Partial name matching, so a few letters of a player's name are enough, and targets like me, all, others and random.</li><li>A notification queue, so messages slide in one at a time instead of piling up, and Roblox's text filter on everything players can type.</li></ul></section>
+        
+        <section class="block code-block"><h2>Code sample</h2><p>From the ModuleScript: every command is looked up by name or alias, checked against the player's rank, and run inside pcall so one broken command can't take the admin system down.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">climb-stairs-for-admin.lua</span><span class="muted">Luau · first 37 of 73 lines</span></figcaption>
+        <div class="code-scroll"><pre><code><span class="c-kw">local</span> <span class="c-kw">function</span> <span class="c-fn">ExecuteCommandSafely</span>(Executor: Player,Command,Arg1,Arg2,Arg3)
+    <span class="c-kw">local</span> success, err = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
+        <span class="c-fn">ExecuteCommand</span>(Executor,Command,Arg1,Arg2,Arg3)
+    <span class="c-kw">end</span>)
+
+    <span class="c-kw">if</span> <span class="c-kw">not</span> success <span class="c-kw">then</span>
+        <span class="c-fn">warn</span>(<span class="c-str">&quot;Error executing command: &quot;</span> .. <span class="c-fn">tostring</span>(err))
+        Admin.<span class="c-fn">SendNotification</span>(Executor, <span class="c-str">&quot;An error occurred while executing the command&quot;</span>, <span class="c-kw">nil</span>)
+    <span class="c-kw">end</span>
+<span class="c-kw">end</span>
+
+<span class="c-kw">function</span> Admin.<span class="c-fn">SendCommand</span>(Executor: Player,Command,Arg1,Arg2,Arg3)
+    <span class="c-kw">if</span> Executor <span class="c-kw">and</span> Command <span class="c-kw">then</span>
+        <span class="c-kw">local</span> EditedCommand = string.<span class="c-fn">lower</span>(Command)
+        <span class="c-kw">local</span> CommandAlias = <span class="c-kw">nil</span>
+        <span class="c-kw">for</span> i,cmd <span class="c-kw">in</span> <span class="c-fn">pairs</span>(ListOfCommands) <span class="c-kw">do</span>
+            <span class="c-kw">if</span> cmd.Alias == EditedCommand <span class="c-kw">then</span>
+                CommandAlias = EditedCommand
+                EditedCommand = cmd.CommandName
+            <span class="c-kw">end</span>
+        <span class="c-kw">end</span>
+
+        <span class="c-kw">if</span> ListOfCommands[EditedCommand] <span class="c-kw">or</span> CommandAlias ~= <span class="c-kw">nil</span> <span class="c-kw">then</span> <span class="c-com">--Check if command exists</span>
+
+            <span class="c-kw">local</span> ExRank = CurrentAdmins[Executor.Name]
+            <span class="c-kw">if</span> Ranks[ExRank].PermisionLevel &lt; ListOfCommands[EditedCommand].PermisionLevel <span class="c-kw">then</span>
+                Admin.<span class="c-fn">SendNotification</span>(Executor,<span class="c-str">&quot;You don't have permision to use &quot;</span>..EditedCommand,<span class="c-kw">nil</span>)
+                <span class="c-kw">return</span>
+            <span class="c-kw">end</span>
+
+            <span class="c-kw">if</span> ListOfCommands[EditedCommand].CanUseJustCommand == <span class="c-kw">false</span> <span class="c-kw">and</span> Arg1 == <span class="c-kw">nil</span> <span class="c-kw">then</span>
+                Admin.<span class="c-fn">SendNotification</span>(Executor,<span class="c-str">&quot;Argument 1 missing&quot;</span>,<span class="c-kw">nil</span>)
+                <span class="c-kw">return</span>
+
+            <span class="c-kw">else</span>
+                <span class="c-kw">if</span> ListOfCommands[EditedCommand].UsesPlayer == <span class="c-kw">true</span> <span class="c-kw">then</span>
+                    <span class="c-kw">local</span> PlayerName = <span class="c-kw">nil</span></code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Full script available on request.</p>
+      </figure></section>
+      </div>
+      <aside class="project-side">
+        <section class="block"><h2>Result</h2><ul class="results" role="list"><li><span class="result-value">135</span><span class="result-label">admin commands</span></li><li><span class="result-value">3</span><span class="result-label">script types working together</span></li></ul></section>
+        
+        <section class="block"><h2>Tech stack</h2><p class="tags">Roblox Studio, Luau, ModuleScripts, RemoteEvents, DataStores, TextService</p></section>
+      </aside>
+    </div>
+    
+    <section class="block"><h2>Screenshots</h2><ul class="gallery" role="list"><li><a href="/assets/img/climb-stairs-for-admin/shot-1.webp"><img src="/assets/img/climb-stairs-for-admin/shot-1.webp" srcset="/assets/img/climb-stairs-for-admin/shot-1-640.webp 640w, /assets/img/climb-stairs-for-admin/shot-1-960.webp 960w, /assets/img/climb-stairs-for-admin/shot-1.webp 1280w" sizes="(max-width: 860px) 100vw, 1200px" alt="The top of the climb: a purple platform in space, with Earth and the Moon behind." width="1280" height="720" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/climb-stairs-for-admin/shot-2.webp"><img src="/assets/img/climb-stairs-for-admin/shot-2.webp" srcset="/assets/img/climb-stairs-for-admin/shot-2-640.webp 640w, /assets/img/climb-stairs-for-admin/shot-2-960.webp 960w, /assets/img/climb-stairs-for-admin/shot-2.webp 1280w" sizes="(max-width: 860px) 100vw, 1200px" alt="Climbing a long snowy staircase between mountain peaks." width="1280" height="720" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/climb-stairs-for-admin/shot-3.webp"><img src="/assets/img/climb-stairs-for-admin/shot-3.webp" alt="The game icon: an avatar looking up the stairs at a glowing ADMIN sign." width="563" height="563" loading="lazy" decoding="async"></a></li></ul></section>
+    <nav class="pager" aria-label="More projects">
+      <a href="/projects/long-neck-testing/"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Long Neck Testing</a>
+      <a href="/projects/every-second-you-get-older/">Every Second You Get Older <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>© 2026 Albert Cynarzewski</p>
+    <p><a href="mailto:albert2g07@gmail.com">albert2g07@gmail.com</a></p>
+    <p class="muted">Built by hand with HTML, CSS and a little JavaScript.</p>
+  </div>
+</footer>
+</body>
+</html>

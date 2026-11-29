@@ -1,0 +1,486 @@
+// Generates every HTML page, sitemap.xml and robots.txt from scripts/content.mjs.
+// Run from the repo root or anywhere:  node scripts/build.mjs
+// The output is committed, so GitHub Pages serves it with no build step.
+
+import { writeFileSync, mkdirSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { site, ui, projects, more, press, about, skills } from "./content.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const LANGS = ["en", "pl"];
+const CSS_VER = Date.now().toString(36);
+
+const esc = (s) =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const pick = (v, lang) => (v && typeof v === "object" && !Array.isArray(v) ? v[lang] : v);
+const prefix = (lang) => (lang === "en" ? "" : "/pl");
+const pageUrl = (lang, path) => `${prefix(lang)}${path}`;
+
+function write(rel, html) {
+  const file = join(ROOT, rel);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+
+const cv = {
+  en: existsSync(join(ROOT, "assets/cv-en.pdf")) ? "/assets/cv-en.pdf" : null,
+  pl: existsSync(join(ROOT, "assets/cv-pl.pdf"))
+    ? "/assets/cv-pl.pdf"
+    : existsSync(join(ROOT, "assets/cv-en.pdf")) ? "/assets/cv-en.pdf" : null,
+};
+
+// ---------- code samples ----------
+// Put a full script in scripts/snippets/<project-slug>.<ext> (git-ignored, never published).
+// Only the first half (max 40 lines) is written into the page.
+const SNIP_DIR = join(ROOT, "scripts/snippets");
+const LANG_NAMES = { lua: "Luau", luau: "Luau", cs: "C#", py: "Python", js: "JavaScript", ts: "TypeScript", gd: "GDScript" };
+const KEYWORDS = {
+  luau: "local function end if then else elseif for in do while repeat until return and or not nil true false break continue export type self",
+  cs: "using namespace class struct interface public private protected internal static void int float double bool string var new return if else for foreach in while do switch case break continue true false null this base override virtual abstract readonly const async await get set enum yield",
+  py: "def class return if elif else for in while import from as with try except finally raise lambda None True False and or not is pass break continue self yield async await",
+  js: "const let var function return if else for of in while class new this import from export default async await true false null undefined try catch",
+};
+KEYWORDS.lua = KEYWORDS.luau; KEYWORDS.ts = KEYWORDS.js;
+
+function highlight(code, ext) {
+  const kw = new Set((KEYWORDS[ext] || "").split(" "));
+  const lineComment = ext === "lua" || ext === "luau" ? "--" : ext === "py" ? "#" : "//";
+  const re = new RegExp(
+    `(${lineComment.replace(/[/]/g, "\\/")}.*$)|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')|(\\b\\d+(?:\\.\\d+)?\\b)|(\\b[A-Za-z_]\\w*\\b)`,
+    "gm"
+  );
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const [tok, com, str, num, word] = m;
+    if (com) out += `<span class="c-com">${esc(tok)}</span>`;
+    else if (str) out += `<span class="c-str">${esc(tok)}</span>`;
+    else if (num) out += `<span class="c-num">${esc(tok)}</span>`;
+    else if (kw.has(word)) out += `<span class="c-kw">${esc(tok)}</span>`;
+    else if (code[re.lastIndex] === "(") out += `<span class="c-fn">${esc(tok)}</span>`;
+    else out += esc(tok);
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+function snippet(slug) {
+  if (!existsSync(SNIP_DIR)) return null;
+  const file = readdirSync(SNIP_DIR).find((f) => f.startsWith(slug + "."));
+  if (!file) return null;
+  const ext = file.split(".").pop().toLowerCase();
+  const lines = readFileSync(join(SNIP_DIR, file), "utf8").replace(/\r/g, "").replace(/\t/g, "    ").split("\n");
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  const shown = Math.min(40, Math.max(6, Math.ceil(lines.length / 2)));
+  return { file, lang: LANG_NAMES[ext] || ext, total: lines.length, shown, html: highlight(lines.slice(0, shown).join("\n"), ext) };
+}
+
+// ---------- small pieces ----------
+
+const icon = {
+  arrow: `<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  out: `<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  play: `<svg aria-hidden="true" viewBox="0 0 68 48" width="68" height="48"><rect width="68" height="48" rx="12" fill="var(--play-bg)"/><path d="M27 15v18l16-9z" fill="var(--play-fg)"/></svg>`,
+  back: `<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+
+function ytThumb(id, alt, { eager = false } = {}) {
+  return `<picture>
+      <source type="image/webp" srcset="https://i.ytimg.com/vi_webp/${id}/hqdefault.webp">
+      <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${esc(alt)}" width="480" height="360" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+    </picture>`;
+}
+
+// Click-to-load YouTube embed. Without JS it is a plain link to YouTube.
+function liteYT(id, title, t, opts = {}) {
+  return `<div class="yt" data-yt="${id}" data-title="${esc(title)}">
+  <a class="yt-link" href="https://www.youtube.com/watch?v=${id}" aria-label="${esc(t.playVideo)}: ${esc(title)}">
+    ${ytThumb(id, title, opts)}
+    <span class="yt-play">${icon.play}</span>
+  </a>
+</div>`;
+}
+
+function cover(p, lang) {
+  if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1280" height="720">`;
+  if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`);
+  return `<div class="art art-${p.coverStyle}" role="img" aria-label="${esc(p.title)}"><span class="art-title">${esc(p.title)}</span></div>`;
+}
+
+const badges = (list, cls = "badge") => `<ul class="${cls}s" role="list">${list.map((b) => `<li class="${cls}">${esc(b)}</li>`).join("")}</ul>`;
+
+function linkButtons(links, t, cls = "btn btn-ghost") {
+  return links
+    .map((l) => `<a class="${cls}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(t.linkKinds[l.kind] || l.kind)} ${icon.out}</a>`)
+    .join("");
+}
+
+// ---------- layout ----------
+
+function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }) {
+  const alt = lang === "en" ? "pl" : "en";
+  return `<!doctype html>
+<html lang="${ui[lang].htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${site.url}${pageUrl(lang, path)}">
+<link rel="alternate" hreflang="en" href="${site.url}${pageUrl("en", path)}">
+<link rel="alternate" hreflang="pl" href="${site.url}${pageUrl("pl", path)}">
+<link rel="alternate" hreflang="x-default" href="${site.url}${pageUrl("en", path)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${site.url}${pageUrl(lang, path)}">
+<meta property="og:image" content="${site.url}${ogImage}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="${lang === "en" ? "en_US" : "pl_PL"}">
+<meta property="og:locale:alternate" content="${alt === "en" ? "en_US" : "pl_PL"}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10141b">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css?v=${CSS_VER}">
+<script src="/assets/js/site.js?v=${CSS_VER}" defer></script>
+</head>`;
+}
+
+function header(lang, path, onHome) {
+  const t = ui[lang];
+  const alt = lang === "en" ? "pl" : "en";
+  const home = pageUrl(lang, "/");
+  const a = (id) => (onHome ? `#${id}` : `${home}#${id}`);
+  return `<a class="skip" href="#main">${lang === "en" ? "Skip to content" : "Przejdź do treści"}</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="${home}"><span class="brand-mark" aria-hidden="true">AC</span><span class="brand-name">Albert Cynarzewski</span></a>
+    <nav class="nav" aria-label="${lang === "en" ? "Main" : "Główna"}">
+      <a href="${a("games")}">${t.nav.games}</a>
+      <a href="${a("featured-in")}">${t.nav.featured}</a>
+      <a href="${a("about")}">${t.nav.about}</a>
+    </nav>
+    <div class="header-actions">
+      <a class="lang" href="${pageUrl(alt, path)}" hreflang="${alt}" lang="${alt}" aria-label="${esc(t.langSwitchLabel)}">${t.langSwitch}</a>
+      <a class="btn btn-accent btn-sm" href="${a("contact")}">${t.nav.contact}</a>
+    </div>
+  </div>
+</header>`;
+}
+
+function footer(lang) {
+  const t = ui[lang];
+  return `<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>© ${new Date().getFullYear()} Albert Cynarzewski · <a href="mailto:${site.email}">${site.email}</a></p>
+    <p class="muted">${t.footer}</p>
+  </div>
+</footer>
+</body>
+</html>`;
+}
+
+// ---------- home ----------
+
+function home(lang) {
+  const t = ui[lang];
+  const reel = site.hero.showreel;
+  const heroVideo = reel || site.hero.fallbackVideo;
+  const heroCaption = reel ? t.showreelCaption : t.heroVideoCaption;
+
+  const featured = projects
+    .map((p, i) => {
+      const c = p[lang];
+      return `<li class="card${i === 0 ? " card-lead" : ""}">
+  <a class="card-link" href="${pageUrl(lang, `/projects/${p.slug}/`)}">
+    <div class="card-media">${cover(p, lang)}${p.video ? `<span class="card-play">${icon.play}</span>` : ""}</div>
+    <div class="card-body">
+      <p class="card-meta">${esc(p.team ? t.team : t.solo)}${p.dates ? ` · ${esc(p.dates)}` : ""}</p>
+      <h3 class="card-title">${esc(p.title)}</h3>
+      <p class="card-pitch">${esc(c.pitch)}</p>
+      ${badges(p.platforms)}
+      <p class="card-foot"><span class="card-stat">${esc(p.stat[lang])}</span><span class="card-cta">${t.viewProject} ${icon.arrow}</span></p>
+    </div>
+  </a>
+</li>`;
+    })
+    .join("\n");
+
+  const moreCards = more
+    .map(
+      (m) => `<li class="mini">
+  <h3 class="mini-title">${esc(pick(m.title, lang))}</h3>
+  <p>${esc(m[lang])}</p>
+  ${badges(m.tags, "tag")}
+  ${m.links.length ? `<p class="mini-links">${linkButtons(m.links, t, "text-link")}</p>` : ""}
+</li>`
+    )
+    .join("\n");
+
+  const pressCards = press
+    .map(
+      (v) => `<li class="press">
+  ${liteYT(v.id, `${v.creator}: ${v.title}`, t)}
+  <div class="press-body">
+    <p class="press-creator">${esc(v.creator)} <span class="muted">· ${esc(v.subs[lang])} ${t.subs}</span></p>
+    <h3 class="press-title">${esc(v.title)}</h3>
+    <p class="muted"><strong class="accent-text">${esc(v.views[lang])}</strong> ${t.views} · ${esc(v.game)}</p>
+  </div>
+</li>`
+    )
+    .join("\n");
+
+  const skillGroups = skills
+    .map((g) => `<div class="skill-group"><h3>${esc(g[lang])}</h3>${badges(pick(g.items, lang), "tag")}</div>`)
+    .join("\n");
+
+  const contactLinks = [
+    ["GitHub", site.links.github, "github.com/albertcynarzewski"],
+    [lang === "en" ? "GitHub (games)" : "GitHub (gry)", site.links.githubGames, "github.com/Xerbss"],
+    ["LinkedIn", site.links.linkedin, "linkedin.com/in/albert-cynarzewski"],
+    [lang === "en" ? "YouTube (trailers)" : "YouTube (zwiastuny)", site.links.youtube, "@Piegeon-Studios"],
+    ...(site.links.playDev ? [["Google Play", site.links.playDev, "Piegeon"]] : []),
+  ]
+    .map(([k, href, label]) => `<li><span class="contact-k">${k}</span><a href="${href}" target="_blank" rel="noopener">${label} ${icon.out}</a></li>`)
+    .join("\n");
+
+  const jsonld = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: site.name,
+    jobTitle: t.role,
+    email: `mailto:${site.email}`,
+    url: site.url,
+    address: { "@type": "PostalAddress", addressLocality: "Bydgoszcz", addressCountry: "PL" },
+    sameAs: [site.links.github, site.links.githubGames, site.links.linkedin, site.links.youtube],
+  };
+
+  return `${head(lang, { title: t.title, description: t.description, path: "/" })}
+<body>
+<script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+${header(lang, "/", true)}
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">${t.role}</p>
+        <h1 class="hero-name">Albert Cynarzewski</h1>
+        <p class="hero-pitch">${t.pitch}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-accent" href="#games">${t.seeGames} ${icon.arrow}</a>
+          ${cv[lang] ? `<a class="btn btn-ghost" href="${cv[lang]}" download>${t.downloadCv}</a>` : ""}
+          <a class="btn btn-ghost" href="#contact">${t.contact}</a>
+        </div>
+        <p class="hero-loc muted">${t.location}</p>
+      </div>
+      <figure class="hero-video">
+        ${liteYT(heroVideo, heroCaption, t, { eager: true })}
+        <figcaption class="muted">${esc(heroCaption)}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="${lang === "en" ? "Highlights" : "Najważniejsze liczby"}">
+    <ul class="wrap stats-inner" role="list">
+      ${t.stats.map((s) => `<li class="stat"><span class="stat-value">${esc(s.value)}</span><span class="stat-label">${esc(s.label)}</span></li>`).join("\n      ")}
+    </ul>
+  </section>
+
+  <section id="games" class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>${t.featuredTitle}</h2><p class="muted">${t.featuredLead}</p></div>
+      <ul class="featured" role="list">
+${featured}
+      </ul>
+    </div>
+  </section>
+
+  <section id="more" class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>${t.moreTitle}</h2><p class="muted">${t.moreLead}</p></div>
+      <ul class="more" role="list">
+${moreCards}
+      </ul>
+    </div>
+  </section>
+
+  <section id="featured-in" class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>${t.pressTitle}</h2><p class="muted">${t.pressLead}</p></div>
+      <ul class="press-list" role="list">
+${pressCards}
+      </ul>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="wrap about">
+      <div class="about-text">
+        <h2>${t.aboutTitle}</h2>
+        ${about[lang].map((p) => `<p>${esc(p)}</p>`).join("\n        ")}
+      </div>
+      <div class="about-skills">
+        <h2>${t.skillsTitle}</h2>
+        ${skillGroups}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section contact">
+    <div class="wrap contact-inner">
+      <div>
+        <h2>${t.contactTitle}</h2>
+        <p class="muted">${t.contactLead}</p>
+      </div>
+      <div class="contact-card">
+        <p class="contact-k">${t.email}</p>
+        <div class="email-row">
+          <a class="email" href="mailto:${site.email}">${site.email}</a>
+          <button class="btn btn-ghost btn-sm copy" type="button" data-copy="${site.email}" data-done="${t.copied}">${t.copy}</button>
+        </div>
+        <ul class="contact-links" role="list">
+${contactLinks}
+          <li><span class="contact-k">${lang === "en" ? "Location" : "Lokalizacja"}</span><span>${t.location}</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+${footer(lang)}`;
+}
+
+// ---------- project page ----------
+
+function projectPage(lang, p, i) {
+  const t = ui[lang];
+  const c = p[lang];
+  const path = `/projects/${p.slug}/`;
+  const prev = projects[(i - 1 + projects.length) % projects.length];
+  const next = projects[(i + 1) % projects.length];
+
+  const media = p.video
+    ? liteYT(p.video, `${p.title}: ${c.pitch}`, t, { eager: true })
+    : `<div class="project-cover">${cover(p, lang)}</div>`;
+
+  const gallery = p.gallery.length
+    ? `<section class="block"><h2>${t.screenshots}</h2><ul class="gallery" role="list">${p.gallery
+        .map((g) => `<li><img src="${g.src}" alt="${esc(pick(g.alt, lang))}" loading="lazy" decoding="async"></li>`)
+        .join("")}</ul></section>`
+    : "";
+
+  const code = snippet(p.slug);
+  const codeNote = p.codeNote ? pick(p.codeNote, lang) : "";
+  const codeBlock = code
+    ? `<section class="block code-block"><h2>${t.codeTitle}</h2>${codeNote ? `<p>${esc(codeNote)}</p>` : ""}
+      <figure class="code">
+        <figcaption><span class="code-file">${esc(code.file)}</span><span class="muted">${esc(code.lang)} · ${t.codeShown(code.shown, code.total)}</span></figcaption>
+        <div class="code-scroll"><pre><code>${code.html}</code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">${t.codeMore}</p>
+      </figure></section>`
+    : "";
+
+  const highlights = p.highlights && p.highlights.length
+    ? `<section class="block"><h2>${t.highlights}</h2><ul class="highlights" role="list">${p.highlights
+        .map((h) => `<li><figure><img src="${h.src}" alt="${esc(pick(h.alt || h.caption, lang))}" loading="lazy" decoding="async">${h.caption ? `<figcaption class="muted">${esc(pick(h.caption, lang))}</figcaption>` : ""}</figure></li>`)
+        .join("")}</ul></section>`
+    : "";
+
+  return `${head(lang, { title: `${p.title} | Albert Cynarzewski`, description: `${c.pitch} ${c.role}`.slice(0, 158), path })}
+<body>
+${header(lang, path, false)}
+<main id="main" class="project">
+  <div class="wrap">
+    <a class="back" href="${pageUrl(lang, "/")}#games">${icon.back} ${t.backHome}</a>
+    <header class="project-head">
+      <p class="eyebrow">${esc(p.team ? t.team : t.solo)}${p.dates ? ` · ${esc(p.dates)}` : ""}</p>
+      <h1>${esc(p.title)}</h1>
+      <p class="project-pitch">${esc(c.pitch)}</p>
+      ${badges(p.platforms)}
+    </header>
+    <div class="project-media">${media}</div>
+    <div class="project-grid">
+      <div class="project-main">
+        <section class="block"><h2>${t.myRole}</h2><p>${esc(c.role)}</p></section>
+        <section class="block"><h2>${t.challenge}</h2><p>${esc(c.challenge)}</p></section>
+        <section class="block"><h2>${t.built}</h2><ul class="bullets">${c.built.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></section>
+        ${codeBlock}
+      </div>
+      <aside class="project-side">
+        <section class="block"><h2>${t.result}</h2><ul class="results" role="list">${c.result
+          .map((r) => `<li><span class="result-value">${esc(r.value)}</span><span class="result-label">${esc(r.label)}</span></li>`)
+          .join("")}</ul></section>
+        <section class="block"><h2>${t.links}</h2><div class="link-row">${linkButtons(p.links, t)}</div></section>
+        <section class="block"><h2>${t.stack}</h2>${badges(p.stack, "tag")}</section>
+      </aside>
+    </div>
+    ${highlights}
+    ${gallery}
+    <nav class="pager" aria-label="${lang === "en" ? "More projects" : "Inne projekty"}">
+      <a href="${pageUrl(lang, `/projects/${prev.slug}/`)}">${icon.back} ${esc(prev.title)}</a>
+      <a href="${pageUrl(lang, `/projects/${next.slug}/`)}">${esc(next.title)} ${icon.arrow}</a>
+    </nav>
+  </div>
+</main>
+${footer(lang)}`;
+}
+
+// ---------- 404 ----------
+
+function notFound() {
+  const t = ui.en;
+  return `${head("en", { title: "Not found | Albert Cynarzewski", description: t.description, path: "/" }).replace(
+    "<head>",
+    '<head>\n<meta name="robots" content="noindex">'
+  )}
+<body>
+${header("en", "/", false)}
+<main id="main" class="project">
+  <div class="wrap notfound">
+    <h1>404</h1>
+    <p>${t.notFound} / ${ui.pl.notFound}</p>
+    <p><a class="btn btn-accent" href="/">${t.backHome}</a> <a class="btn btn-ghost" href="/pl/">${ui.pl.backHome}</a></p>
+  </div>
+</main>
+${footer("en")}`;
+}
+
+// ---------- write everything ----------
+
+const paths = ["/", ...projects.map((p) => `/projects/${p.slug}/`)];
+
+for (const lang of LANGS) {
+  write(`${prefix(lang).slice(1)}/index.html`.replace(/^\//, ""), home(lang));
+  projects.forEach((p, i) => write(`${prefix(lang).slice(1)}/projects/${p.slug}/index.html`.replace(/^\//, ""), projectPage(lang, p, i)));
+}
+write("404.html", notFound());
+
+const today = new Date().toISOString().slice(0, 10);
+write(
+  "sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${paths
+  .flatMap((p) =>
+    LANGS.map(
+      (lang) => `  <url>
+    <loc>${site.url}${pageUrl(lang, p)}</loc>
+    <lastmod>${today}</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="${site.url}${pageUrl("en", p)}"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="${site.url}${pageUrl("pl", p)}"/>
+  </url>`
+    )
+  )
+  .join("\n")}
+</urlset>
+`
+);
+write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+write(".nojekyll", "");
+
+console.log(`Built ${paths.length * LANGS.length + 1} pages.`);

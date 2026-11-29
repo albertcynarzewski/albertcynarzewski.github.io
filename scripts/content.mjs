@@ -1,0 +1,484 @@
+// All site content lives here, in English and Polish.
+// Edit this file, then run: node scripts/build.mjs
+//
+// Optional fields are simply left out until you have them. The build hides
+// anything that is missing, so nothing half-finished shows on the live site:
+//   - hero.showreel: YouTube ID of your showreel (until then the hero shows the Tyler & Snowi video)
+//   - assets/cv-en.pdf / assets/cv-pl.pdf: the "Download CV" button appears once the file exists
+//   - project.cover: path to a WebP thumbnail, e.g. "/assets/img/shiba/cover.webp"
+//   - project.gallery: list of { src, alt } WebP screenshots
+//   - project.links: add { kind, url } entries as you get them
+//   - contact.playDev: Google Play developer page URL
+//   - Code sample: save your best script as scripts/snippets/<slug>.lua (or .cs, .py).
+//     That folder is git-ignored. Only the first half (max 40 lines) goes on the site.
+//     Optional project.codeNote: { en, pl } one line on what the script does.
+//   - project.highlights: list of { src, caption: { en, pl } } for hand-drawn art,
+//     sketches, concept art, etc. Put images in assets/img/<slug>/ as WebP.
+
+export const site = {
+  url: "https://albertcynarzewski.github.io",
+  name: "Albert Cynarzewski",
+  email: "albert2g07@gmail.com",
+  links: {
+    github: "https://github.com/albertcynarzewski",
+    githubGames: "https://github.com/Xerbss",
+    linkedin: "https://linkedin.com/in/albert-cynarzewski",
+    youtube: "https://www.youtube.com/@Piegeon-Studios",
+    playDev: null,
+  },
+  hero: {
+    showreel: null,
+    fallbackVideo: "3F3zbz0u2dE",
+  },
+};
+
+// Text used by the page templates.
+export const ui = {
+  en: {
+    htmlLang: "en",
+    title: "Albert Cynarzewski | Unity & Roblox Game Developer",
+    description:
+      "Unity and Roblox game developer from Bydgoszcz, Poland. 4 mobile games on Google Play, a Roblox game with 100M+ visits. Open to Unity, game developer and mobile roles.",
+    nav: { games: "Games", featured: "Featured in", about: "About", contact: "Contact" },
+    langSwitch: "PL",
+    langSwitchLabel: "Polska wersja",
+    role: "Unity & Roblox Game Developer",
+    pitch:
+      "I build games from the first line of code to the store listing. 4 mobile games on Google Play, a Roblox game with 100M+ visits.",
+    seeGames: "See my games",
+    downloadCv: "Download CV",
+    contact: "Contact",
+    location: "Bydgoszcz, Poland · open to remote",
+    heroVideoCaption: "Tyler & Snowi playing Age Every Second, the Roblox game I led. 4M+ views.",
+    showreelCaption: "Showreel",
+    stats: [
+      { value: "100M+", label: "visits on the Roblox game I led" },
+      { value: "4", label: "games shipped on Google Play" },
+      { value: "~100", label: "Roblox games built since 2018" },
+      { value: "13.7M", label: "subscribers on the biggest channel that played my game" },
+    ],
+    featuredTitle: "Featured games",
+    featuredLead: "Best first. Each one has gameplay video, my role and the numbers.",
+    moreTitle: "More projects",
+    moreLead: "Smaller games, tools and side projects.",
+    pressTitle: "Featured in",
+    pressLead: "Big creators played my games on their channels.",
+    aboutTitle: "About",
+    skillsTitle: "Skills",
+    contactTitle: "Contact",
+    contactLead: "Open to Unity, game developer and mobile roles in Bydgoszcz or remote. Email is fastest.",
+    copy: "Copy",
+    copied: "Copied",
+    email: "Email",
+    playVideo: "Play video",
+    viewProject: "View project",
+    views: "views",
+    subs: "subscribers",
+    backHome: "All projects",
+    myRole: "My role",
+    challenge: "The challenge",
+    built: "What I built",
+    result: "Result",
+    screenshots: "Screenshots",
+    links: "Links",
+    stack: "Tech stack",
+    team: "Team project",
+    solo: "Solo project",
+    footer: "Built by hand with HTML, CSS and a little JavaScript.",
+    notFound: "That page doesn't exist.",
+    codeTitle: "Code sample",
+    codeShown: (a, b) => `first ${a} of ${b} lines`,
+    codeMore: "Full script available on request.",
+    highlights: "Highlights",
+    linkKinds: { play: "Google Play", roblox: "Play on Roblox", video: "Watch video", trailer: "Trailer", channel: "Trailer on YouTube", github: "GitHub", live: "Open live site", spotify: "Listen on Spotify", web: "Website" },
+  },
+  pl: {
+    htmlLang: "pl",
+    title: "Albert Cynarzewski | Twórca gier Unity i Roblox",
+    description:
+      "Twórca gier Unity i Roblox z Bydgoszczy. 4 gry mobilne w Google Play i gra na Robloxie z ponad 100 mln wizyt. Otwarty na role Unity, game developer i mobile.",
+    nav: { games: "Gry", featured: "W mediach", about: "O mnie", contact: "Kontakt" },
+    langSwitch: "EN",
+    langSwitchLabel: "English version",
+    role: "Twórca gier Unity i Roblox",
+    pitch:
+      "Tworzę gry od pierwszej linijki kodu po stronę w sklepie. 4 gry mobilne w Google Play i gra na Robloxie z ponad 100 mln wizyt.",
+    seeGames: "Zobacz moje gry",
+    downloadCv: "Pobierz CV",
+    contact: "Kontakt",
+    location: "Bydgoszcz · również zdalnie",
+    heroVideoCaption: "Tyler & Snowi grają w Age Every Second, grę na Robloxie, którą prowadziłem. Ponad 4 mln wyświetleń.",
+    showreelCaption: "Showreel",
+    stats: [
+      { value: "100 mln+", label: "wizyt w grze na Robloxie, którą prowadziłem" },
+      { value: "4", label: "gry wydane w Google Play" },
+      { value: "~100", label: "gier na Robloxie od 2018 roku" },
+      { value: "13,7 mln", label: "subskrypcji ma największy kanał, który grał w moją grę" },
+    ],
+    featuredTitle: "Wybrane gry",
+    featuredLead: "Najlepsze na początku. Przy każdej: gameplay, moja rola i liczby.",
+    moreTitle: "Inne projekty",
+    moreLead: "Mniejsze gry, narzędzia i projekty poboczne.",
+    pressTitle: "W mediach",
+    pressLead: "Duzi twórcy grali w moje gry na swoich kanałach.",
+    aboutTitle: "O mnie",
+    skillsTitle: "Umiejętności",
+    contactTitle: "Kontakt",
+    contactLead: "Szukam pracy jako Unity / game developer / mobile, w Bydgoszczy lub zdalnie. Najszybciej przez e-mail.",
+    copy: "Kopiuj",
+    copied: "Skopiowano",
+    email: "E-mail",
+    playVideo: "Odtwórz wideo",
+    viewProject: "Zobacz projekt",
+    views: "wyświetleń",
+    subs: "subskrypcji",
+    backHome: "Wszystkie projekty",
+    myRole: "Moja rola",
+    challenge: "Wyzwanie",
+    built: "Co zbudowałem",
+    result: "Wynik",
+    screenshots: "Zrzuty ekranu",
+    links: "Linki",
+    stack: "Technologie",
+    team: "Projekt zespołowy",
+    solo: "Projekt solo",
+    footer: "Zbudowane ręcznie w HTML, CSS i odrobinie JavaScriptu.",
+    notFound: "Ta strona nie istnieje.",
+    codeTitle: "Fragment kodu",
+    codeShown: (a, b) => `pierwsze ${a} z ${b} linii`,
+    codeMore: "Pełny skrypt udostępnię na prośbę.",
+    highlights: "Wyróżnione",
+    linkKinds: { play: "Google Play", roblox: "Zagraj na Robloxie", video: "Obejrzyj wideo", trailer: "Zwiastun", channel: "Zwiastun na YouTube", github: "GitHub", live: "Otwórz stronę", spotify: "Posłuchaj na Spotify", web: "Strona" },
+  },
+};
+
+// Featured projects, best first. Each gets its own page.
+export const projects = [
+  {
+    slug: "age-every-second",
+    title: "Age Every Second",
+    platforms: ["Roblox", "Roblox Studio", "Luau"],
+    dates: "2023–2025",
+    team: true,
+    video: "3F3zbz0u2dE",
+    cover: null,
+    coverStyle: "roblox",
+    stat: { en: "~100M visits", pl: "~100 mln wizyt" },
+    links: [{ kind: "video", url: "https://youtu.be/3F3zbz0u2dE" }],
+    stack: ["Roblox Studio", "Luau", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
+    gallery: [],
+    highlights: [],
+    en: {
+      pitch: "A Roblox game where your avatar gets older every second. Challenges, wins and rebirths.",
+      role:
+        "Founder and Lead Developer. I built the team myself: recruited and paid the scripters, builders, testers and a community manager, set the direction, and ran the game economy and the community.",
+      challenge:
+        "Turn a one-line idea (your character ages every second) into a game people come back to every day, and make it pay for a team.",
+      built: [
+        "Core loop: age goes up every second, challenges and wins push you further, rebirths reset you with a bonus.",
+        "Game economy: gamepasses and developer products, priced and adjusted from player data.",
+        "A/B tests on thumbnails, icons and pricing to raise click-through and conversion.",
+        "Team lead: hired, briefed and paid scripters, builders and testers, and reviewed their work.",
+        "Community: ran moderation and the Discord server.",
+      ],
+      result: [
+        { value: "~100M", label: "visits" },
+        { value: "1000s", label: "of daily players" },
+        { value: "4M+", label: "views on the Tyler & Snowi video (6.57M subscribers)" },
+      ],
+    },
+    pl: {
+      pitch: "Gra na Robloxie, w której twój awatar starzeje się co sekundę. Wyzwania, wygrane i rebirthy.",
+      role:
+        "Założyciel i Lead Developer. Sam zbudowałem zespół: rekrutowałem i opłacałem skrypterów, builderów, testerów i managera społeczności, wyznaczałem kierunek, prowadziłem ekonomię gry i społeczność.",
+      challenge:
+        "Zamienić pomysł w jednym zdaniu (postać starzeje się co sekundę) w grę, do której ludzie wracają codziennie i która utrzyma zespół.",
+      built: [
+        "Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem.",
+        "Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.",
+        "Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.",
+        "Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.",
+        "Społeczność: moderacja i serwer Discord.",
+      ],
+      result: [
+        { value: "~100 mln", label: "wizyt" },
+        { value: "tysiące", label: "graczy dziennie" },
+        { value: "4 mln+", label: "wyświetleń filmu Tyler & Snowi (6,57 mln subskrypcji)" },
+      ],
+    },
+  },
+  {
+    slug: "shiba-no-tsuri",
+    title: "Shiba no Tsuri",
+    platforms: ["Android", "Unity", "C#"],
+    dates: "2026",
+    team: false,
+    video: null,
+    cover: null,
+    coverStyle: "shiba",
+    stat: { en: "Live on Google Play", pl: "Dostępna w Google Play" },
+    links: [
+      { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.shibanotsuri" },
+      { kind: "channel", url: "https://www.youtube.com/@Piegeon-Studios" },
+    ],
+    stack: ["Unity", "C#", "Unity IAP", "Play Games Services", "Ad mediation", "Google Play Console"],
+    gallery: [],
+    highlights: [],
+    en: {
+      pitch: "A Japanese-themed fishing game starring a Shiba Inu, in minimalist flat vector art.",
+      role: "Everything, solo: design, code, art, audio, monetization, publishing and the trailer.",
+      challenge:
+        "Ship a complete, polished mobile game alone, with real monetization and cloud saves, and get it through Google Play review.",
+      built: [
+        "Fishing gameplay and progression in Unity and C#.",
+        "In-app purchases with Unity IAP.",
+        "Cloud save through Google Play Games Services, so progress follows the player across devices.",
+        "Ad mediation set up to balance revenue against player experience.",
+        "Flat vector art style, store listing and trailer.",
+      ],
+      result: [
+        { value: "Live", label: "on Google Play" },
+        { value: "1 person", label: "built all of it" },
+      ],
+    },
+    pl: {
+      pitch: "Gra wędkarska w japońskim klimacie z Shiba Inu w roli głównej, w minimalistycznej płaskiej grafice wektorowej.",
+      role: "Wszystko, solo: projekt, kod, grafika, dźwięk, monetyzacja, publikacja i zwiastun.",
+      challenge:
+        "Samodzielnie wydać kompletną, dopracowaną grę mobilną z prawdziwą monetyzacją i zapisem w chmurze i przejść weryfikację Google Play.",
+      built: [
+        "Mechanika łowienia i progresja w Unity i C#.",
+        "Zakupy w aplikacji przez Unity IAP.",
+        "Zapis w chmurze przez Google Play Games Services, więc postęp działa na każdym urządzeniu.",
+        "Mediacja reklam ustawiona tak, żeby pogodzić przychód z wygodą gracza.",
+        "Płaski styl wektorowy, strona w sklepie i zwiastun.",
+      ],
+      result: [
+        { value: "Dostępna", label: "w Google Play" },
+        { value: "1 osoba", label: "zrobiła całość" },
+      ],
+    },
+  },
+  {
+    slug: "cats-vs-dogs",
+    title: "Cats vs Dogs",
+    platforms: ["Android", "Unity", "C#"],
+    dates: "2026",
+    team: false,
+    video: null,
+    cover: null,
+    coverStyle: "cats",
+    stat: { en: "Live on Google Play", pl: "Dostępna w Google Play" },
+    links: [
+      { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.catsvsdogs" },
+      { kind: "channel", url: "https://www.youtube.com/@Piegeon-Studios" },
+    ],
+    stack: ["Unity", "C#", "2D physics", "AdMob", "LevelPlay", "Premiere Pro"],
+    gallery: [],
+    highlights: [],
+    en: {
+      pitch: "A 2D slingshot physics game: cats against dogs.",
+      role: "Everything, solo: design, code, art, monetization, publishing, the trailer and a parody ad.",
+      challenge:
+        "Make slingshot physics feel satisfying on a phone screen, and market a small game with no budget.",
+      built: [
+        "2D slingshot aiming and physics in Unity.",
+        "Ad mediation with AdMob and LevelPlay.",
+        "Official trailer, plus “Doctor Pigeon recommends”, a 1950s-style parody ad I filmed and edited.",
+      ],
+      result: [
+        { value: "Live", label: "on Google Play" },
+        { value: "1.7K", label: "views on the official trailer" },
+      ],
+    },
+    pl: {
+      pitch: "Fizyczna gra 2D z procą: koty kontra psy.",
+      role: "Wszystko, solo: projekt, kod, grafika, monetyzacja, publikacja, zwiastun i reklama-parodia.",
+      challenge:
+        "Sprawić, żeby strzelanie z procy dawało frajdę na ekranie telefonu, i wypromować małą grę bez budżetu.",
+      built: [
+        "Celowanie z procy i fizyka 2D w Unity.",
+        "Mediacja reklam przez AdMob i LevelPlay.",
+        "Oficjalny zwiastun oraz „Doktor Gołąb poleca”, parodia reklamy w stylu lat 50., którą nagrałem i zmontowałem.",
+      ],
+      result: [
+        { value: "Dostępna", label: "w Google Play" },
+        { value: "1,7 tys.", label: "wyświetleń oficjalnego zwiastuna" },
+      ],
+    },
+  },
+  {
+    slug: "long-neck-testing",
+    title: "Long Neck Testing",
+    platforms: ["Roblox", "Roblox Studio", "Luau"],
+    dates: null,
+    team: false,
+    video: "Z9E9MepRah8",
+    cover: null,
+    coverStyle: "roblox",
+    stat: { en: "Played by H2ODelirious", pl: "Grał w nią H2ODelirious" },
+    links: [{ kind: "video", url: "https://youtu.be/Z9E9MepRah8" }],
+    stack: ["Roblox Studio", "Luau"],
+    gallery: [],
+    highlights: [],
+    en: {
+      pitch: "A solo Roblox game about growing the longest neck, played on a 13.7M-subscriber channel.",
+      role: "Solo developer: idea, building and scripting.",
+      challenge:
+        "Make a simple, funny idea that streamers want to play together on camera.",
+      built: [
+        "Neck-growing gameplay built for group play and funny moments on stream.",
+        "The original game files were lost, so the video below is the best record of the game.",
+      ],
+      result: [
+        { value: "855K+", label: "views on H2ODelirious’ video" },
+        { value: "13.7M", label: "subscribers on that channel" },
+      ],
+    },
+    pl: {
+      pitch: "Solowa gra na Robloxie o hodowaniu najdłuższej szyi, pokazana na kanale z 13,7 mln subskrypcji.",
+      role: "Twórca solo: pomysł, budowa i skrypty.",
+      challenge:
+        "Zrobić prosty, zabawny pomysł, w który streamerzy chcą grać razem przed kamerą.",
+      built: [
+        "Rozgrywka z rosnącą szyją, zaprojektowana pod wspólną grę i zabawne momenty na streamie.",
+        "Oryginalne pliki gry przepadły, więc film poniżej to najlepszy zapis tej gry.",
+      ],
+      result: [
+        { value: "855 tys.+", label: "wyświetleń filmu H2ODelirious" },
+        { value: "13,7 mln", label: "subskrypcji tego kanału" },
+      ],
+    },
+  },
+];
+
+// Smaller cards. No separate pages.
+export const more = [
+  {
+    title: "Searious Battles",
+    tags: ["Unity", "Android", "AdMob"],
+    links: [],
+    en: "A Unity battle game for Android with AdMob mediation.",
+    pl: "Gra bitewna w Unity na Androida z mediacją AdMob.",
+  },
+  {
+    title: "Talking Pigeon",
+    tags: ["Android", "Audio"],
+    links: [],
+    en: "An interactive pigeon for Android that repeats what you say with voice effects.",
+    pl: "Interaktywny gołąb na Androida, który powtarza, co mówisz, z efektami głosu.",
+  },
+  {
+    title: "Grzybomapa",
+    tags: ["JavaScript", "Geodata", "APIs"],
+    links: [{ kind: "live", url: "https://rodzicdlakonta-arch.github.io/grzybomapa/" }],
+    en: "A mushroom-finding map of Poland, with forest, water and field layers built from geodata and APIs. Live beta.",
+    pl: "Mapa grzybowa Polski z warstwami lasów, wód i pól z danych geoprzestrzennych i API. Działająca beta.",
+  },
+  {
+    title: { en: "Router control app", pl: "Aplikacja do sterowania routerami" },
+    tags: ["Android", "Claude Code", "GitHub Actions"],
+    links: [],
+    en: "Lists devices on two home routers, blocks or unblocks them in one tap, switches Wi-Fi automatically and keeps credentials encrypted. APK built with GitHub Actions.",
+    pl: "Pokazuje urządzenia na dwóch domowych routerach, blokuje i odblokowuje je jednym dotknięciem, sam przełącza Wi-Fi i szyfruje dane logowania. APK budowany przez GitHub Actions.",
+  },
+  {
+    title: { en: "Photo color-grading tool", pl: "Narzędzie do korekcji kolorów" },
+    tags: ["Python", "Pillow", "NumPy"],
+    links: [],
+    en: "Splits a photo into sky, terrain and foreground zones and grades each one using researched color rules.",
+    pl: "Dzieli zdjęcie na strefy nieba, terenu i pierwszego planu i koryguje każdą według sprawdzonych zasad koloru.",
+  },
+  {
+    title: { en: "Short-video research pipeline", pl: "Pipeline do analizy krótkich wideo" },
+    tags: ["Python", "Transcription", "AI"],
+    links: [],
+    en: "Finds reels by keyword and hashtag, transcribes them and condenses them into a written guide.",
+    pl: "Wyszukuje rolki po słowach kluczowych i hashtagach, transkrybuje je i streszcza w pisemny poradnik.",
+  },
+  {
+    title: { en: "Linux home server", pl: "Domowy serwer na Linuksie" },
+    tags: ["Ubuntu", "Networking", "Minecraft"],
+    links: [],
+    en: "A recycled PC set up with Ubuntu from scratch, running a modded Minecraft server reachable from behind CGNAT through a tunnel.",
+    pl: "Stary PC z Ubuntu postawionym od zera, z modowanym serwerem Minecraft dostępnym zza CGNAT przez tunel.",
+  },
+  {
+    title: "Dziadek Komodor",
+    tags: ["Web", "Discord webhooks"],
+    links: [{ kind: "web", url: "https://dziadekkomodor.pl" }],
+    en: "Website for my PC and electronics repair business: contact forms that post to Discord, plus business email.",
+    pl: "Strona mojej firmy naprawiającej komputery i elektronikę: formularze kontaktowe wysyłane na Discorda i firmowy e-mail.",
+  },
+  {
+    title: "Long Distance",
+    tags: ["Ableton", "Music production"],
+    links: [{ kind: "spotify", url: "https://open.spotify.com/track/2VzxuABljcDdISWfQ4kG0j" }],
+    en: "An original single I produced and mixed in Ableton.",
+    pl: "Mój własny singiel, wyprodukowany i zmiksowany w Abletonie.",
+  },
+];
+
+export const press = [
+  {
+    creator: "H2ODelirious",
+    subs: { en: "13.7M", pl: "13,7 mln" },
+    title: "LONGEST NECK ROBLOX ASTRONAUTS!",
+    views: { en: "855K+", pl: "855 tys.+" },
+    id: "Z9E9MepRah8",
+    game: "Long Neck Testing",
+  },
+  {
+    creator: "Tyler & Snowi",
+    subs: { en: "6.57M", pl: "6,57 mln" },
+    title: "HOW LONG CAN WE LIVE..??",
+    views: { en: "4M+", pl: "4 mln+" },
+    id: "3F3zbz0u2dE",
+    game: "Age Every Second",
+  },
+];
+
+export const about = {
+  en: [
+    "Game developer from Bydgoszcz, Poland. I’ve been making Roblox games since 2018, and from 2023 to 2025 I led a Roblox studio team. In 2026 I founded Piegeon and now ship Unity games to Google Play on my own: code, art, audio, monetization, publishing and trailers.",
+    "I’m also co-founder of Dziadek Komodor, a PC and electronics repair business, and I build AI-assisted tools with Claude Code.",
+    "Polish native, fluent English. Open to Unity, game developer and mobile roles in Bydgoszcz or remote.",
+  ],
+  pl: [
+    "Twórca gier z Bydgoszczy. Robię gry na Robloxie od 2018 roku, a w latach 2023–2025 prowadziłem zespół robloxowego studia. W 2026 założyłem Piegeon i sam wydaję gry Unity w Google Play: kod, grafika, dźwięk, monetyzacja, publikacja i zwiastuny.",
+    "Jestem też współzałożycielem Dziadek Komodor, firmy naprawiającej komputery i elektronikę, i buduję narzędzia z pomocą AI w Claude Code.",
+    "Polski ojczysty, angielski płynny. Szukam pracy jako Unity / game developer / mobile, w Bydgoszczy lub zdalnie.",
+  ],
+};
+
+export const skills = [
+  {
+    en: "Engines and languages", pl: "Silniki i języki",
+    items: ["Unity (2D, URP)", "Roblox Studio", "C#", "Luau / Lua", "Python", "SQL"],
+  },
+  {
+    en: "Gameplay", pl: "Rozgrywka",
+    items: {
+      en: ["Multiplayer", "UI/UX", "Level design", "Game design and balancing", "Optimization", "Shaders / VFX", "Localization"],
+      pl: ["Multiplayer", "UI/UX", "Level design", "Projektowanie i balans gier", "Optymalizacja", "Shadery / VFX", "Lokalizacja"],
+    },
+  },
+  {
+    en: "Mobile and monetization", pl: "Mobile i monetyzacja",
+    items: {
+      en: ["Android", "Google Play Console", "AdMob / LevelPlay", "Unity IAP", "Play Games Services", "Game economy", "A/B testing", "Analytics"],
+      pl: ["Android", "Google Play Console", "AdMob / LevelPlay", "Unity IAP", "Play Games Services", "Ekonomia gry", "Testy A/B", "Analityka"],
+    },
+  },
+  {
+    en: "Tools", pl: "Narzędzia",
+    items: ["Git / GitHub", "DOTween", "Addressables", "REST APIs", "Claude Code"],
+  },
+  {
+    en: "Art and media", pl: "Grafika i media",
+    items: {
+      en: ["Photoshop", "Pixel art", "Blender", "Premiere Pro", "Ableton", "Sound design"],
+      pl: ["Photoshop", "Pixel art", "Blender", "Premiere Pro", "Ableton", "Sound design"],
+    },
+  },
+];

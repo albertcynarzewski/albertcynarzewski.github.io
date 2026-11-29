@@ -1,0 +1,4 @@
+scripts/snippets/*
+!scripts/snippets/README.md
+node_modules/
+.DS_Store

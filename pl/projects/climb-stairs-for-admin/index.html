@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx210paq">
-<script src="/assets/js/site.js?v=mx210paq" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx2157h8">
+<script src="/assets/js/site.js?v=mx2157h8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -62,7 +62,7 @@
         
         <section class="block code-block"><h2>Fragment kodu</h2><p>Z ModuleScriptu: każda komenda jest szukana po nazwie lub aliasie, sprawdzana względem rangi gracza i uruchamiana w pcall, więc jedna zepsuta komenda nie wyłączy całego systemu admina.</p>
       <figure class="code">
-        <figcaption><span class="code-file">climb-stairs-for-admin.lua</span><span class="muted">Luau · pierwsze 37 z 73 linii</span></figcaption>
+        <figcaption><span class="code-file">climb-stairs-for-admin.lua</span><span class="muted">Luau · pierwsze 44 z 73 linii</span></figcaption>
         <div class="code-scroll"><pre><code><span class="c-kw">local</span> <span class="c-kw">function</span> <span class="c-fn">ExecuteCommandSafely</span>(Executor: Player,Command,Arg1,Arg2,Arg3)
     <span class="c-kw">local</span> success, err = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
         <span class="c-fn">ExecuteCommand</span>(Executor,Command,Arg1,Arg2,Arg3)
@@ -99,7 +99,14 @@
 
             <span class="c-kw">else</span>
                 <span class="c-kw">if</span> ListOfCommands[EditedCommand].UsesPlayer == <span class="c-kw">true</span> <span class="c-kw">then</span>
-                    <span class="c-kw">local</span> PlayerName = <span class="c-kw">nil</span></code></pre></div>
+                    <span class="c-kw">local</span> PlayerName = <span class="c-kw">nil</span>
+                    <span class="c-kw">if</span> ListOfCommands[EditedCommand].Arg1 == <span class="c-str">&quot;Player&quot;</span> <span class="c-kw">then</span>
+                        PlayerName = Arg1
+                    <span class="c-kw">elseif</span> ListOfCommands[EditedCommand].Arg2 == <span class="c-str">&quot;Player&quot;</span> <span class="c-kw">then</span>
+                        PlayerName = Arg2
+                    <span class="c-kw">elseif</span> ListOfCommands[EditedCommand].Arg3 == <span class="c-str">&quot;Player&quot;</span> <span class="c-kw">then</span>
+                        PlayerName = Arg3
+                    <span class="c-kw">end</span></code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
       </figure></section>

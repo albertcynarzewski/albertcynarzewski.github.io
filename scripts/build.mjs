@@ -32,7 +32,7 @@ const cv = {
 
 // ---------- code samples ----------
 // Put a full script in scripts/snippets/<project-slug>.<ext> (git-ignored, never published).
-// Only the first half (max 40 lines) is written into the page.
+// Only the start of it is written into the page, longer scripts showing more (see snippet()).
 const SNIP_DIR = join(ROOT, "scripts/snippets");
 const LANG_NAMES = { lua: "Luau", luau: "Luau", cs: "C#", py: "Python", js: "JavaScript", ts: "TypeScript", gd: "GDScript" };
 const KEYWORDS = {
@@ -72,7 +72,9 @@ function snippet(slug) {
   const ext = file.split(".").pop().toLowerCase();
   const lines = readFileSync(join(SNIP_DIR, file), "utf8").replace(/\r/g, "").replace(/\t/g, "    ").split("\n");
   while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
-  const shown = Math.min(40, Math.max(6, Math.ceil(lines.length / 2)));
+  // Longer scripts show more, but never most of the file: 73 lines -> 44, 113 -> 63, 400 -> 100.
+  const n = lines.length;
+  const shown = Math.max(Math.min(6, n), Math.min(Math.ceil(n * 0.6), Math.round(20 + 4 * Math.sqrt(n))));
   return { file, lang: LANG_NAMES[ext] || ext, total: lines.length, shown, html: highlight(lines.slice(0, shown).join("\n"), ext) };
 }
 

@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx210paq">
-<script src="/assets/js/site.js?v=mx210paq" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx2157h8">
+<script src="/assets/js/site.js?v=mx2157h8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -62,7 +62,7 @@
         
         <section class="block code-block"><h2>Fragment kodu</h2><p>Skrypt przycisków zakupu: gdy właściciel fabryki stanie na przycisku i ma dość kasy, skrypt pobiera pieniądze, buduje przedmiot i odblokowuje kolejne przyciski.</p>
       <figure class="code">
-        <figcaption><span class="code-file">weapon-tycoon.lua</span><span class="muted">Luau · pierwsze 40 z 113 linii</span></figcaption>
+        <figcaption><span class="code-file">weapon-tycoon.lua</span><span class="muted">Luau · pierwsze 63 z 113 linii</span></figcaption>
         <div class="code-scroll"><pre><code><span class="c-kw">local</span> en1 = <span class="c-kw">true</span>
 <span class="c-com">--Get Buttons</span>
 <span class="c-kw">local</span> buttons = script.Parent:<span class="c-fn">GetDescendants</span>()
@@ -102,7 +102,30 @@
                                 <span class="c-kw">local</span> ButtonsFolder = Tycoon.Buttons
 
                                 <span class="c-kw">local</span> Button1 = <span class="c-kw">nil</span>
-                                <span class="c-kw">local</span> Button2 = <span class="c-kw">nil</span></code></pre></div>
+                                <span class="c-kw">local</span> Button2 = <span class="c-kw">nil</span>
+                                <span class="c-kw">local</span> Button3 = <span class="c-kw">nil</span>
+                                <span class="c-kw">local</span> Button4 = <span class="c-kw">nil</span>
+
+                                <span class="c-kw">if</span> Button.Parent.Button1.Value ~= <span class="c-str">&quot;&quot;</span> <span class="c-kw">then</span>
+                                    Button1 = ButtonsFolder:<span class="c-fn">FindFirstChild</span>(Button.Parent.Button1.Value)
+                                <span class="c-kw">end</span>
+                                <span class="c-kw">if</span> Button.Parent.Button2.Value ~= <span class="c-str">&quot;&quot;</span> <span class="c-kw">then</span>
+                                    Button2 = ButtonsFolder:<span class="c-fn">FindFirstChild</span>(Button.Parent.Button2.Value)
+                                <span class="c-kw">end</span>
+                                <span class="c-kw">if</span> Button.Parent.Button3.Value ~= <span class="c-str">&quot;&quot;</span> <span class="c-kw">then</span>
+                                    Button3 = ButtonsFolder:<span class="c-fn">FindFirstChild</span>(Button.Parent.Button3.Value)
+                                <span class="c-kw">end</span>
+                                <span class="c-kw">if</span> Button.Parent.Button4.Value ~= <span class="c-str">&quot;&quot;</span> <span class="c-kw">then</span>
+                                    Button4 = ButtonsFolder:<span class="c-fn">FindFirstChild</span>(Button.Parent.Button4.Value)
+                                <span class="c-kw">end</span>
+
+                                <span class="c-kw">if</span> Button1 ~= <span class="c-kw">nil</span> <span class="c-kw">and</span> Button1.Used.Value ~= <span class="c-kw">true</span> <span class="c-kw">then</span>
+                                    <span class="c-fn">print</span>(Button1.Name)
+                                    Button1.Bottom.Transparency = <span class="c-num">0</span>
+                                    Button1.Bottom.CanCollide = <span class="c-kw">true</span>
+                                    Button1.Button.Transparency = <span class="c-num">0</span>
+                                    Button1.Button.CanCollide = <span class="c-kw">true</span>
+                                    Button1.Button.CanTouch = <span class="c-kw">true</span></code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
       </figure></section>

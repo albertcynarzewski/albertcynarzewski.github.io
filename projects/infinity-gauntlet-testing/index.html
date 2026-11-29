@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx210paq">
-<script src="/assets/js/site.js?v=mx210paq" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx2157h8">
+<script src="/assets/js/site.js?v=mx2157h8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -62,11 +62,11 @@
         
         <section class="block code-block"><h2>Code sample</h2><p>The server side of the gauntlet: the client sends the key and what the player is aiming at, and the server checks the cooldown, plays the animation and lights up the right stone. This part is the start of the snap.</p>
       <figure class="code">
-        <figcaption><span class="code-file">infinity-gauntlet-testing.lua</span><span class="muted">Luau · first 40 of 400 lines</span></figcaption>
+        <figcaption><span class="code-file">infinity-gauntlet-testing.lua</span><span class="muted">Luau · first 100 of 400 lines</span></figcaption>
         <div class="code-scroll"><pre><code><span class="c-fn">wait</span>()
 <span class="c-kw">local</span> plr = game.Players:<span class="c-fn">FindFirstChild</span>(script.Parent.Name)
 <span class="c-kw">local</span> Market = game:<span class="c-fn">GetService</span>(<span class="c-str">&quot;MarketplaceService&quot;</span>)
-<span class="c-kw">local</span> Vips = {<span class="c-str">&quot;Xerbss&quot;</span> <span class="c-com">--[[, plus two friends ]]}</span>
+<span class="c-kw">local</span> Vips = {<span class="c-str">&quot;Xerbss&quot;</span>,<span class="c-str">&quot;Friend1&quot;</span>,<span class="c-str">&quot;Friend2&quot;</span>}
 plr.PlayerGui.PressKey.OnServerEvent:<span class="c-fn">Connect</span>(<span class="c-kw">function</span>(player,key,Target,Mhit)
     <span class="c-kw">local</span> CanHit = <span class="c-kw">false</span>
     <span class="c-com">--player</span>
@@ -102,7 +102,67 @@ plr.PlayerGui.PressKey.OnServerEvent:<span class="c-fn">Connect</span>(<span cla
         stone1.Material = <span class="c-str">&quot;Neon&quot;</span>
         stone2.Material = <span class="c-str">&quot;Neon&quot;</span>
         stone3.Material = <span class="c-str">&quot;Neon&quot;</span>
-        stone4.Material = <span class="c-str">&quot;Neon&quot;</span></code></pre></div>
+        stone4.Material = <span class="c-str">&quot;Neon&quot;</span>
+        stone5.Material = <span class="c-str">&quot;Neon&quot;</span>
+
+        <span class="c-kw">if</span> Target ~= <span class="c-kw">nil</span> <span class="c-kw">and</span> Target.Parent ~= <span class="c-kw">nil</span> <span class="c-kw">then</span>
+            <span class="c-kw">if</span> Target.Parent:<span class="c-fn">FindFirstChildOfClass</span>(<span class="c-str">&quot;Humanoid&quot;</span>) <span class="c-kw">and</span> Target.Parent.Name ~= player.Name <span class="c-kw">and</span> Target.Parent:<span class="c-fn">FindFirstChild</span>(<span class="c-str">&quot;PVP&quot;</span>) <span class="c-kw">then</span> <span class="c-com">-- is alive</span>
+                <span class="c-fn">print</span>(Target.Parent.Name)
+                script.Wind:<span class="c-fn">Play</span>()
+                <span class="c-kw">local</span> head = Target.Parent:<span class="c-fn">FindFirstChild</span>(<span class="c-str">&quot;Head&quot;</span>)
+                <span class="c-kw">while</span> head <span class="c-kw">do</span> <span class="c-fn">wait</span>()
+                    <span class="c-kw">local</span> random = Random.<span class="c-fn">new</span>()
+                    <span class="c-kw">if</span> Target ~= <span class="c-kw">nil</span> <span class="c-kw">and</span> Target.Parent ~= <span class="c-kw">nil</span> <span class="c-kw">then</span>
+                        <span class="c-kw">for</span> i,v <span class="c-kw">in</span> <span class="c-fn">pairs</span>(Target.Parent:<span class="c-fn">GetChildren</span>()) <span class="c-kw">do</span>
+                            <span class="c-kw">if</span> v:<span class="c-fn">IsA</span>(<span class="c-str">&quot;BasePart&quot;</span>) <span class="c-kw">then</span>
+                                <span class="c-fn">wait</span>(random:<span class="c-fn">NextNumber</span>(<span class="c-num">0</span>,<span class="c-num">0.0000002</span>))
+                                <span class="c-kw">if</span> v.Transparency &gt;= <span class="c-num">0.8</span> <span class="c-kw">and</span> v.Name ~= <span class="c-str">&quot;HumanoidRootPart&quot;</span>  <span class="c-kw">then</span>
+                                    v:<span class="c-fn">Destroy</span>()
+
+
+                                <span class="c-kw">end</span>
+                                v.Transparency += <span class="c-num">0.1</span>
+                                <span class="c-kw">if</span> v:<span class="c-fn">FindFirstChildOfClass</span>(<span class="c-str">&quot;ParticleEmitter&quot;</span>) == <span class="c-kw">nil</span> <span class="c-kw">and</span> v.Name ~= <span class="c-str">&quot;HumanoidRootPart&quot;</span> <span class="c-kw">then</span>
+                                    <span class="c-kw">local</span> folder = script.Ashes:<span class="c-fn">GetChildren</span>()
+                                    <span class="c-kw">local</span> randomItem = folder[math.<span class="c-fn">random</span>(<span class="c-num">1</span>, #folder)]
+                                    <span class="c-kw">local</span> clone = randomItem:<span class="c-fn">clone</span>()
+                                    clone.Parent = v
+                                    clone.Enabled = <span class="c-kw">true</span>
+
+                                <span class="c-kw">end</span>
+
+                                <span class="c-com">--if Target.Parent.Head.Transparency &gt;= 0.9 then</span>
+                                <span class="c-com">--Target.Parent:FindFirstChildOfClass(&quot;Humanoid&quot;).Health -= Target.Parent:FindFirstChildOfClass(&quot;Humanoid&quot;).MaxHealth</span>
+                                <span class="c-com">--end</span>
+                            <span class="c-kw">end</span>
+                        <span class="c-kw">end</span>
+                    <span class="c-kw">end</span>
+
+
+
+                <span class="c-kw">end</span>
+
+
+
+            <span class="c-kw">end</span>
+        <span class="c-kw">end</span>
+
+
+
+    <span class="c-kw">elseif</span>  key == <span class="c-str">&quot;e&quot;</span> <span class="c-kw">and</span>  script.CanSnap.Value == <span class="c-kw">false</span> <span class="c-kw">then</span>
+        script.Grunt:<span class="c-fn">Play</span>()
+    <span class="c-kw">end</span>
+    <span class="c-fn">wait</span>()
+    stone1.Material = <span class="c-str">&quot;Metal&quot;</span>
+    stone2.Material = <span class="c-str">&quot;Metal&quot;</span>
+    stone3.Material = <span class="c-str">&quot;Metal&quot;</span>
+    stone4.Material = <span class="c-str">&quot;Metal&quot;</span>
+    stone5.Material = <span class="c-str">&quot;Metal&quot;</span>
+    light.Enabled = <span class="c-kw">false</span>
+
+    <span class="c-com">--print(key)</span>
+
+    <span class="c-com">-- Time stone</span></code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">Full script available on request.</p>
       </figure></section>

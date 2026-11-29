@@ -9,7 +9,7 @@
 //   - project.links: add { kind, url } entries as you get them
 //   - contact.playDev: Google Play developer page URL
 //   - Code sample: save your best script as scripts/snippets/<slug>.lua (or .cs, .py).
-//     That folder is git-ignored. Only the first half (max 40 lines) goes on the site.
+//     That folder is git-ignored. Only the start goes on the site (about 60% of a short script, 100 of 400 lines).
 //     Optional project.codeNote: { en, pl } one line on what the script does.
 //   - project.highlights: list of { src, caption: { en, pl } } for hand-drawn art,
 //     sketches, concept art, etc. Put images in assets/img/<slug>/ as WebP.

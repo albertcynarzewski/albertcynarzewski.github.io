@@ -18,10 +18,10 @@
   --line: #2f343e;
   --text: #eeece7;
   --muted: #a4a6ae;
-  --accent: #ff8f80;
-  --accent-hi: #ffa79b;
-  --accent-deep: #c9584a;
-  --ink: #2b0f0b;
+  --accent: #f5b85c;
+  --accent-hi: #ffca7e;
+  --accent-deep: #b97b2a;
+  --ink: #2b1a05;
   --sheen: linear-gradient(100deg, #4fd6c4 5%, #5fb4f0 45%, #a48bff 90%);
   --play-bg: rgba(22, 24, 29, .82);
   --play-fg: #ffffff;
@@ -208,7 +208,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   transition: border-color .15s;
 }
 .feat-media:hover { border-color: var(--accent); }
-.feat-media img, .feat-media picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.feat-media img, .feat-media picture, .project-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .feat-text { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .feat-meta { color: var(--muted); font-size: var(--step--1); font-weight: 700; }
 .feat-title { font-size: var(--step-3); }
@@ -223,40 +223,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .feat-text { gap: 10px; }
 }
 
-/* cover art for games without screenshots yet: flat vector scenes, drawn in CSS */
-.art { position: absolute; inset: 0; overflow: hidden; }
-.art i { position: absolute; display: block; }
-/* Shiba no Tsuri: a sunset over the sea, a fishing line and a bobber */
-.art-shiba { background: linear-gradient(180deg, #ffe7c9 0%, #ffc3a0 60%); }
-.art-shiba i:nth-child(1) { left: 56%; top: 24%; width: 27%; aspect-ratio: 1; border-radius: 50%; background: #e8483d; }
-.art-shiba i:nth-child(2) {
-  left: 0; right: 0; bottom: 0; height: 40%;
-  background:
-    linear-gradient(90deg, transparent 8%, rgba(255,255,255,.22) 8% 30%, transparent 30% 52%, rgba(255,255,255,.22) 52% 61%, transparent 61%) 0 22% / 100% 3px no-repeat,
-    linear-gradient(90deg, transparent 22%, rgba(255,255,255,.16) 22% 41%, transparent 41% 70%, rgba(255,255,255,.16) 70% 88%, transparent 88%) 0 48% / 100% 3px no-repeat,
-    linear-gradient(90deg, transparent 4%, rgba(255,255,255,.1) 4% 18%, transparent 18% 60%, rgba(255,255,255,.1) 60% 79%, transparent 79%) 0 74% / 100% 3px no-repeat,
-    linear-gradient(180deg, #2f6585, #1f4560);
-}
-.art-shiba i:nth-child(3) {
-  left: 28%; top: 56.5%; width: 3.4%; aspect-ratio: 1; border-radius: 50%;
-  background: linear-gradient(180deg, #e8483d 50%, #fff 50%);
-}
-.art-shiba i:nth-child(3)::before { content: ""; position: absolute; left: 50%; bottom: 50%; width: 2px; height: 1200%; background: #3b2a24; transform: translateX(-50%); }
-.art-shiba i:nth-child(3)::after { content: ""; position: absolute; left: -110%; right: -110%; top: 70%; height: 60%; border: 2px solid rgba(255,255,255,.55); border-radius: 50%; }
-/* Cats vs Dogs: orange side against blue side, a slingshot and a dotted flight path */
-.art-cats { background: linear-gradient(112deg, #f2a541 0 50%, #3a6ea5 50% 100%); }
-.art-cats i:nth-child(1) {
-  left: 14%; right: 16%; top: 22%; height: 110%;
-  border: 4px dashed rgba(255,255,255,.75); border-bottom: 0; border-radius: 50% 50% 0 0 / 60% 60% 0 0;
-  clip-path: inset(0 0 50% 0);
-}
-.art-cats i:nth-child(2) { left: 62%; top: 22.5%; width: 7%; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: inset -5px -5px 0 rgba(0,0,0,.14); transform: translate(-50%, -50%); }
-.art-cats i:nth-child(3) {
-  left: 10%; bottom: 20%; width: 9%; height: 17%;
-  border: 7px solid #5a3a22; border-top: 0; border-radius: 0 0 40% 40%;
-}
-.art-cats i:nth-child(3)::after { content: ""; position: absolute; left: 50%; top: 100%; width: 7px; height: 90%; background: #5a3a22; transform: translateX(-50%); }
-.art-roblox { background: var(--surface-2); }
 
 /* ---------- more projects: a ruled list ---------- */
 .more { border-top: 1px solid var(--line); }
@@ -345,8 +311,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .result-value { font-family: var(--display); font-size: var(--step-2); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .result-label { color: var(--muted); font-size: var(--step--1); }
 .link-row { display: flex; flex-wrap: wrap; gap: 14px 10px; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }
-.gallery img { border-radius: var(--radius-sm); width: 100%; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 14px; }
+/* odd count: the first shot spans the row, so none is left alone at the end */
+.gallery li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.gallery a { display: block; border-radius: var(--radius-sm); overflow: hidden; }
+.gallery img { width: 100%; height: auto; display: block; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .pager a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-family: var(--display); font-weight: 800; font-size: var(--step-1); padding-block: 6px; }
 .pager a:hover { color: var(--accent); }
@@ -379,7 +348,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* ---------- print / PDF ---------- */
 @media print {
-  :root { --bg: #fff; --surface: #fff; --surface-2: #f2f2f2; --line: #ccc; --text: #111; --muted: #444; --accent: #b4483a; }
+  :root { --bg: #fff; --surface: #fff; --surface-2: #f2f2f2; --line: #ccc; --text: #111; --muted: #444; --accent: #8a5a14; }
   body { font-size: 10.5pt; line-height: 1.45; }
   body::before, .site-header, .skip, .hero-ctas, .copy, .pager, .back, .yt-play, .feat-play, .feat-text .btn, .screen-bar, .site-footer .muted { display: none !important; }
   .section, .hero { padding-block: 14pt 0; }

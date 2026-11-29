@@ -102,10 +102,10 @@ function liteYT(id, title, t, opts = {}) {
 </div>`;
 }
 
-function cover(p, lang) {
-  if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1280" height="720">`;
+function cover(p, lang, eager = false) {
+  if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="1280" height="720">`;
   if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`, { frame: p.frame });
-  return `<div class="art art-${p.coverStyle}" role="img" aria-label="${esc(p.title)}"><i></i><i></i><i></i></div>`;
+  return "";
 }
 
 // Tags and platforms are plain text, not pills.
@@ -378,11 +378,11 @@ function projectPage(lang, p, i) {
 
   const media = p.video
     ? `<div class="window">${liteYT(p.video, `${p.title}: ${c.pitch}`, t, { eager: true })}</div>`
-    : `<div class="window"><div class="project-cover">${cover(p, lang)}</div></div>`;
+    : `<div class="window"><div class="project-cover">${cover(p, lang, true)}</div></div>`;
 
   const gallery = p.gallery.length
     ? `<section class="block"><h2>${t.screenshots}</h2><ul class="gallery" role="list">${p.gallery
-        .map((g) => `<li><img src="${g.src}" alt="${esc(pick(g.alt, lang))}" loading="lazy" decoding="async"></li>`)
+        .map((g) => `<li><a href="${g.src}"><img src="${g.src}" alt="${esc(pick(g.alt, lang))}" width="${g.w}" height="${g.h}" loading="lazy" decoding="async"></a></li>`)
         .join("")}</ul></section>`
     : "";
 

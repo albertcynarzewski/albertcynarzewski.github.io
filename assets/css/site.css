@@ -311,6 +311,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .bullets { display: flex; flex-direction: column; gap: 10px; padding-left: 1.2em; }
 .bullets li::marker { color: var(--accent); }
 .results { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.quotes { display: flex; flex-direction: column; gap: 14px; }
+.quotes blockquote { margin: 0; padding-left: 16px; border-left: 3px solid var(--accent); font-family: var(--display); font-weight: 800; font-size: var(--step-1); line-height: 1.25; letter-spacing: -.01em; }
 .results li { display: flex; flex-direction: column; gap: 2px; padding-block: 14px; border-bottom: 1px solid var(--line); }
 .result-value { font-family: var(--display); font-size: var(--step-2); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
 .result-label { color: var(--muted); font-size: var(--step--1); }
@@ -318,6 +320,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 14px; }
 /* odd count: the first shot spans the row, so none is left alone at the end */
 .gallery li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+/* phone screenshots: narrow columns, no full-width first shot */
+.gallery-tall { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+.gallery-tall li:first-child:nth-last-child(odd) { grid-column: auto; }
 .gallery a { display: block; border-radius: var(--radius-sm); overflow: hidden; }
 .gallery img { width: 100%; height: auto; display: block; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }

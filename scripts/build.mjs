@@ -387,7 +387,7 @@ function projectPage(lang, p, i) {
     : `<div class="window"><div class="project-cover">${cover(p, lang, true)}</div></div>`;
 
   const gallery = p.gallery.length
-    ? `<section class="block"><h2>${t.screenshots}</h2><ul class="gallery" role="list">${p.gallery
+    ? `<section class="block"><h2>${t.screenshots}</h2><ul class="gallery${p.gallery[0].h > p.gallery[0].w ? " gallery-tall" : ""}" role="list">${p.gallery
         .map((g) => `<li><a href="${g.src}"><img src="${g.src}" alt="${esc(pick(g.alt, lang))}" width="${g.w}" height="${g.h}" loading="lazy" decoding="async"></a></li>`)
         .join("")}</ul></section>`
     : "";
@@ -428,6 +428,9 @@ ${header(lang, path, false)}
         <section class="block"><h2>${t.myRole}</h2><p>${esc(c.role)}</p></section>
         <section class="block"><h2>${t.challenge}</h2><p>${esc(c.challenge)}</p></section>
         <section class="block"><h2>${t.built}</h2><ul class="bullets">${c.built.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></section>
+        ${p.reviews ? `<section class="block"><h2>${t.reviewsTitle}</h2><ul class="quotes" role="list">${p.reviews
+          .map((q) => `<li><blockquote lang="en">“${esc(q)}”</blockquote></li>`)
+          .join("")}</ul><p class="muted">${t.reviewsNote}</p></section>` : ""}
         ${codeBlock}
       </div>
       <aside class="project-side">

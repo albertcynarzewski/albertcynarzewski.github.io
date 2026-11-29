@@ -2,7 +2,7 @@
 
 Drop your best script here, named after the project slug:
 
-- `age-every-second.lua`
+- `every-second-you-get-older.lua`
 - `shiba-no-tsuri.cs`
 - `cats-vs-dogs.cs`
 - `long-neck-testing.lua`

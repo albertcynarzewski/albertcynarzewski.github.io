@@ -49,7 +49,7 @@ export const ui = {
     downloadCv: "Download CV",
     contact: "Contact",
     location: "Bydgoszcz, Poland · open to remote",
-    heroVideoCaption: "Tyler & Snowi playing Age Every Second, the Roblox game I led. 4M+ views.",
+    heroVideoCaption: "Tyler & Snowi playing Every Second You Get Older, the Roblox game I led. 4M+ views.",
     showreelCaption: "Showreel",
     stats: [
       { value: "100M+", label: "visits on the Roblox game I led" },
@@ -107,7 +107,7 @@ export const ui = {
     downloadCv: "Pobierz CV",
     contact: "Kontakt",
     location: "Bydgoszcz · również zdalnie",
-    heroVideoCaption: "Tyler & Snowi grają w Age Every Second, grę na Robloxie, którą prowadziłem. Ponad 4 mln wyświetleń.",
+    heroVideoCaption: "Tyler & Snowi grają w Every Second You Get Older, grę na Robloxie, którą prowadziłem. Ponad 4 mln wyświetleń.",
     showreelCaption: "Showreel",
     stats: [
       { value: "100 mln+", label: "wizyt w grze na Robloxie, którą prowadziłem" },
@@ -155,8 +155,8 @@ export const ui = {
 // Featured projects, best first. Each gets its own page.
 export const projects = [
   {
-    slug: "age-every-second",
-    title: "Age Every Second",
+    slug: "every-second-you-get-older",
+    title: "Every Second You Get Older",
     platforms: ["Roblox", "Roblox Studio", "Luau"],
     dates: "2023–2025",
     team: true,
@@ -434,7 +434,7 @@ export const press = [
     title: "HOW LONG CAN WE LIVE..??",
     views: { en: "4M+", pl: "4 mln+" },
     id: "3F3zbz0u2dE",
-    game: "Age Every Second",
+    game: "Every Second You Get Older",
   },
 ];
 

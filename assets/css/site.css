@@ -314,3 +314,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .highlights figcaption { font-size: var(--step--1); }
 .project > .wrap > .block { margin-top: 48px; }
 @media print { .code-scroll { max-height: none; } .code-fade { display: none; } .code { background: #fff; } .code pre { color: #111; } }
+
+/* hero video window bar */
+.screen-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; font-size: .75rem; font-weight: var(--w-mid); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.screen-bar .dots { display: flex; gap: 6px; }
+.screen-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.hero-video .yt { border-radius: 0 0 var(--radius) var(--radius); }
+.art i { display: none; }

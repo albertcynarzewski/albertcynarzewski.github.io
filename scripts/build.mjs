@@ -105,7 +105,7 @@ function liteYT(id, title, t, opts = {}) {
 function cover(p, lang) {
   if (p.cover) return `<img src="${p.cover}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1280" height="720">`;
   if (p.video) return ytThumb(p.video, `${p.title}: ${pick(p[lang].pitch, lang)}`);
-  return `<div class="art art-${p.coverStyle}" role="img" aria-label="${esc(p.title)}"><span class="art-title">${esc(p.title)}</span></div>`;
+  return `<div class="art art-${p.coverStyle}" role="img" aria-label="${esc(p.title)}"><i></i><i></i><i></i></div>`;
 }
 
 const badges = (list, cls = "badge") => `<ul class="${cls}s" role="list">${list.map((b) => `<li class="${cls}">${esc(b)}</li>`).join("")}</ul>`;
@@ -141,11 +141,11 @@ function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }
 <meta property="og:locale" content="${lang === "en" ? "en_US" : "pl_PL"}">
 <meta property="og:locale:alternate" content="${alt === "en" ? "en_US" : "pl_PL"}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#10141b">
+<meta name="theme-color" content="#141820">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Manrope:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css?v=${CSS_VER}">
 <script src="/assets/js/site.js?v=${CSS_VER}" defer></script>
 </head>`;
@@ -196,7 +196,7 @@ function home(lang) {
   const featured = projects
     .map((p, i) => {
       const c = p[lang];
-      return `<li class="card${i === 0 ? " card-lead" : ""}">
+      return `<li class="card">
   <a class="card-link" href="${pageUrl(lang, `/projects/${p.slug}/`)}">
     <div class="card-media">${cover(p, lang)}${p.video ? `<span class="card-play">${icon.play}</span>` : ""}</div>
     <div class="card-body">
@@ -269,7 +269,7 @@ ${header(lang, "/", true)}
     <div class="wrap hero-inner">
       <div class="hero-text">
         <p class="eyebrow">${t.role}</p>
-        <h1 class="hero-name">Albert Cynarzewski</h1>
+        <h1 class="hero-name"><span>Albert</span> <span class="sheen">Cynarzewski</span></h1>
         <p class="hero-pitch">${t.pitch}</p>
         <div class="hero-ctas">
           <a class="btn btn-accent" href="#games">${t.seeGames} ${icon.arrow}</a>
@@ -279,6 +279,7 @@ ${header(lang, "/", true)}
         <p class="hero-loc muted">${t.location}</p>
       </div>
       <figure class="hero-video">
+        <div class="screen-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>${reel ? "showreel.mp4" : lang === "en" ? "now playing" : "teraz gramy"}</span></div>
         ${liteYT(heroVideo, heroCaption, t, { eager: true })}
         <figcaption class="muted">${esc(heroCaption)}</figcaption>
       </figure>

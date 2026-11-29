@@ -90,6 +90,7 @@ export const ui = {
     notFound: "That page doesn't exist.",
     codeTitle: "Code sample",
     codeShown: (a, b) => `first ${a} of ${b} lines`,
+    codeRange: (a, b, n) => `lines ${a}–${b} of ${n}`,
     codeMore: "Full script available on request.",
     highlights: "Highlights",
     linkKinds: { play: "Google Play", roblox: "Play on Roblox", video: "Watch video", trailer: "Trailer", github: "GitHub", live: "Open live site", spotify: "Listen on Spotify", web: "Website" },
@@ -153,6 +154,7 @@ export const ui = {
     notFound: "Ta strona nie istnieje.",
     codeTitle: "Fragment kodu",
     codeShown: (a, b) => `pierwsze ${a} z ${b} linii`,
+    codeRange: (a, b, n) => `linie ${a}–${b} z ${n}`,
     codeMore: "Pełny skrypt udostępnię na prośbę.",
     highlights: "Wyróżnione",
     linkKinds: { play: "Google Play", roblox: "Zagraj na Robloxie", video: "Obejrzyj wideo", trailer: "Zwiastun", github: "GitHub", live: "Otwórz stronę", spotify: "Posłuchaj na Spotify", web: "Strona" },
@@ -171,7 +173,7 @@ export const projects = [
     cover: "/assets/img/every-second-you-get-older/shot-5.webp",
     stat: { en: "~100M visits", pl: "~100 mln wizyt" },
     links: [{ kind: "video", url: "https://youtu.be/3F3zbz0u2dE" }],
-    stack: ["Roblox Studio", "Luau", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
+    stack: ["Roblox Studio", "Luau", "DataStores", "Gamepasses", "Developer Products", "A/B testing", "Discord"],
     gallery: [
       { src: "/assets/img/every-second-you-get-older/shot-1.webp", w: 1280, h: 720, alt: { en: "The same avatar at age 2, age 99, and a hidden final form marked with question marks.", pl: "Ten sam awatar w wieku 2 i 99 lat oraz ukryta ostatnia forma oznaczona znakami zapytania." } },
       { src: "/assets/img/every-second-you-get-older/shot-2.webp", w: 1280, h: 720, alt: { en: "The age-2 avatar on a playground swing, holding a teddy bear.", pl: "Dwuletni awatar na huśtawce na placu zabaw, z pluszowym misiem." } },
@@ -179,6 +181,11 @@ export const projects = [
       { src: "/assets/img/every-second-you-get-older/shot-4.webp", w: 1280, h: 720, alt: { en: "The age-99 avatar with a cane and long beard in front of a fountain, next to the obby and spinner levels.", pl: "99-letni awatar z laską i długą brodą przed fontanną, obok poziomów obby i spinner." } },
       { src: "/assets/img/every-second-you-get-older/shot-5.webp", w: 1280, h: 720, alt: { en: "The old avatar gets knocked by a red spinning bar.", pl: "Stary awatar dostaje czerwoną obracającą się belką." } },
     ],
+    codeFrom: "-- Load data and open the save for this server.",
+    codeNote: {
+      en: "From the save system: when a player joins, the server opens their save with UpdateAsync and a session lock. If they just hopped from another server, it waits for that server to finish saving instead of loading old data, retries on errors, and kicks with a clear message rather than ever starting a player on empty data.",
+      pl: "Z systemu zapisu: gdy gracz dołącza, serwer otwiera jego zapis przez UpdateAsync z blokadą sesji. Jeśli gracz właśnie przeszedł z innego serwera, czeka, aż tamten skończy zapisywać, zamiast wczytać stare dane, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych.",
+    },
     highlights: [],
     en: {
       pitch: "A Roblox game where your avatar gets older every second. Challenges, wins and rebirths.",
@@ -192,6 +199,7 @@ export const projects = [
         "A/B tests on thumbnails, icons and pricing to raise click-through and conversion.",
         "Team lead: hired, briefed and paid scripters, builders and testers, and reviewed their work.",
         "Community: ran moderation and the Discord server.",
+        "A save system built for server hopping: session locks so two servers never write the same save, numbered saves so a late retry can't overwrite newer progress, autosave, and a wait for every save on shutdown.",
       ],
       result: [
         { value: "~100M", label: "visits" },
@@ -211,6 +219,7 @@ export const projects = [
         "Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.",
         "Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.",
         "Społeczność: moderacja i serwer Discord.",
+        "System zapisu odporny na zmiany serwera: blokady sesji, żeby dwa serwery nigdy nie zapisywały tego samego, numerowane zapisy, żeby spóźniona próba nie nadpisała nowszego postępu, autozapis i czekanie na każdy zapis przy zamykaniu serwera.",
       ],
       result: [
         { value: "~100 mln", label: "wizyt" },

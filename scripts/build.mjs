@@ -65,7 +65,8 @@ function highlight(code, ext) {
   return out + esc(code.slice(last));
 }
 
-function snippet(slug) {
+// `from`: optional text of the line to start at (project.codeFrom), for when the best part isn't at the top.
+function snippet(slug, from) {
   if (!existsSync(SNIP_DIR)) return null;
   const file = readdirSync(SNIP_DIR).find((f) => f.startsWith(slug + "."));
   if (!file) return null;
@@ -74,8 +75,11 @@ function snippet(slug) {
   while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
   // Longer scripts show more, but never most of the file: 73 lines -> 44, 113 -> 63, 400 -> 100.
   const n = lines.length;
-  const shown = Math.max(Math.min(6, n), Math.min(Math.ceil(n * 0.6), Math.round(20 + 4 * Math.sqrt(n))));
-  return { file, lang: LANG_NAMES[ext] || ext, total: lines.length, shown, html: highlight(lines.slice(0, shown).join("\n"), ext) };
+  const count = Math.max(Math.min(6, n), Math.min(Math.ceil(n * 0.6), Math.round(20 + 4 * Math.sqrt(n))));
+  const at = from ? lines.findIndex((l) => l.includes(from)) : 0;
+  if (at < 0) throw new Error(`codeFrom "${from}" not found in ${file}`);
+  const end = Math.min(n, at + count);
+  return { file, lang: LANG_NAMES[ext] || ext, total: n, start: at + 1, end, shown: end - at, html: highlight(lines.slice(at, end).join("\n"), ext) };
 }
 
 // ---------- small pieces ----------
@@ -401,12 +405,12 @@ function projectPage(lang, p, i) {
         .join("")}</ul></section>`
     : "";
 
-  const code = snippet(p.slug);
+  const code = snippet(p.slug, p.codeFrom);
   const codeNote = p.codeNote ? pick(p.codeNote, lang) : "";
   const codeBlock = code
     ? `<section class="block code-block"><h2>${t.codeTitle}</h2>${codeNote ? `<p>${esc(codeNote)}</p>` : ""}
       <figure class="code">
-        <figcaption><span class="code-file">${esc(code.file)}</span><span class="muted">${esc(code.lang)} · ${t.codeShown(code.shown, code.total)}</span></figcaption>
+        <figcaption><span class="code-file">${esc(code.file)}</span><span class="muted">${esc(code.lang)} · ${code.start > 1 ? t.codeRange(code.start, code.end, code.total) : t.codeShown(code.shown, code.total)}</span></figcaption>
         <div class="code-scroll"><pre><code>${code.html}</code></pre></div>
         <div class="code-fade" aria-hidden="true"></div>
         <p class="code-more">${t.codeMore}</p>

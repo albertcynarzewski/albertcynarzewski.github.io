@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx2157h8">
-<script src="/assets/js/site.js?v=mx2157h8" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx21bpe9">
+<script src="/assets/js/site.js?v=mx21bpe9" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -66,14 +66,121 @@
       <div class="project-main">
         <section class="block"><h2>Moja rola</h2><p>Założyciel i Lead Developer. Sam zbudowałem zespół: rekrutowałem i opłacałem skrypterów, builderów, testerów i managera społeczności, wyznaczałem kierunek, prowadziłem ekonomię gry i społeczność.</p></section>
         <section class="block"><h2>Wyzwanie</h2><p>Zamienić pomysł w jednym zdaniu (postać starzeje się co sekundę) w grę, do której ludzie wracają codziennie i która utrzyma zespół.</p></section>
-        <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem.</li><li>Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.</li><li>Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.</li><li>Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.</li><li>Społeczność: moderacja i serwer Discord.</li></ul></section>
+        <section class="block"><h2>Co zbudowałem</h2><ul class="bullets"><li>Główna pętla: wiek rośnie co sekundę, wyzwania i wygrane pchają cię dalej, rebirth resetuje postęp z bonusem.</li><li>Ekonomia gry: gamepassy i developer products, wyceniane i poprawiane na podstawie danych graczy.</li><li>Testy A/B miniaturek, ikon i cen, żeby zwiększyć klikalność i konwersję.</li><li>Prowadzenie zespołu: zatrudniałem, briefowałem i opłacałem skrypterów, builderów i testerów oraz sprawdzałem ich pracę.</li><li>Społeczność: moderacja i serwer Discord.</li><li>System zapisu odporny na zmiany serwera: blokady sesji, żeby dwa serwery nigdy nie zapisywały tego samego, numerowane zapisy, żeby spóźniona próba nie nadpisała nowszego postępu, autozapis i czekanie na każdy zapis przy zamykaniu serwera.</li></ul></section>
         
-        
+        <section class="block code-block"><h2>Fragment kodu</h2><p>Z systemu zapisu: gdy gracz dołącza, serwer otwiera jego zapis przez UpdateAsync z blokadą sesji. Jeśli gracz właśnie przeszedł z innego serwera, czeka, aż tamten skończy zapisywać, zamiast wczytać stare dane, ponawia przy błędach i wyrzuca z jasnym komunikatem, zamiast kiedykolwiek wpuścić gracza na pustych danych.</p>
+      <figure class="code">
+        <figcaption><span class="code-file">every-second-you-get-older.lua</span><span class="muted">Luau · linie 187–288 z 419</span></figcaption>
+        <div class="code-scroll"><pre><code>    <span class="c-com">-- Load data and open the save for this server.</span>
+    <span class="c-com">-- If another server still has it open (player just hopped servers), wait for that</span>
+    <span class="c-com">-- server's leave-save so we don't load old data.</span>
+    <span class="c-kw">local</span> success, PlayerData
+    <span class="c-kw">local</span> isNew = <span class="c-kw">false</span>
+    <span class="c-kw">local</span> failures = <span class="c-num">0</span>
+    <span class="c-kw">local</span> waitStart = os.<span class="c-fn">clock</span>()
+    <span class="c-kw">local</span> warnedLock = <span class="c-kw">false</span>
+    <span class="c-kw">while</span> <span class="c-kw">true</span> <span class="c-kw">do</span>
+        <span class="c-kw">local</span> lockedBy
+        <span class="c-kw">local</span> seq = <span class="c-fn">nextSeq</span>()
+        <span class="c-kw">local</span> ok, result = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
+            <span class="c-kw">return</span> DS:<span class="c-fn">UpdateAsync</span>(player.UserId, <span class="c-kw">function</span>(old)
+                lockedBy = <span class="c-kw">nil</span>
+                <span class="c-kw">if</span> <span class="c-kw">not</span> SessionLock.<span class="c-fn">CanTake</span>(old, JOB_ID, os.<span class="c-fn">time</span>(), os.<span class="c-fn">clock</span>() - waitStart &gt; LOCK_WAIT) <span class="c-kw">then</span>
+                    lockedBy = old._Session.JobId
+                    <span class="c-kw">return</span> <span class="c-kw">nil</span> <span class="c-com">-- don't change anything, try again soon</span>
+                <span class="c-kw">end</span>
+                isNew = <span class="c-kw">type</span>(old) ~= <span class="c-str">&quot;table&quot;</span>
+                <span class="c-kw">return</span> SessionLock.<span class="c-fn">Lock</span>(old, JOB_ID, os.<span class="c-fn">time</span>(), seq), { player.UserId }
+            <span class="c-kw">end</span>)
+        <span class="c-kw">end</span>)
+
+        <span class="c-kw">if</span> <span class="c-kw">not</span> <span class="c-fn">isInGame</span>(player) <span class="c-kw">then</span> <span class="c-kw">return</span> <span class="c-kw">end</span> <span class="c-com">-- left while loading</span>
+
+        <span class="c-kw">if</span> ok <span class="c-kw">and</span> <span class="c-kw">not</span> lockedBy <span class="c-kw">then</span>
+            success, PlayerData = <span class="c-kw">true</span>, result
+            <span class="c-kw">break</span>
+        <span class="c-kw">elseif</span> ok <span class="c-kw">then</span>
+            <span class="c-kw">if</span> <span class="c-kw">not</span> warnedLock <span class="c-kw">then</span>
+                warnedLock = <span class="c-kw">true</span>
+                <span class="c-fn">warn</span>(`Save <span class="c-kw">for</span> {player.Name} is still open on another server ({lockedBy}), waiting <span class="c-kw">for</span> it to save`)
+            <span class="c-kw">end</span>
+            task.<span class="c-fn">wait</span>(LOCK_RETRY)
+        <span class="c-kw">else</span>
+            failures += <span class="c-num">1</span>
+            <span class="c-fn">warn</span>(result)
+            <span class="c-kw">if</span> failures &gt;= MaxAttempts <span class="c-kw">then</span> <span class="c-kw">break</span> <span class="c-kw">end</span>
+            task.<span class="c-fn">wait</span>(RetryDelay)
+        <span class="c-kw">end</span>
+    <span class="c-kw">end</span>
+
+    <span class="c-kw">if</span> <span class="c-kw">not</span> success <span class="c-kw">or</span> <span class="c-kw">type</span>(PlayerData) ~= <span class="c-str">&quot;table&quot;</span> <span class="c-kw">then</span>
+        <span class="c-fn">warn</span>(<span class="c-str">&quot;Error while loading data for &quot;</span> .. player.Name)
+        player:<span class="c-fn">Kick</span>(<span class="c-str">&quot;Unable to load data, please try again later&quot;</span>)
+        <span class="c-kw">return</span>
+    <span class="c-kw">end</span>
+
+    <span class="c-kw">if</span> isNew <span class="c-kw">then</span>
+        <span class="c-fn">print</span>(<span class="c-str">&quot;Default data for &quot;</span> .. player.Name)
+    <span class="c-kw">else</span>
+        <span class="c-fn">print</span>(<span class="c-str">&quot;Data loaded for &quot;</span> .. player.Name)
+    <span class="c-kw">end</span>
+
+    SessionData[player.UserId] = PlayerData
+
+    <span class="c-com">-- Bind flat stats (missing ones get defaults and still save)</span>
+    <span class="c-kw">for</span> _, folderDef <span class="c-kw">in</span> <span class="c-fn">ipairs</span>(FOLDERS) <span class="c-kw">do</span>
+        <span class="c-kw">for</span> _, stat <span class="c-kw">in</span> <span class="c-fn">ipairs</span>(folderDef.stats) <span class="c-kw">do</span>
+            <span class="c-kw">if</span> <span class="c-kw">not</span> stat.noSave <span class="c-kw">then</span>
+                <span class="c-fn">bindValue</span>(values[stat.name], PlayerData, stat.name, stat.default)
+            <span class="c-kw">end</span>
+        <span class="c-kw">end</span>
+    <span class="c-kw">end</span>
+
+    <span class="c-fn">bindValue</span>(EquippedEffect, PlayerData, <span class="c-str">&quot;EquippedEffect&quot;</span>, <span class="c-str">&quot;&quot;</span>)
+    <span class="c-fn">bindValue</span>(HasMoreStorage, PlayerData, <span class="c-str">&quot;HasMoreStorage&quot;</span>, <span class="c-kw">false</span>)
+
+    <span class="c-com">-- Bind nested tables</span>
+    <span class="c-fn">bindFolder</span>(PlayerOwnedEffects, PlayerData, <span class="c-str">&quot;PlayerOwnedEffects&quot;</span>, <span class="c-num">0</span>)
+    <span class="c-kw">for</span> folderName, folder <span class="c-kw">in</span> <span class="c-fn">pairs</span>(stageFolders) <span class="c-kw">do</span>
+        <span class="c-fn">bindFolder</span>(folder, PlayerData, folderName, <span class="c-kw">false</span>)
+    <span class="c-kw">end</span>
+    <span class="c-fn">bindFolder</span>(Codes, PlayerData, <span class="c-str">&quot;Codes&quot;</span>, <span class="c-kw">false</span>)
+
+    player:<span class="c-fn">SetAttribute</span>(<span class="c-str">&quot;DataLoaded&quot;</span>, <span class="c-kw">true</span>)
+
+    <span class="c-com">----------------------------------------------------------</span>
+    <span class="c-com">--// Other stats checks</span>
+    <span class="c-com">----------------------------------------------------------</span>
+    <span class="c-kw">local</span> Wins = values[<span class="c-str">&quot;Wins&quot;</span>]
+    <span class="c-kw">local</span> GotWins = values[<span class="c-str">&quot;GotWins&quot;</span>]
+    <span class="c-kw">local</span> ChoseGender = values[<span class="c-str">&quot;ChoseGender&quot;</span>]
+    <span class="c-kw">local</span> Gender = values[<span class="c-str">&quot;Gender&quot;</span>]
+    <span class="c-kw">local</span> Music = values[<span class="c-str">&quot;Music&quot;</span>]
+
+    <span class="c-kw">local</span> PlayerGui = player:<span class="c-fn">WaitForChild</span>(<span class="c-str">&quot;PlayerGui&quot;</span>, GuiTimeout)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> PlayerGui <span class="c-kw">then</span> <span class="c-kw">return</span> <span class="c-kw">end</span>
+
+    <span class="c-com">-- Group bonus</span>
+    <span class="c-kw">if</span> GotWins.Value == <span class="c-kw">false</span> <span class="c-kw">then</span>
+        <span class="c-kw">local</span> ok, inGroup = <span class="c-fn">pcall</span>(<span class="c-kw">function</span>()
+            <span class="c-kw">return</span> player:<span class="c-fn">IsInGroupAsync</span>(GroupId)
+        <span class="c-kw">end</span>)
+        <span class="c-kw">if</span> ok <span class="c-kw">and</span> inGroup <span class="c-kw">then</span>
+            <span class="c-kw">local</span> GuiScreen = PlayerGui:<span class="c-fn">WaitForChild</span>(<span class="c-str">&quot;GroupWins&quot;</span>, GuiTimeout)
+            <span class="c-kw">if</span> GuiScreen <span class="c-kw">then</span>
+                GuiScreen.Enabled = <span class="c-kw">true</span>
+            <span class="c-kw">end</span>
+            Wins.Value += <span class="c-num">5</span>
+            GotWins.Value = <span class="c-kw">true</span>
+        <span class="c-kw">end</span></code></pre></div>
+        <div class="code-fade" aria-hidden="true"></div>
+        <p class="code-more">Pełny skrypt udostępnię na prośbę.</p>
+      </figure></section>
       </div>
       <aside class="project-side">
         <section class="block"><h2>Wynik</h2><ul class="results" role="list"><li><span class="result-value">~100 mln</span><span class="result-label">wizyt</span></li><li><span class="result-value">tysiące</span><span class="result-label">graczy dziennie</span></li><li><span class="result-value">4 mln+</span><span class="result-label">wyświetleń filmu Tyler &amp; Snowi (6,57 mln subskrypcji)</span></li></ul></section>
         <section class="block"><h2>Linki</h2><div class="link-row"><a class="btn btn-ghost" href="https://youtu.be/3F3zbz0u2dE" target="_blank" rel="noopener">Obejrzyj wideo <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3H3.5A.5.5 0 0 0 3 3.5v9a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
-        <section class="block"><h2>Technologie</h2><p class="tags">Roblox Studio, Luau, Gamepasses, Developer Products, A/B testing, Discord</p></section>
+        <section class="block"><h2>Technologie</h2><p class="tags">Roblox Studio, Luau, DataStores, Gamepasses, Developer Products, A/B testing, Discord</p></section>
       </aside>
     </div>
     

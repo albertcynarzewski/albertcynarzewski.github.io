@@ -234,6 +234,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .more-shots img { display: block; width: 100%; aspect-ratio: var(--ratio, 4 / 3); height: auto; object-fit: cover; }
 .more-body { display: flex; flex-direction: column; gap: 6px; max-width: 64ch; }
 .more-body .tags { color: var(--muted); font-size: var(--step--1); font-weight: 600; }
+.example-run { margin-top: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.example-run summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.example-run[open] summary { margin-bottom: 10px; }
+.example-run h4 { margin-top: 14px; font-size: var(--step-0); }
+.example-run ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.example-prompt span { color: var(--muted); font-size: var(--step--1); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.example-run p + p { margin-top: 8px; }
 .more-links { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end; }
 .more-links:empty { display: none; }
 @media (max-width: 860px) {

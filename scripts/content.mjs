@@ -750,6 +750,81 @@ export const more = [
     links: [],
     en: "Finds reels by keyword and hashtag, transcribes them and condenses them into a written guide.",
     pl: "Wyszukuje rolki po słowach kluczowych i hashtagach, transkrybuje je i streszcza w pisemny poradnik.",
+    // Real run, lightly trimmed. Rendered as a collapsed <details>; items are [name, text].
+    example: {
+      en: {
+        prompt: "Find all the best Claude skills and plugins worth having",
+        intro: "From 2 searches (119 reels) and 13 transcripts, mostly @nick_saraev and @petergriffin.ai, at 0.5–4M views each. Only a few official links were checked; the rest are named the way the reels name them. ✓ means it's already installed.",
+        groups: [
+          { h: "Coding workflow", items: [
+            ["Superpowers ✓", "makes Claude plan first and check its own work before editing."],
+            ["Ponytail ✓", "shorter output and fewer tokens; the reels claim about 50% savings."],
+            ["Code Review ✓", "parallel agents look for bugs before you ship."],
+            ["Agent Skills (Addy Osmani)", "24 skills for planning, coding, testing and publishing."],
+            ["Context7 ✓", "up-to-date library docs, so Claude doesn't code against an old API."],
+          ] },
+          { h: "Memory and context", items: [
+            ["Claude-Mem", "memory across sessions, so you stop re-explaining your project."],
+            ["Graphify", "turns the codebase into a knowledge graph, so Claude stops re-reading the same files."],
+          ] },
+          { h: "Design and frontend", items: [
+            ["Frontend Design ✓ (official Anthropic) and Impeccable", "give Claude real design taste."],
+            ["Web Design Guidelines (Vercel)", "checks your UI against Vercel's design rules."],
+            ["Playwright ✓", "Claude opens the browser, screenshots what it built and catches broken UI."],
+          ] },
+          { h: "Finding more", items: [
+            ["Find Skills (skills.sh)", "describe the job and it finds and installs the right skill. It has a security-audit page, so check a skill there before installing it."],
+            ["Anthropic's official skills pack ✓", "docx, pdf, pptx, xlsx and skill-creator."],
+          ] },
+          { h: "Connectors (MCP)", items: [
+            ["Playwright ✓, Firecrawl, Supabase, Perplexity, Composio", "scraping, databases, research, and one connector for many apps."],
+          ] },
+          { h: "Security", items: [
+            ["Strix", "attacks your own app the way a hacker would, to find its security holes."],
+          ] },
+          { h: "Skip these, even though the reels push them", items: [
+            ["OmniRoute and Free LLM API", "the \"free unlimited tokens\" ones send your code to random free AI providers: a privacy risk and probably against those providers' terms."],
+            ["Agent Reach", "reads X, LinkedIn and Instagram without an API by scraping them against their terms; accounts can get banned for it."],
+          ] },
+        ],
+      },
+      pl: {
+        prompt: "Znajdź najlepsze skille i pluginy do Claude, które warto mieć",
+        intro: "Z 2 wyszukiwań (119 rolek) i 13 transkrypcji, głównie @nick_saraev i @petergriffin.ai, po 0,5–4 mln wyświetleń. Oficjalne linki sprawdzone tylko dla kilku; reszta nazwana tak, jak w rolkach. ✓ oznacza, że już jest zainstalowany.",
+        groups: [
+          { h: "Praca z kodem", items: [
+            ["Superpowers ✓", "Claude najpierw planuje i sprawdza własną pracę, zanim coś zmieni."],
+            ["Ponytail ✓", "krótsze odpowiedzi i mniej tokenów; rolki mówią o ok. 50% oszczędności."],
+            ["Code Review ✓", "równoległe agenty szukają błędów przed wydaniem."],
+            ["Agent Skills (Addy Osmani)", "24 skille do planowania, kodowania, testów i publikacji."],
+            ["Context7 ✓", "aktualna dokumentacja bibliotek, żeby Claude nie pisał pod stare API."],
+          ] },
+          { h: "Pamięć i kontekst", items: [
+            ["Claude-Mem", "pamięć między sesjami, bez ciągłego tłumaczenia projektu od nowa."],
+            ["Graphify", "zamienia kod w graf wiedzy, żeby Claude nie czytał w kółko tych samych plików."],
+          ] },
+          { h: "Design i frontend", items: [
+            ["Frontend Design ✓ (oficjalny od Anthropic) i Impeccable", "dają Claude'owi prawdziwe wyczucie designu."],
+            ["Web Design Guidelines (Vercel)", "sprawdza UI według zasad designu Vercela."],
+            ["Playwright ✓", "Claude otwiera przeglądarkę, robi zrzuty tego, co zbudował, i łapie zepsute UI."],
+          ] },
+          { h: "Szukanie kolejnych", items: [
+            ["Find Skills (skills.sh)", "opisujesz zadanie, a on znajduje i instaluje właściwy skill. Ma stronę audytu bezpieczeństwa, więc warto tam sprawdzić skill przed instalacją."],
+            ["Oficjalny pakiet skilli Anthropic ✓", "docx, pdf, pptx, xlsx i skill-creator."],
+          ] },
+          { h: "Konektory (MCP)", items: [
+            ["Playwright ✓, Firecrawl, Supabase, Perplexity, Composio", "scraping, bazy danych, research i jeden konektor do wielu aplikacji."],
+          ] },
+          { h: "Bezpieczeństwo", items: [
+            ["Strix", "atakuje twoją aplikację jak haker, żeby znaleźć luki."],
+          ] },
+          { h: "Lepiej pominąć, mimo że rolki je polecają", items: [
+            ["OmniRoute i Free LLM API", "te od „darmowych nielimitowanych tokenów” wysyłają twój kod do przypadkowych darmowych dostawców AI: ryzyko dla prywatności i pewnie łamanie ich regulaminów."],
+            ["Agent Reach", "czyta X, LinkedIn i Instagram bez API, scrapując je wbrew regulaminom; konta mogą dostać bana."],
+          ] },
+        ],
+      },
+    },
   },
   {
     title: { en: "Linux home server", pl: "Domowy serwer na Linuksie" },

@@ -234,6 +234,13 @@ function home(lang) {
     })
     .join("\n");
 
+  const exampleRun = (x, lang) => `<details class="example-run">
+      <summary>${lang === "en" ? "See an example run" : "Zobacz przykładowe użycie"}</summary>
+      <p class="example-prompt"><span>${lang === "en" ? "Prompt" : "Polecenie"}</span> ${esc(x.prompt)}</p>
+      <p>${esc(x.intro)}</p>
+      ${x.groups.map((g) => `<h4>${esc(g.h)}</h4><ul>${g.items.map(([n, d]) => `<li><strong>${esc(n)}</strong>: ${esc(d)}</li>`).join("")}</ul>`).join("\n      ")}
+    </details>`;
+
   const moreCards = more
     .map(
       (m) => `<li class="more-item">
@@ -244,6 +251,7 @@ function home(lang) {
     ${m.shots ? `<ul class="more-shots" role="list" style="--cols: ${m.shotCols ?? (m.shots.length > 5 ? 3 : m.shots.length)}${m.shotCols === 1 ? "; --colw: 1fr" : ""}${m.shotRatio ? `; --ratio: ${m.shotRatio}` : ""}">${m.shots
       .map((s) => `<li><a href="${s.src}"><img src="${s.w ? s.src : hasSmall(s.src) ? small(s.src) : s.src}"${s.w ? srcset(s.src, s.w, m.shotCols === 1 ? "(max-width: 860px) 100vw, 40rem" : "180px") : ""} alt="${esc(pick(s.alt, lang))}" width="${s.w || 240}" height="${s.h || 180}" loading="lazy" decoding="async"></a></li>`)
       .join("")}</ul>` : ""}
+    ${m.example ? exampleRun(m.example[lang], lang) : ""}
   </div>
   <p class="more-links">${linkButtons(m.links, t, "text-link")}</p>
 </li>`

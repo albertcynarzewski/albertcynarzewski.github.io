@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx27gb2f">
-<script src="/assets/js/site.js?v=mx27gb2f" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx29d7qi">
+<script src="/assets/js/site.js?v=mx29d7qi" defer></script>
 </head>
 <body>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Albert Cynarzewski","jobTitle":"Twórca gier Unity i Roblox","email":"mailto:albert2g07@gmail.com","url":"https://albertcynarzewski.github.io","image":"https://albertcynarzewski.github.io/assets/img/albert.webp","address":{"@type":"PostalAddress","addressLocality":"Bydgoszcz","addressCountry":"PL"},"sameAs":["https://piegeon.de","https://piegeon-studios.itch.io","https://linkedin.com/in/albert-cynarzewski","https://www.youtube.com/@Piegeon-Studios"]}</script>
@@ -208,10 +208,49 @@
 <li class="more-item">
   <h3 class="more-title"><img src="/assets/img/router-app/icon.webp" alt="" width="40" height="40" loading="lazy">Aplikacja do sterowania routerami</h3>
   <div class="more-body">
-    <p>Pokazuje urządzenia na dwóch domowych routerach, blokuje i odblokowuje je jednym dotknięciem, sam przełącza Wi-Fi i szyfruje dane logowania. APK budowany przez GitHub Actions.</p>
-    <p class="tags">Android, Claude Code, GitHub Actions</p>
+    <p>Blokuje i odblokowuje dowolne urządzenie na moich dwóch domowych routerach, TP-Link Deco HX520 i ZTE MF297D, jednym dotknięciem. Żaden nie ma publicznego API, więc razem z Claude Code rozpracowałem protokoły obu paneli administracyjnych i odtworzyłem je w Kotlinie. Napisana i skompilowana w całości na telefonie (niżej), przetestowana na prawdziwych routerach i używana na co dzień.</p>
+    <p class="tags">Kotlin, Jetpack Compose, Reverse engineering, Claude Code</p>
     <ul class="more-shots" role="list" style="--cols: 3; --ratio: 12 / 25"><li><a href="/assets/img/router-app/shot-1.webp"><img src="/assets/img/router-app/shot-1-640.webp" alt="Ekran główny: jeden duży przycisk blokuje lub odblokowuje wybrany laptop, a pod nim stan obu routerów." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/router-app/shot-2.webp"><img src="/assets/img/router-app/shot-2-640.webp" alt="Urządzenia z obu routerów na jednej liście, z wyszukiwaniem, filtrami online i zablokowanych oraz przyciskiem Blokuj przy każdym." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/router-app/shot-3.webp"><img src="/assets/img/router-app/shot-3-640.webp" alt="Ustawienia: oba routery, urządzenie pod dużym przyciskiem, dziennik zdarzeń i informacja, że hasła zostają zaszyfrowane w telefonie." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
-    
+    <details class="example-run">
+      <summary>Jak to działa</summary>
+      
+      
+      <h4>Protokoły routerów</h4><ul><li><strong>TP-Link HX520</strong>: każde zapytanie jest szyfrowane. Losowy klucz AES szyfruje treść (AES-CBC), a ten klucz razem z hashem sesji jest szyfrowany publicznym kluczem RSA-512 routera, bez paddingu, tak samo jak robi to jego własny JavaScript. Blokowanie dodaje regułę Drop do czarnej listy kontroli dostępu. Router pozwala na jedną sesję admina naraz, więc aplikacja zawsze się wylogowuje i ponawia losowe błędy HTTP 406.</li><li><strong>ZTE MF297D</strong>: logowanie typu challenge-response, SHA256(SHA256(hasło) + nonce serwera). Każdy zapis wymaga też tokenu z wersji firmware'u i drugiego nonce'a. Blokowanie dodaje adres MAC do czarnej listy Wi-Fi.</li><li><strong>Bez odcięcia samego siebie</strong>: aplikacja pyta każdy router o adres MAC telefonu i nie pozwala zablokować telefonu ani routera.</li></ul>
+      <h4>Aplikacja</h4><ul><li><strong>Urządzenia</strong>: wyszukiwanie, filtry, zmiana nazw i 30 dni historii ostatniej aktywności. Urządzenie widoczne na obu routerach łączy się w jeden wpis.</li><li><strong>Przełączanie Wi-Fi</strong>: łączy się z właściwą siecią dla każdego routera, czeka na odpowiedź routera i przechodzi na domyślną trasę, jeśli nie może się z nim połączyć.</li><li><strong>Bezpieczeństwo</strong>: hasła do routerów są szyfrowane w Android Keystore (AES-GCM) i nigdy nie opuszczają telefonu.</li><li><strong>Diagnostyka</strong>: dziennik zdarzeń w aplikacji i szczegóły błędów do skopiowania. Interfejs po polsku z angielskim tłumaczeniem.</li></ul>
+      <h4>Zbudowana i przetestowana na telefonie</h4><ul><li><strong>Budowanie</strong>: Gradle 8.9, AGP 8.5.2, Kotlin 2.0.21 i Compose na Linuksie ARM64 w Termuxie. Jedna komenda buduje, podpisuje i kopiuje APK do Pobranych.</li><li><strong>Testy</strong>: protokoły najpierw sprawdzone skryptami w Pythonie na prawdziwych routerach, potem przeniesione do Kotlina. Test JVM loguje się do prawdziwego routera, blokuje i odblokowuje fałszywy adres MAC i sprawdza ochronę przed zablokowaniem siebie.</li><li><strong>Na prawdziwym sprzęcie</strong>: blokowanie i odblokowywanie działa na obu routerach, a automatyczne przełączanie Wi-Fi działa na Androidzie 17.</li></ul>
+    </details>
+  </div>
+  <p class="more-links"></p>
+</li>
+<li class="more-item">
+  <h3 class="more-title">Claude Code na telefonie</h3>
+  <div class="more-body">
+    <p>Całe moje środowisko do tworzenia aplikacji na Androida działa na Pixelu 9 Pro XL. Claude Code działa w Linuksie w Termuxie, tam pisze, buduje i instaluje aplikacje, a samym telefonem steruje przez ADB: zrzuty ekranu, dotknięcia, pisanie i instalacja. Tak powstały Router Control, Fika Lingo (offline'owy kurs szwedzkiego) i demo gry Hobo Hunt.</p>
+    <p class="tags">Termux, Linux, ADB, Gradle</p>
+    <ul class="more-shots" role="list" style="--cols: 3; --ratio: 1344 / 2992"><li><a href="/assets/img/phone-setup/shot-1.webp"><img src="/assets/img/phone-setup/shot-1-640.webp" alt="Claude Code w Termuxie na telefonie: po informacji, że wszystko działa, aktualizuje notatki projektu, proponuje zdania do tego opisu, a potem kopiuje cały tekst do schowka telefonu przez termux-clipboard-set." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
+    <details class="example-run">
+      <summary>Jak to działa</summary>
+      
+      
+      <h4>Linux na Androidzie</h4><ul><li><strong>Termux + PRoot</strong>: pełny Linux ARM64 działający jako root. Claude Code pracuje w jego powłoce: czyta i zapisuje pliki, uruchamia buildy i wywołuje narzędzia.</li><li><strong>ADB do samego siebie</strong>: z włączonym debugowaniem bezprzewodowym telefon łączy się sam ze sobą na 127.0.0.1:5555. Agent robi zrzuty ekranu i je ogląda, dotyka i pisze, instaluje zbudowane APK i odczytuje stan urządzenia i aplikacji. Serwer ADB nie wystartuje w PRoot, więc startuje w zwykłym Termuxie, a agent się do niego łączy.</li><li><strong>Pamięć</strong>: agent zapisuje notatki między sesjami: jak buduje się każdy projekt, które protokoły są potwierdzone i co się wcześniej psuło, więc każda sesja zaczyna tam, gdzie skończyła poprzednia.</li></ul>
+      <h4>Budowanie aplikacji na ARM</h4><ul><li><strong>Narzędzia</strong>: Android SDK, JDK 17, Gradle 8.9 i AGP 8.5.2 z Kotlinem i Jetpack Compose.</li><li><strong>aapt2 przez qemu</strong>: Google wydaje aapt2 tylko na x86, więc działa przez emulację qemu-x86_64, a Gradle korzysta z tej nakładki.</li><li><strong>Bez Gradle'a</strong>: do tego w pełni ręczny pipeline: aapt2 → javac → d8 → zipalign → apksigner.</li><li><strong>Bez Chromium</strong>: Chromium i Playwright nie działają na ARM w Termuxie, więc stronami zajmuje się lekka przeglądarka headless (Obscura) oraz httpx + lxml.</li></ul>
+    </details>
+  </div>
+  <p class="more-links"></p>
+</li>
+<li class="more-item">
+  <h3 class="more-title"><img src="/assets/img/fika-lingo/icon.webp" alt="" width="40" height="40" loading="lazy">Fika Lingo</h3>
+  <div class="more-body">
+    <p>Offline'owy kurs szwedzkiego na Androida, który zrobiłem na wyjazd do Szwecji: podstawy plus prawdziwe sytuacje z podróży, jak bar, kasa w sklepie, restauracja, transport, hotel i nagłe wypadki. Opiera się na przypominaniu, a nie klikaniu: wpisujesz tłumaczenia, zapisujesz to, co słyszysz, i sam odpowiadasz postaciom, a wyrozumiały sprawdzacz tłumaczy każdy błąd. Zbudowany z Claude Code na moim telefonie. Bez uprawnienia do internetu, a cały APK waży około 40 KB.</p>
+    <p class="tags">JavaScript, Java, Android, Claude Code</p>
+    <ul class="more-shots" role="list" style="--cols: 3; --ratio: 1344 / 2992"><li><a href="/assets/img/fika-lingo/shot-1.webp"><img src="/assets/img/fika-lingo/shot-1-640.webp" alt="Ekran główny: dzienny cel, maskotka renifer mówiąca, że 8 słów czeka na powtórkę, i ścieżka lekcji pierwszej części: Powitania, Tak i nie, O mnie." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-2.webp"><img src="/assets/img/fika-lingo/shot-2-640.webp" alt="Karta nowej frazy: Ja, wymawiane jak „ja”, czyli Tak, z przyciskami zwykłego i wolnego odtwarzania i radą, żeby powiedzieć to na głos." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-3.webp"><img src="/assets/img/fika-lingo/shot-3-640.webp" alt="Pytanie wielokrotnego wyboru: co znaczy Ja, z odpowiedziami Yes please, Not, No thanks i Yes." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-4.webp"><img src="/assets/img/fika-lingo/shot-4-640.webp" alt="Układanie po szwedzku Bye z kafelków: Hej då, z hållplats, kvitto i kaffe jako zmyłkami i licznikiem serii na 7." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-5.webp"><img src="/assets/img/fika-lingo/shot-5-640.webp" alt="Ćwiczenie pisania: napisz po szwedzku Thank you very much, z przyciskami å, ä i ö nad klawiaturą." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-6.webp"><img src="/assets/img/fika-lingo/shot-6-640.webp" alt="Wskazówka renifera: szwedzki nie ma codziennego słowa na proszę, więc dodaje się tack, jak w Ja tack i En kaffe, tack." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
+    <details class="example-run">
+      <summary>Jak to działa</summary>
+      
+      
+      <h4>Nauka</h4><ul><li><strong>Powtórki w odstępach</strong>: system Leitnera z przerwami 0, 1, 2, 4, 8, 16, 35 i 90 dni. Uczy 3 słów, sprawdza te 3, wrzuca błędne odpowiedzi z powrotem do kolejki i miesza słowa do powtórki z nowymi lekcjami.</li><li><strong>9 typów ćwiczeń</strong>: wprowadzenie, szwedzki→angielski, angielski→szwedzki, słuchanie, kafelki ze słowami, pisanie, dyktando, wybór odpowiedzi w rozmowie i wpisanie własnej odpowiedzi.</li><li><strong>Sprawdzanie pisania</strong>: dopasowuje twoje słowa do poprawnej odpowiedzi i akceptuje pomyłki w å/ä/ö, drobne literówki, pomylone en/ett i brakujące lub dodatkowe końcówki, tłumacząc każdą z nich. Brakujące słowa, złe słowa i zła kolejność to błąd, z podanym powodem. Na poziomie Trudnym błędy w akcentach też się liczą.</li><li><strong>Poziomy trudności</strong>: Łatwy, Średni i Trudny zmieniają, ile ćwiczeń trzeba wpisywać i jak trudne są rozmowy.</li><li><strong>Głos offline</strong>: androidowa synteza mowy z offline'owym szwedzkim głosem, jeśli jest zainstalowany. Tryb „Nie mogę teraz słuchać” na 15 minut zamienia ćwiczenia z dźwiękiem na inne.</li><li><strong>Treść</strong>: 2 części, 11 lekcji i 145 fraz i kwestii dialogowych, do tego wyszukiwarka fraz i słownik 154 słów z tłumaczeniem po dotknięciu. Szwedzki i szczegóły kulturowe sprawdzone w źródłach online. Każdy kurs to jeden plik z danymi, więc można dodać kolejne języki.</li><li><strong>Klimat gry</strong>: maskotka renifer, postać w każdej lekcji (kasjerka, barman i inni), efekty dźwiękowe, konfetti, combo, seria dni, dzienny cel i tryb ciemny.</li></ul>
+      <h4>Zbudowany na telefonie</h4><ul><li><strong>Aplikacja</strong>: czysty HTML, CSS i JavaScript (około 540 linii silnika, sprawdzania i danych kursu) w nakładce Java WebView liczącej około 110 linii. Most JavaScript daje stronie dostęp do syntezy mowy, systemowego trybu ciemnego i układu edge-to-edge z Androida 15.</li><li><strong>Bez Gradle'a</strong>: ręczny pipeline: node check.js (sprawdza dane kursu i uruchamia 16 testów sprawdzania) → javac → d8 → aapt2 przez qemu → zipalign → apksigner, wszystko w Linuksie w Termuxie na ARM64.</li><li><strong>Jedna komenda</strong>: fika buduje i podpisuje APK, kopiuje go do Pobranych i instaluje na telefonie przez ADB. Logika jest testowana w przeglądarce headless przed każdym buildem.</li></ul>
+    </details>
   </div>
   <p class="more-links"></p>
 </li>
@@ -247,11 +286,11 @@
   <p class="more-links"></p>
 </li>
 <li class="more-item">
-  <h3 class="more-title">Domowy serwer na Linuksie</h3>
+  <h3 class="more-title">Lokalne modele LLM</h3>
   <div class="more-body">
-    <p>Stary PC z Ubuntu postawionym od zera, z modowanym serwerem Minecraft dostępnym zza CGNAT przez tunel.</p>
-    <p class="tags">Ubuntu, Networking, Minecraft</p>
-    
+    <p>Qwen3 8B i gpt-oss 20B działające offline na moim laptopie przez Ollamę i używane jako agenci kodujący w OpenCode, z podłączonym serwerem MCP z dodatkowymi narzędziami. Oba w moich wersjach agentowych z większym oknem kontekstu (32K i 64K tokenów).</p>
+    <p class="tags">Ollama, OpenCode, Qwen3, gpt-oss</p>
+    <ul class="more-shots" role="list" style="--cols: 3; --ratio: 1916 / 1015"><li><a href="/assets/img/local-llms/shot-4.webp"><img src="/assets/img/local-llms/shot-4-640.webp" alt="GPT-OSS 20B Agent w OpenCode pisze krótki skrypt w Pythonie, który usuwa z folderu wszystkie pliki bez _sanitized w nazwie, uruchamia go, a poproszony o sprawdzenie czyta folder i potwierdza, że zostały tylko pliki sanitized." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/local-llms/shot-3.webp"><img src="/assets/img/local-llms/shot-3-640.webp" alt="OpenCode z lokalnym Qwen3 8B Agent: poproszony o plik txt z napisem hi na pulpicie, zapisuje Desktop\hi.txt i podaje ścieżkę." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/local-llms/shot-1.webp"><img src="/assets/img/local-llms/shot-1-640.webp" alt="Ekran startowy OpenCode z wybranym modelem GPT-OSS 20B Agent działającym lokalnie w Ollamie i jednym podłączonym serwerem MCP." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
     
   </div>
   <p class="more-links"></p>

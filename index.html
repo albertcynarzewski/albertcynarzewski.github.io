@@ -25,8 +25,8 @@
 <link rel="preload" href="/assets/fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/assets/css/site.css?v=mx27gb2f">
-<script src="/assets/js/site.js?v=mx27gb2f" defer></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=mx29d7qi">
+<script src="/assets/js/site.js?v=mx29d7qi" defer></script>
 </head>
 <body>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Albert Cynarzewski","jobTitle":"Unity & Roblox Game Developer","email":"mailto:albert2g07@gmail.com","url":"https://albertcynarzewski.github.io","image":"https://albertcynarzewski.github.io/assets/img/albert.webp","address":{"@type":"PostalAddress","addressLocality":"Bydgoszcz","addressCountry":"PL"},"sameAs":["https://piegeon.de","https://piegeon-studios.itch.io","https://linkedin.com/in/albert-cynarzewski","https://www.youtube.com/@Piegeon-Studios"]}</script>
@@ -208,10 +208,49 @@
 <li class="more-item">
   <h3 class="more-title"><img src="/assets/img/router-app/icon.webp" alt="" width="40" height="40" loading="lazy">Router control app</h3>
   <div class="more-body">
-    <p>Lists devices on two home routers, blocks or unblocks them in one tap, switches Wi-Fi automatically and keeps credentials encrypted. APK built with GitHub Actions.</p>
-    <p class="tags">Android, Claude Code, GitHub Actions</p>
+    <p>Blocks or unblocks any device on my two home routers, a TP-Link Deco HX520 and a ZTE MF297D, with one tap. Neither has a public API, so I reverse-engineered both web admin protocols with Claude Code and reimplemented them in Kotlin. Written and compiled entirely on my phone (see below), tested on the real routers and in daily use.</p>
+    <p class="tags">Kotlin, Jetpack Compose, Reverse engineering, Claude Code</p>
     <ul class="more-shots" role="list" style="--cols: 3; --ratio: 12 / 25"><li><a href="/assets/img/router-app/shot-1.webp"><img src="/assets/img/router-app/shot-1-640.webp" alt="Home screen: one big button blocks or unblocks the chosen laptop, with both routers' status below." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/router-app/shot-2.webp"><img src="/assets/img/router-app/shot-2-640.webp" alt="Devices from both routers in one list, with search, online and blocked filters, and a Block button on each." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/router-app/shot-3.webp"><img src="/assets/img/router-app/shot-3-640.webp" alt="Settings: both routers, the big-button device, an event log, and a note that passwords stay encrypted on the phone." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
-    
+    <details class="example-run">
+      <summary>How it works</summary>
+      
+      
+      <h4>Router protocols</h4><ul><li><strong>TP-Link HX520</strong>: every request is encrypted. A random AES key encrypts the body (AES-CBC), and that key plus a session hash are encrypted with the router's RSA-512 public key, unpadded, the same way its own JavaScript does it. Blocking adds a Drop rule to the access-control blacklist. The router allows one admin session at a time, so the app always logs out, and it retries the router's random HTTP 406 errors.</li><li><strong>ZTE MF297D</strong>: challenge-response login, SHA256(SHA256(password) + server nonce). Every write also needs a token made from the firmware version and a second nonce. Blocking adds the MAC address to the Wi-Fi blacklist.</li><li><strong>No locking yourself out</strong>: the app asks each router which MAC address the phone has and refuses to block the phone or the router.</li></ul>
+      <h4>App</h4><ul><li><strong>Devices</strong>: search, filters, renaming and 30 days of last-online history. A device seen on both routers is linked into one entry.</li><li><strong>Wi-Fi switching</strong>: joins the right network for each router, waits for the router to answer and falls back to the default route if it can't reach it.</li><li><strong>Security</strong>: router passwords are encrypted with the Android Keystore (AES-GCM) and never leave the phone.</li><li><strong>Diagnostics</strong>: an in-app event log and copyable error details. Polish UI with an English translation.</li></ul>
+      <h4>Built and tested on the phone</h4><ul><li><strong>Build</strong>: Gradle 8.9, AGP 8.5.2, Kotlin 2.0.21 and Compose on ARM64 Linux in Termux. One command builds, signs and copies the APK to Downloads.</li><li><strong>Testing</strong>: the protocols were prototyped in Python against the real routers, then ported to Kotlin. A JVM test logs in to the real router, blocks and unblocks a fake MAC address and checks the self-block guard.</li><li><strong>On real hardware</strong>: blocking and unblocking work on both routers, and automatic Wi-Fi switching works on Android 17.</li></ul>
+    </details>
+  </div>
+  <p class="more-links"></p>
+</li>
+<li class="more-item">
+  <h3 class="more-title">Claude Code on my phone</h3>
+  <div class="more-body">
+    <p>My Android dev setup runs entirely on a Pixel 9 Pro XL. Claude Code runs in Linux inside Termux, writes, builds and installs apps there, and controls the phone itself over ADB: screenshots, taps, typing and installs. Router Control, Fika Lingo (an offline Swedish course) and the demo game Hobo Hunt were all built this way.</p>
+    <p class="tags">Termux, Linux, ADB, Gradle</p>
+    <ul class="more-shots" role="list" style="--cols: 3; --ratio: 1344 / 2992"><li><a href="/assets/img/phone-setup/shot-1.webp"><img src="/assets/img/phone-setup/shot-1-640.webp" alt="Claude Code in Termux on the phone: told that everything works, it updates its project notes, suggests lines for this write-up, then copies the whole text to the phone's clipboard with termux-clipboard-set." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
+    <details class="example-run">
+      <summary>How it works</summary>
+      
+      
+      <h4>Linux on Android</h4><ul><li><strong>Termux + PRoot</strong>: a full ARM64 Linux running as root. Claude Code works in its shell: reading and writing files, running builds and calling tools.</li><li><strong>ADB to itself</strong>: with wireless debugging on, the phone connects to itself on 127.0.0.1:5555. The agent takes screenshots and looks at them, taps and types, installs the APKs it builds and reads device and app state. The ADB server can't start inside PRoot, so it starts in plain Termux and the agent connects to it.</li><li><strong>Memory</strong>: the agent keeps notes between sessions on how each project builds, which protocols are confirmed and what broke before, so each session picks up where the last one stopped.</li></ul>
+      <h4>Building Android apps on ARM</h4><ul><li><strong>Toolchain</strong>: Android SDK, JDK 17, Gradle 8.9 and AGP 8.5.2 with Kotlin and Jetpack Compose.</li><li><strong>aapt2 under qemu</strong>: Google ships aapt2 only for x86, so it runs through qemu-x86_64 emulation and Gradle is pointed at that wrapper.</li><li><strong>Without Gradle</strong>: a fully manual pipeline too: aapt2 → javac → d8 → zipalign → apksigner.</li><li><strong>No Chromium</strong>: Chromium and Playwright don't run on ARM Termux, so a lightweight headless browser (Obscura) and httpx + lxml handle the web.</li></ul>
+    </details>
+  </div>
+  <p class="more-links"></p>
+</li>
+<li class="more-item">
+  <h3 class="more-title"><img src="/assets/img/fika-lingo/icon.webp" alt="" width="40" height="40" loading="lazy">Fika Lingo</h3>
+  <div class="more-body">
+    <p>An offline Swedish course for Android that I made for a trip to Sweden: the basics plus real travel situations like the bar, the checkout, restaurants, transport, hotels and emergencies. It's built around recall rather than tapping: you type translations, write down what you hear and type your own replies to characters, graded by a forgiving checker that explains every slip. Built with Claude Code on my phone. No internet permission, and the whole APK is about 40 KB.</p>
+    <p class="tags">JavaScript, Java, Android, Claude Code</p>
+    <ul class="more-shots" role="list" style="--cols: 3; --ratio: 1344 / 2992"><li><a href="/assets/img/fika-lingo/shot-1.webp"><img src="/assets/img/fika-lingo/shot-1-640.webp" alt="The home screen: a daily goal, a reindeer mascot saying 8 words are ready to review, and the first unit's lesson path: Greetings, Yes and no, About me." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-2.webp"><img src="/assets/img/fika-lingo/shot-2-640.webp" alt="A new phrase card: Ja, pronounced yah, meaning Yes, with normal and slow audio buttons and a tip to say it out loud." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-3.webp"><img src="/assets/img/fika-lingo/shot-3-640.webp" alt="A multiple-choice question: what does Ja mean, with Yes please, Not, No thanks and Yes as options." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-4.webp"><img src="/assets/img/fika-lingo/shot-4-640.webp" alt="Building the Swedish for Bye from word tiles: Hej då, with hållplats, kvitto and kaffe as distractors, and a streak counter at 7." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-5.webp"><img src="/assets/img/fika-lingo/shot-5-640.webp" alt="A typing exercise: write Thank you very much in Swedish, with å, ä and ö buttons above the keyboard." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/fika-lingo/shot-6.webp"><img src="/assets/img/fika-lingo/shot-6-640.webp" alt="A lesson tip from the reindeer: Swedish has no everyday word for please, so you add tack instead, as in Ja tack and En kaffe, tack." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
+    <details class="example-run">
+      <summary>How it works</summary>
+      
+      
+      <h4>Learning</h4><ul><li><strong>Spaced repetition</strong>: a Leitner system with review gaps of 0, 1, 2, 4, 8, 16, 35 and 90 days. It teaches 3 words, tests those 3, puts missed answers back in the queue and mixes words that are due into new lessons.</li><li><strong>9 exercise types</strong>: intro, Swedish→English, English→Swedish, listening, word tiles, typing, dictation, picking a reply in a conversation, and typing your own reply.</li><li><strong>Typing grader</strong>: lines your words up with the right answer and accepts å/ä/ö slips, small typos, en/ett mix-ups and missing or extra word endings, explaining each one. Missing words, wrong words and wrong word order count as wrong, with the reason. On Hard, accent mistakes count as wrong too.</li><li><strong>Difficulty</strong>: Easy, Medium and Hard change how many exercises are typed and how hard the conversations are.</li><li><strong>Offline voice</strong>: Android text-to-speech, using an offline Swedish voice when one is installed. A &quot;Can't listen now&quot; mode swaps audio exercises for other types for 15 minutes.</li><li><strong>Content</strong>: 2 units, 11 lessons and 145 phrases and dialogue lines, plus a searchable phrasebook and a 154-word tap-to-translate dictionary. The Swedish and the cultural details were fact-checked against online sources. Each course is one data file, so more languages can be added.</li><li><strong>Game feel</strong>: a reindeer mascot, a character for each lesson (a cashier, a bartender and others), sound effects, confetti, combos, a streak, a daily goal and dark mode.</li></ul>
+      <h4>Built on the phone</h4><ul><li><strong>App</strong>: plain HTML, CSS and JavaScript (about 540 lines of engine, grader and course data) inside a Java WebView wrapper of about 110 lines. A JavaScript bridge gives the page Android's text-to-speech, the system dark-mode setting and the Android 15 edge-to-edge layout.</li><li><strong>No Gradle</strong>: a manual pipeline: node check.js (checks the course data and runs 16 grader tests) → javac → d8 → aapt2 under qemu → zipalign → apksigner, all in Linux inside Termux on ARM64.</li><li><strong>One command</strong>: fika builds and signs the APK, copies it to Downloads and installs it on the phone over ADB. The logic is tested in a headless browser before each build.</li></ul>
+    </details>
   </div>
   <p class="more-links"></p>
 </li>
@@ -247,11 +286,11 @@
   <p class="more-links"></p>
 </li>
 <li class="more-item">
-  <h3 class="more-title">Linux home server</h3>
+  <h3 class="more-title">Local LLMs</h3>
   <div class="more-body">
-    <p>A recycled PC set up with Ubuntu from scratch, running a modded Minecraft server reachable from behind CGNAT through a tunnel.</p>
-    <p class="tags">Ubuntu, Networking, Minecraft</p>
-    
+    <p>Qwen3 8B and gpt-oss 20B running offline on my laptop through Ollama and driven as coding agents in OpenCode, with an MCP server connected for extra tools. Both use my own agent builds with larger context windows (32K and 64K tokens).</p>
+    <p class="tags">Ollama, OpenCode, Qwen3, gpt-oss</p>
+    <ul class="more-shots" role="list" style="--cols: 3; --ratio: 1916 / 1015"><li><a href="/assets/img/local-llms/shot-4.webp"><img src="/assets/img/local-llms/shot-4-640.webp" alt="GPT-OSS 20B Agent in OpenCode writes a short Python script that deletes every file without _sanitized in its name from a folder, runs it, and when asked to check, reads the folder and confirms only the sanitized files are left." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/local-llms/shot-3.webp"><img src="/assets/img/local-llms/shot-3-640.webp" alt="OpenCode with the local Qwen3 8B Agent: asked to make a txt file that says hi on the desktop, it writes Desktop\hi.txt and confirms the path." width="240" height="180" loading="lazy" decoding="async"></a></li><li><a href="/assets/img/local-llms/shot-1.webp"><img src="/assets/img/local-llms/shot-1-640.webp" alt="OpenCode's start screen with GPT-OSS 20B Agent selected as the model, running on Ollama locally, and one MCP server connected." width="240" height="180" loading="lazy" decoding="async"></a></li></ul>
     
   </div>
   <p class="more-links"></p>

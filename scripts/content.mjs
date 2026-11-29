@@ -717,7 +717,7 @@ export const more = [
   },
   {
     title: { en: "Router control app", pl: "Aplikacja do sterowania routerami" },
-    tags: ["Android", "Claude Code", "GitHub Actions"],
+    tags: ["Kotlin", "Jetpack Compose", "Reverse engineering", "Claude Code"],
     links: [],
     icon: "/assets/img/router-app/icon.webp",
     shotRatio: "12 / 25",
@@ -726,8 +726,155 @@ export const more = [
       { src: "/assets/img/router-app/shot-2.webp", alt: { en: "Devices from both routers in one list, with search, online and blocked filters, and a Block button on each.", pl: "Urządzenia z obu routerów na jednej liście, z wyszukiwaniem, filtrami online i zablokowanych oraz przyciskiem Blokuj przy każdym." } },
       { src: "/assets/img/router-app/shot-3.webp", alt: { en: "Settings: both routers, the big-button device, an event log, and a note that passwords stay encrypted on the phone.", pl: "Ustawienia: oba routery, urządzenie pod dużym przyciskiem, dziennik zdarzeń i informacja, że hasła zostają zaszyfrowane w telefonie." } },
     ],
-    en: "Lists devices on two home routers, blocks or unblocks them in one tap, switches Wi-Fi automatically and keeps credentials encrypted. APK built with GitHub Actions.",
-    pl: "Pokazuje urządzenia na dwóch domowych routerach, blokuje i odblokowuje je jednym dotknięciem, sam przełącza Wi-Fi i szyfruje dane logowania. APK budowany przez GitHub Actions.",
+    en: "Blocks or unblocks any device on my two home routers, a TP-Link Deco HX520 and a ZTE MF297D, with one tap. Neither has a public API, so I reverse-engineered both web admin protocols with Claude Code and reimplemented them in Kotlin. Written and compiled entirely on my phone (see below), tested on the real routers and in daily use.",
+    pl: "Blokuje i odblokowuje dowolne urządzenie na moich dwóch domowych routerach, TP-Link Deco HX520 i ZTE MF297D, jednym dotknięciem. Żaden nie ma publicznego API, więc razem z Claude Code rozpracowałem protokoły obu paneli administracyjnych i odtworzyłem je w Kotlinie. Napisana i skompilowana w całości na telefonie (niżej), przetestowana na prawdziwych routerach i używana na co dzień.",
+    details: {
+      en: {
+        summary: "How it works",
+        groups: [
+          { h: "Router protocols", items: [
+            ["TP-Link HX520", "every request is encrypted. A random AES key encrypts the body (AES-CBC), and that key plus a session hash are encrypted with the router's RSA-512 public key, unpadded, the same way its own JavaScript does it. Blocking adds a Drop rule to the access-control blacklist. The router allows one admin session at a time, so the app always logs out, and it retries the router's random HTTP 406 errors."],
+            ["ZTE MF297D", "challenge-response login, SHA256(SHA256(password) + server nonce). Every write also needs a token made from the firmware version and a second nonce. Blocking adds the MAC address to the Wi-Fi blacklist."],
+            ["No locking yourself out", "the app asks each router which MAC address the phone has and refuses to block the phone or the router."],
+          ] },
+          { h: "App", items: [
+            ["Devices", "search, filters, renaming and 30 days of last-online history. A device seen on both routers is linked into one entry."],
+            ["Wi-Fi switching", "joins the right network for each router, waits for the router to answer and falls back to the default route if it can't reach it."],
+            ["Security", "router passwords are encrypted with the Android Keystore (AES-GCM) and never leave the phone."],
+            ["Diagnostics", "an in-app event log and copyable error details. Polish UI with an English translation."],
+          ] },
+          { h: "Built and tested on the phone", items: [
+            ["Build", "Gradle 8.9, AGP 8.5.2, Kotlin 2.0.21 and Compose on ARM64 Linux in Termux. One command builds, signs and copies the APK to Downloads."],
+            ["Testing", "the protocols were prototyped in Python against the real routers, then ported to Kotlin. A JVM test logs in to the real router, blocks and unblocks a fake MAC address and checks the self-block guard."],
+            ["On real hardware", "blocking and unblocking work on both routers, and automatic Wi-Fi switching works on Android 17."],
+          ] },
+        ],
+      },
+      pl: {
+        summary: "Jak to działa",
+        groups: [
+          { h: "Protokoły routerów", items: [
+            ["TP-Link HX520", "każde zapytanie jest szyfrowane. Losowy klucz AES szyfruje treść (AES-CBC), a ten klucz razem z hashem sesji jest szyfrowany publicznym kluczem RSA-512 routera, bez paddingu, tak samo jak robi to jego własny JavaScript. Blokowanie dodaje regułę Drop do czarnej listy kontroli dostępu. Router pozwala na jedną sesję admina naraz, więc aplikacja zawsze się wylogowuje i ponawia losowe błędy HTTP 406."],
+            ["ZTE MF297D", "logowanie typu challenge-response, SHA256(SHA256(hasło) + nonce serwera). Każdy zapis wymaga też tokenu z wersji firmware'u i drugiego nonce'a. Blokowanie dodaje adres MAC do czarnej listy Wi-Fi."],
+            ["Bez odcięcia samego siebie", "aplikacja pyta każdy router o adres MAC telefonu i nie pozwala zablokować telefonu ani routera."],
+          ] },
+          { h: "Aplikacja", items: [
+            ["Urządzenia", "wyszukiwanie, filtry, zmiana nazw i 30 dni historii ostatniej aktywności. Urządzenie widoczne na obu routerach łączy się w jeden wpis."],
+            ["Przełączanie Wi-Fi", "łączy się z właściwą siecią dla każdego routera, czeka na odpowiedź routera i przechodzi na domyślną trasę, jeśli nie może się z nim połączyć."],
+            ["Bezpieczeństwo", "hasła do routerów są szyfrowane w Android Keystore (AES-GCM) i nigdy nie opuszczają telefonu."],
+            ["Diagnostyka", "dziennik zdarzeń w aplikacji i szczegóły błędów do skopiowania. Interfejs po polsku z angielskim tłumaczeniem."],
+          ] },
+          { h: "Zbudowana i przetestowana na telefonie", items: [
+            ["Budowanie", "Gradle 8.9, AGP 8.5.2, Kotlin 2.0.21 i Compose na Linuksie ARM64 w Termuxie. Jedna komenda buduje, podpisuje i kopiuje APK do Pobranych."],
+            ["Testy", "protokoły najpierw sprawdzone skryptami w Pythonie na prawdziwych routerach, potem przeniesione do Kotlina. Test JVM loguje się do prawdziwego routera, blokuje i odblokowuje fałszywy adres MAC i sprawdza ochronę przed zablokowaniem siebie."],
+            ["Na prawdziwym sprzęcie", "blokowanie i odblokowywanie działa na obu routerach, a automatyczne przełączanie Wi-Fi działa na Androidzie 17."],
+          ] },
+        ],
+      },
+    },
+  },
+  {
+    title: { en: "Claude Code on my phone", pl: "Claude Code na telefonie" },
+    tags: ["Termux", "Linux", "ADB", "Gradle"],
+    links: [],
+    shotCols: 3, // one tall shot; keeps it thumbnail-sized like the router app's on narrow screens
+    shotRatio: "1344 / 2992",
+    shots: [
+      { src: "/assets/img/phone-setup/shot-1.webp", alt: { en: "Claude Code in Termux on the phone: told that everything works, it updates its project notes, suggests lines for this write-up, then copies the whole text to the phone's clipboard with termux-clipboard-set.", pl: "Claude Code w Termuxie na telefonie: po informacji, że wszystko działa, aktualizuje notatki projektu, proponuje zdania do tego opisu, a potem kopiuje cały tekst do schowka telefonu przez termux-clipboard-set." } },
+    ],
+    en: "My Android dev setup runs entirely on a Pixel 9 Pro XL. Claude Code runs in Linux inside Termux, writes, builds and installs apps there, and controls the phone itself over ADB: screenshots, taps, typing and installs. Router Control, Fika Lingo (an offline Swedish course) and the demo game Hobo Hunt were all built this way.",
+    pl: "Całe moje środowisko do tworzenia aplikacji na Androida działa na Pixelu 9 Pro XL. Claude Code działa w Linuksie w Termuxie, tam pisze, buduje i instaluje aplikacje, a samym telefonem steruje przez ADB: zrzuty ekranu, dotknięcia, pisanie i instalacja. Tak powstały Router Control, Fika Lingo (offline'owy kurs szwedzkiego) i demo gry Hobo Hunt.",
+    details: {
+      en: {
+        summary: "How it works",
+        groups: [
+          { h: "Linux on Android", items: [
+            ["Termux + PRoot", "a full ARM64 Linux running as root. Claude Code works in its shell: reading and writing files, running builds and calling tools."],
+            ["ADB to itself", "with wireless debugging on, the phone connects to itself on 127.0.0.1:5555. The agent takes screenshots and looks at them, taps and types, installs the APKs it builds and reads device and app state. The ADB server can't start inside PRoot, so it starts in plain Termux and the agent connects to it."],
+            ["Memory", "the agent keeps notes between sessions on how each project builds, which protocols are confirmed and what broke before, so each session picks up where the last one stopped."],
+          ] },
+          { h: "Building Android apps on ARM", items: [
+            ["Toolchain", "Android SDK, JDK 17, Gradle 8.9 and AGP 8.5.2 with Kotlin and Jetpack Compose."],
+            ["aapt2 under qemu", "Google ships aapt2 only for x86, so it runs through qemu-x86_64 emulation and Gradle is pointed at that wrapper."],
+            ["Without Gradle", "a fully manual pipeline too: aapt2 → javac → d8 → zipalign → apksigner."],
+            ["No Chromium", "Chromium and Playwright don't run on ARM Termux, so a lightweight headless browser (Obscura) and httpx + lxml handle the web."],
+          ] },
+        ],
+      },
+      pl: {
+        summary: "Jak to działa",
+        groups: [
+          { h: "Linux na Androidzie", items: [
+            ["Termux + PRoot", "pełny Linux ARM64 działający jako root. Claude Code pracuje w jego powłoce: czyta i zapisuje pliki, uruchamia buildy i wywołuje narzędzia."],
+            ["ADB do samego siebie", "z włączonym debugowaniem bezprzewodowym telefon łączy się sam ze sobą na 127.0.0.1:5555. Agent robi zrzuty ekranu i je ogląda, dotyka i pisze, instaluje zbudowane APK i odczytuje stan urządzenia i aplikacji. Serwer ADB nie wystartuje w PRoot, więc startuje w zwykłym Termuxie, a agent się do niego łączy."],
+            ["Pamięć", "agent zapisuje notatki między sesjami: jak buduje się każdy projekt, które protokoły są potwierdzone i co się wcześniej psuło, więc każda sesja zaczyna tam, gdzie skończyła poprzednia."],
+          ] },
+          { h: "Budowanie aplikacji na ARM", items: [
+            ["Narzędzia", "Android SDK, JDK 17, Gradle 8.9 i AGP 8.5.2 z Kotlinem i Jetpack Compose."],
+            ["aapt2 przez qemu", "Google wydaje aapt2 tylko na x86, więc działa przez emulację qemu-x86_64, a Gradle korzysta z tej nakładki."],
+            ["Bez Gradle'a", "do tego w pełni ręczny pipeline: aapt2 → javac → d8 → zipalign → apksigner."],
+            ["Bez Chromium", "Chromium i Playwright nie działają na ARM w Termuxie, więc stronami zajmuje się lekka przeglądarka headless (Obscura) oraz httpx + lxml."],
+          ] },
+        ],
+      },
+    },
+  },
+  {
+    title: "Fika Lingo",
+    tags: ["JavaScript", "Java", "Android", "Claude Code"],
+    links: [],
+    icon: "/assets/img/fika-lingo/icon.webp",
+    shotRatio: "1344 / 2992",
+    shots: [
+      { src: "/assets/img/fika-lingo/shot-1.webp", alt: { en: "The home screen: a daily goal, a reindeer mascot saying 8 words are ready to review, and the first unit's lesson path: Greetings, Yes and no, About me.", pl: "Ekran główny: dzienny cel, maskotka renifer mówiąca, że 8 słów czeka na powtórkę, i ścieżka lekcji pierwszej części: Powitania, Tak i nie, O mnie." } },
+      { src: "/assets/img/fika-lingo/shot-2.webp", alt: { en: "A new phrase card: Ja, pronounced yah, meaning Yes, with normal and slow audio buttons and a tip to say it out loud.", pl: "Karta nowej frazy: Ja, wymawiane jak „ja”, czyli Tak, z przyciskami zwykłego i wolnego odtwarzania i radą, żeby powiedzieć to na głos." } },
+      { src: "/assets/img/fika-lingo/shot-3.webp", alt: { en: "A multiple-choice question: what does Ja mean, with Yes please, Not, No thanks and Yes as options.", pl: "Pytanie wielokrotnego wyboru: co znaczy Ja, z odpowiedziami Yes please, Not, No thanks i Yes." } },
+      { src: "/assets/img/fika-lingo/shot-4.webp", alt: { en: "Building the Swedish for Bye from word tiles: Hej då, with hållplats, kvitto and kaffe as distractors, and a streak counter at 7.", pl: "Układanie po szwedzku Bye z kafelków: Hej då, z hållplats, kvitto i kaffe jako zmyłkami i licznikiem serii na 7." } },
+      { src: "/assets/img/fika-lingo/shot-5.webp", alt: { en: "A typing exercise: write Thank you very much in Swedish, with å, ä and ö buttons above the keyboard.", pl: "Ćwiczenie pisania: napisz po szwedzku Thank you very much, z przyciskami å, ä i ö nad klawiaturą." } },
+      { src: "/assets/img/fika-lingo/shot-6.webp", alt: { en: "A lesson tip from the reindeer: Swedish has no everyday word for please, so you add tack instead, as in Ja tack and En kaffe, tack.", pl: "Wskazówka renifera: szwedzki nie ma codziennego słowa na proszę, więc dodaje się tack, jak w Ja tack i En kaffe, tack." } },
+    ],
+    en: "An offline Swedish course for Android that I made for a trip to Sweden: the basics plus real travel situations like the bar, the checkout, restaurants, transport, hotels and emergencies. It's built around recall rather than tapping: you type translations, write down what you hear and type your own replies to characters, graded by a forgiving checker that explains every slip. Built with Claude Code on my phone. No internet permission, and the whole APK is about 40 KB.",
+    pl: "Offline'owy kurs szwedzkiego na Androida, który zrobiłem na wyjazd do Szwecji: podstawy plus prawdziwe sytuacje z podróży, jak bar, kasa w sklepie, restauracja, transport, hotel i nagłe wypadki. Opiera się na przypominaniu, a nie klikaniu: wpisujesz tłumaczenia, zapisujesz to, co słyszysz, i sam odpowiadasz postaciom, a wyrozumiały sprawdzacz tłumaczy każdy błąd. Zbudowany z Claude Code na moim telefonie. Bez uprawnienia do internetu, a cały APK waży około 40 KB.",
+    details: {
+      en: {
+        summary: "How it works",
+        groups: [
+          { h: "Learning", items: [
+            ["Spaced repetition", "a Leitner system with review gaps of 0, 1, 2, 4, 8, 16, 35 and 90 days. It teaches 3 words, tests those 3, puts missed answers back in the queue and mixes words that are due into new lessons."],
+            ["9 exercise types", "intro, Swedish→English, English→Swedish, listening, word tiles, typing, dictation, picking a reply in a conversation, and typing your own reply."],
+            ["Typing grader", "lines your words up with the right answer and accepts å/ä/ö slips, small typos, en/ett mix-ups and missing or extra word endings, explaining each one. Missing words, wrong words and wrong word order count as wrong, with the reason. On Hard, accent mistakes count as wrong too."],
+            ["Difficulty", "Easy, Medium and Hard change how many exercises are typed and how hard the conversations are."],
+            ["Offline voice", "Android text-to-speech, using an offline Swedish voice when one is installed. A \"Can't listen now\" mode swaps audio exercises for other types for 15 minutes."],
+            ["Content", "2 units, 11 lessons and 145 phrases and dialogue lines, plus a searchable phrasebook and a 154-word tap-to-translate dictionary. The Swedish and the cultural details were fact-checked against online sources. Each course is one data file, so more languages can be added."],
+            ["Game feel", "a reindeer mascot, a character for each lesson (a cashier, a bartender and others), sound effects, confetti, combos, a streak, a daily goal and dark mode."],
+          ] },
+          { h: "Built on the phone", items: [
+            ["App", "plain HTML, CSS and JavaScript (about 540 lines of engine, grader and course data) inside a Java WebView wrapper of about 110 lines. A JavaScript bridge gives the page Android's text-to-speech, the system dark-mode setting and the Android 15 edge-to-edge layout."],
+            ["No Gradle", "a manual pipeline: node check.js (checks the course data and runs 16 grader tests) → javac → d8 → aapt2 under qemu → zipalign → apksigner, all in Linux inside Termux on ARM64."],
+            ["One command", "fika builds and signs the APK, copies it to Downloads and installs it on the phone over ADB. The logic is tested in a headless browser before each build."],
+          ] },
+        ],
+      },
+      pl: {
+        summary: "Jak to działa",
+        groups: [
+          { h: "Nauka", items: [
+            ["Powtórki w odstępach", "system Leitnera z przerwami 0, 1, 2, 4, 8, 16, 35 i 90 dni. Uczy 3 słów, sprawdza te 3, wrzuca błędne odpowiedzi z powrotem do kolejki i miesza słowa do powtórki z nowymi lekcjami."],
+            ["9 typów ćwiczeń", "wprowadzenie, szwedzki→angielski, angielski→szwedzki, słuchanie, kafelki ze słowami, pisanie, dyktando, wybór odpowiedzi w rozmowie i wpisanie własnej odpowiedzi."],
+            ["Sprawdzanie pisania", "dopasowuje twoje słowa do poprawnej odpowiedzi i akceptuje pomyłki w å/ä/ö, drobne literówki, pomylone en/ett i brakujące lub dodatkowe końcówki, tłumacząc każdą z nich. Brakujące słowa, złe słowa i zła kolejność to błąd, z podanym powodem. Na poziomie Trudnym błędy w akcentach też się liczą."],
+            ["Poziomy trudności", "Łatwy, Średni i Trudny zmieniają, ile ćwiczeń trzeba wpisywać i jak trudne są rozmowy."],
+            ["Głos offline", "androidowa synteza mowy z offline'owym szwedzkim głosem, jeśli jest zainstalowany. Tryb „Nie mogę teraz słuchać” na 15 minut zamienia ćwiczenia z dźwiękiem na inne."],
+            ["Treść", "2 części, 11 lekcji i 145 fraz i kwestii dialogowych, do tego wyszukiwarka fraz i słownik 154 słów z tłumaczeniem po dotknięciu. Szwedzki i szczegóły kulturowe sprawdzone w źródłach online. Każdy kurs to jeden plik z danymi, więc można dodać kolejne języki."],
+            ["Klimat gry", "maskotka renifer, postać w każdej lekcji (kasjerka, barman i inni), efekty dźwiękowe, konfetti, combo, seria dni, dzienny cel i tryb ciemny."],
+          ] },
+          { h: "Zbudowany na telefonie", items: [
+            ["Aplikacja", "czysty HTML, CSS i JavaScript (około 540 linii silnika, sprawdzania i danych kursu) w nakładce Java WebView liczącej około 110 linii. Most JavaScript daje stronie dostęp do syntezy mowy, systemowego trybu ciemnego i układu edge-to-edge z Androida 15."],
+            ["Bez Gradle'a", "ręczny pipeline: node check.js (sprawdza dane kursu i uruchamia 16 testów sprawdzania) → javac → d8 → aapt2 przez qemu → zipalign → apksigner, wszystko w Linuksie w Termuxie na ARM64."],
+            ["Jedna komenda", "fika buduje i podpisuje APK, kopiuje go do Pobranych i instaluje na telefonie przez ADB. Logika jest testowana w przeglądarce headless przed każdym buildem."],
+          ] },
+        ],
+      },
+    },
   },
   {
     title: { en: "Photo color-grading tool", pl: "Narzędzie do korekcji kolorów" },
@@ -750,9 +897,10 @@ export const more = [
     links: [],
     en: "Finds reels by keyword and hashtag, transcribes them and condenses them into a written guide.",
     pl: "Wyszukuje rolki po słowach kluczowych i hashtagach, transkrybuje je i streszcza w pisemny poradnik.",
-    // Real run, lightly trimmed. Rendered as a collapsed <details>; items are [name, text].
-    example: {
+    // Real run, lightly trimmed. `details` renders as a collapsed <details>; items are [name, text].
+    details: {
       en: {
+        summary: "See an example run",
         prompt: "Find all the best Claude skills and plugins worth having",
         intro: "From 2 searches (119 reels) and 13 transcripts, mostly @nick_saraev and @petergriffin.ai, at 0.5–4M views each. Only a few official links were checked; the rest are named the way the reels name them. ✓ means it's already installed.",
         groups: [
@@ -789,6 +937,7 @@ export const more = [
         ],
       },
       pl: {
+        summary: "Zobacz przykładowe użycie",
         prompt: "Znajdź najlepsze skille i pluginy do Claude, które warto mieć",
         intro: "Z 2 wyszukiwań (119 rolek) i 13 transkrypcji, głównie @nick_saraev i @petergriffin.ai, po 0,5–4 mln wyświetleń. Oficjalne linki sprawdzone tylko dla kilku; reszta nazwana tak, jak w rolkach. ✓ oznacza, że już jest zainstalowany.",
         groups: [
@@ -827,11 +976,17 @@ export const more = [
     },
   },
   {
-    title: { en: "Linux home server", pl: "Domowy serwer na Linuksie" },
-    tags: ["Ubuntu", "Networking", "Minecraft"],
+    title: { en: "Local LLMs", pl: "Lokalne modele LLM" },
+    tags: ["Ollama", "OpenCode", "Qwen3", "gpt-oss"],
     links: [],
-    en: "A recycled PC set up with Ubuntu from scratch, running a modded Minecraft server reachable from behind CGNAT through a tunnel.",
-    pl: "Stary PC z Ubuntu postawionym od zera, z modowanym serwerem Minecraft dostępnym zza CGNAT przez tunel.",
+    shotRatio: "1916 / 1015",
+    shots: [
+      { src: "/assets/img/local-llms/shot-4.webp", alt: { en: "GPT-OSS 20B Agent in OpenCode writes a short Python script that deletes every file without _sanitized in its name from a folder, runs it, and when asked to check, reads the folder and confirms only the sanitized files are left.", pl: "GPT-OSS 20B Agent w OpenCode pisze krótki skrypt w Pythonie, który usuwa z folderu wszystkie pliki bez _sanitized w nazwie, uruchamia go, a poproszony o sprawdzenie czyta folder i potwierdza, że zostały tylko pliki sanitized." } },
+      { src: "/assets/img/local-llms/shot-3.webp", alt: { en: "OpenCode with the local Qwen3 8B Agent: asked to make a txt file that says hi on the desktop, it writes Desktop\\hi.txt and confirms the path.", pl: "OpenCode z lokalnym Qwen3 8B Agent: poproszony o plik txt z napisem hi na pulpicie, zapisuje Desktop\\hi.txt i podaje ścieżkę." } },
+      { src: "/assets/img/local-llms/shot-1.webp", alt: { en: "OpenCode's start screen with GPT-OSS 20B Agent selected as the model, running on Ollama locally, and one MCP server connected.", pl: "Ekran startowy OpenCode z wybranym modelem GPT-OSS 20B Agent działającym lokalnie w Ollamie i jednym podłączonym serwerem MCP." } },
+    ],
+    en: "Qwen3 8B and gpt-oss 20B running offline on my laptop through Ollama and driven as coding agents in OpenCode, with an MCP server connected for extra tools. Both use my own agent builds with larger context windows (32K and 64K tokens).",
+    pl: "Qwen3 8B i gpt-oss 20B działające offline na moim laptopie przez Ollamę i używane jako agenci kodujący w OpenCode, z podłączonym serwerem MCP z dodatkowymi narzędziami. Oba w moich wersjach agentowych z większym oknem kontekstu (32K i 64K tokenów).",
   },
   {
     title: "Dziadek Komodor",

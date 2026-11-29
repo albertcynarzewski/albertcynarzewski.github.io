@@ -491,6 +491,57 @@ export const projects = [
       ],
     },
   },
+  {
+    slug: "weapon-tycoon",
+    title: "Weapon Tycoon",
+    platforms: ["Roblox", "Roblox Studio", "Luau"],
+    dates: null,
+    team: false,
+    video: null,
+    cover: "/assets/img/weapon-tycoon/cover.webp",
+    stat: { en: "Built from scratch, no template", pl: "Od zera, bez szablonu" },
+    links: [],
+    stack: ["Roblox Studio", "Luau", "Badges"],
+    gallery: [
+      { src: "/assets/img/weapon-tycoon/shot-1.webp", w: 768, h: 418, alt: { en: "Inside the factory: weapons and tanks on display and a golden statue to claim.", pl: "Wnętrze fabryki: bronie i czołgi na wystawie oraz złota figura do odebrania." } },
+      { src: "/assets/img/weapon-tycoon/shot-2.webp", w: 768, h: 418, alt: { en: "Furnaces lined up behind a conveyor on the factory floor.", pl: "Piece ustawione za taśmociągiem na hali fabryki." } },
+    ],
+    highlights: [],
+    en: {
+      pitch: "A Roblox tycoon where you build up a weapon factory, grab cash crates and fight bosses. Every script and every build made from zero.",
+      role: "Solo developer: all the scripts and every build, made from Roblox parts. The weapons started as public models that I fixed and reworked a lot.",
+      challenge:
+        "Make a tycoon that doesn't feel like a template, with every system written by me instead of a starter kit.",
+      built: [
+        "The whole tycoon loop from scratch: claiming a factory, furnaces and conveyors that make money, and buying upgrades.",
+        "Cash crates that appear around the map and disappear if nobody grabs them in time.",
+        "Boss fights and badges.",
+        "Every building made by hand from Roblox parts.",
+        "Weapons based on public models, fixed and changed heavily so they work with the game.",
+      ],
+      result: [
+        { value: "100%", label: "of the scripts written from scratch" },
+        { value: "0", label: "templates or starter kits" },
+      ],
+    },
+    pl: {
+      pitch: "Tycoon na Robloxie, w którym rozbudowujesz fabrykę broni, zbierasz skrzynki z kasą i walczysz z bossami. Każdy skrypt i każda budowla zrobione od zera.",
+      role: "Twórca solo: wszystkie skrypty i każda budowla, złożona z części Robloxa. Bronie powstały z publicznych modeli, które naprawiłem i mocno przerobiłem.",
+      challenge:
+        "Zrobić tycoona, który nie wygląda jak szablon, z każdym systemem napisanym przeze mnie zamiast gotowego zestawu.",
+      built: [
+        "Cała pętla tycoona od zera: zajmowanie fabryki, piece i taśmociągi, które zarabiają, oraz kupowanie ulepszeń.",
+        "Skrzynki z kasą, które pojawiają się na mapie i znikają, jeśli nikt ich nie zbierze na czas.",
+        "Walki z bossami i odznaki.",
+        "Każdy budynek zrobiony ręcznie z części Robloxa.",
+        "Bronie oparte na publicznych modelach, naprawione i mocno zmienione, żeby pasowały do gry.",
+      ],
+      result: [
+        { value: "100%", label: "skryptów napisanych od zera" },
+        { value: "0", label: "szablonów i gotowych zestawów" },
+      ],
+    },
+  },
 ];
 
 // Smaller cards. No separate pages.

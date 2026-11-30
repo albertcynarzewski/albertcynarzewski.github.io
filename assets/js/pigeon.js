@@ -210,7 +210,14 @@
   let home = "bottom", armed = false, lastFlight = -1e9, goingUp = false, landEl = null, targetY = 0, baseX = 0;
 
   function rangeOf(p) {
-    if (p === footer || p === titleEl) return [0, p.clientWidth - WPX];
+    if (p === footer) return [0, p.clientWidth - WPX];
+    if (p === titleEl) {
+      // project pages have a small label ("Solo project") right above the title: walk to the right of its text
+      const label = p.previousElementSibling, r = document.createRange();
+      if (label) r.selectNodeContents(label);
+      const lo = label ? r.getBoundingClientRect().right - p.getBoundingClientRect().left + 8 : 0;
+      return [Math.max(0, lo), p.clientWidth - WPX];
+    }
     const base = headerInner.getBoundingClientRect().left;
     const nav = headerInner.querySelector(".nav");
     const right = (nav && nav.offsetParent ? nav : headerInner.querySelector(".header-actions")).getBoundingClientRect().left;

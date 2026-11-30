@@ -141,7 +141,7 @@ function linkButtons(links, t, cls = "btn btn-ghost") {
 
 // ---------- layout ----------
 
-function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }) {
+function head(lang, { title, description, path, ogImage = "/assets/img/og.png", pigeon = false }) {
   const alt = lang === "en" ? "pl" : "en";
   return `<!doctype html>
 <html lang="${ui[lang].htmlLang}">
@@ -171,8 +171,7 @@ function head(lang, { title, description, path, ogImage = "/assets/img/og.png" }
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="stylesheet" href="/assets/css/site.css?v=${CSS_VER}">
-<script src="/assets/js/site.js?v=${CSS_VER}" defer></script>
-<script src="/assets/js/pigeon.js?v=${CSS_VER}" defer></script>
+<script src="/assets/js/site.js?v=${CSS_VER}" defer></script>${pigeon ? `\n<script src="/assets/js/pigeon.js?v=${CSS_VER}" defer></script>` : ""}
 </head>`;
 }
 
@@ -309,7 +308,7 @@ function home(lang) {
     sameAs: [site.links.studio, site.links.itch, site.links.linkedin, site.links.youtube].filter(Boolean),
   };
 
-  return `${head(lang, { title: t.title, description: t.description, path: "/" })}
+  return `${head(lang, { title: t.title, description: t.description, path: "/", pigeon: true })}
 <body>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 ${header(lang, "/", true)}

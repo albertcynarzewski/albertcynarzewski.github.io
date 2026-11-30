@@ -189,8 +189,9 @@
   };
 
   // ---------- the pigeon on the page ----------
-  const PX = 3, WPX = (PW + 2) * PX, HPX = (PH + 2) * PX;
+  const PX = matchMedia("(max-width: 760px)").matches ? 2 : 3, WPX = (PW + 2) * PX, HPX = (PH + 2) * PX; // a bit smaller on phones
   const headerInner = document.querySelector(".header-inner");
+  const titleEl = document.querySelector("#main h1"); // top perch on phones, where the header has no room
   const walker = document.createElement("button");
   walker.type = "button";
   walker.className = "pigeon-walker";
@@ -206,42 +207,46 @@
   walker.style.width = WPX + "px";
   walker.style.height = HPX + "px";
   // home = which end of the page the pigeon lives at; it flies down when you leave the top and back up when you return
-  let home = "bottom", armed = false, lastFlight = -1e9, goingUp = false, landTop = false, targetY = 0, baseX = 0;
+  let home = "bottom", armed = false, lastFlight = -1e9, goingUp = false, landEl = null, targetY = 0, baseX = 0;
 
   function rangeOf(p) {
-    if (p === footer) return [0, footer.clientWidth - WPX];
+    if (p === footer || p === titleEl) return [0, p.clientWidth - WPX];
     const base = headerInner.getBoundingClientRect().left;
     const nav = headerInner.querySelector(".nav");
     const right = (nav && nav.offsetParent ? nav : headerInner.querySelector(".header-actions")).getBoundingClientRect().left;
     return [headerInner.querySelector(".brand").getBoundingClientRect().right - base + 12, right - base - 12 - WPX];
   }
-  const topRoom = () => { if (!headerInner) return false; const [a, b] = rangeOf(headerInner); return b - a >= 10; };
+  // where the pigeon sits at the top: the header gap if there is room, else on top of the page title
+  function topSpot() {
+    if (headerInner) { const [a, b] = rangeOf(headerInner); if (b - a >= 10) return headerInner; }
+    return titleEl && titleEl.clientWidth > WPX ? titleEl : null;
+  }
   const measure = () => (rng = rangeOf(perch));
   function setPerch(p, nx) {
     perch = p;
     walker.classList.remove("flying");
-    walker.classList.toggle("on-top", p !== footer);
+    walker.classList.toggle("on-top", p === headerInner);
+    if (p === titleEl) p.style.position = "relative";
     p.append(walker);
     measure();
     x = nx ?? rng[0] + Math.random() * Math.max(0, rng[1] - rng[0]);
   }
   function launch(up) {
     lastFlight = performance.now();
-    landTop = up && topRoom();
-    if (reduce) { setPerch(landTop ? headerInner : footer); walker.hidden = false; return; }
-    const fromPerch = !up && perch === headerInner && !walker.hidden;
+    landEl = up ? topSpot() : null;
+    if (reduce) { setPerch(landEl || footer); return; }
+    const fromPerch = !up && perch !== footer;
     const r = walker.getBoundingClientRect();
-    walker.hidden = false;
     document.body.append(walker);
     walker.classList.remove("on-top");
     walker.classList.add("flying");
     state = "fly"; goingUp = up;
     if (up) {
-      // come up from below the screen; aim at the gap in the header if there is one
+      // come up from below the screen and aim at the top perch
       let lo = 0, hi = innerWidth - WPX;
-      if (landTop) {
-        const hr = headerInner.getBoundingClientRect(), [a, b] = rangeOf(headerInner);
-        baseX = hr.left; targetY = hr.bottom - HPX; lo = baseX + a; hi = baseX + b;
+      if (landEl) {
+        const hr = landEl.getBoundingClientRect(), [a, b] = rangeOf(landEl);
+        baseX = hr.left; targetY = (landEl === headerInner ? hr.bottom : hr.top) - HPX; lo = baseX + a; hi = baseX + b;
       }
       fx = lo + Math.random() * Math.max(0, hi - lo); fy = innerHeight + 10; vy = -340; vx = 0;
     } else {
@@ -261,7 +266,7 @@
     if (state === "fly" && goingUp) {
       fy += vy * dt;
       fx += Math.sin(now / 250) * 20 * dt; // a little side-to-side wobble
-      if (landTop && fy <= targetY) { setPerch(headerInner, Math.max(rng[0], Math.min(rng[1], fx - baseX))); state = "walk"; wait = 0.8; }
+      if (landEl && fy <= targetY) { setPerch(landEl, Math.max(rng[0], Math.min(rng[1], fx - baseX))); state = "walk"; wait = 0.8; }
       else if (fy < -HPX - 10) { setPerch(footer); state = "walk"; }
       else walker.style.transform = `translate(${fx}px, ${fy}px) scaleX(${dir})`;
     } else if (state === "fly") {
@@ -291,16 +296,10 @@
     requestAnimationFrame(tick);
   }
 
-  // start: on the header if we're at the top and it has room, flying in from above if it has none, else on the footer
-  if (headerInner && scrollY < 60) {
-    home = "top";
-    if (topRoom()) setPerch(headerInner);
-    else {
-      setPerch(footer);
-      walker.hidden = true;
-      setTimeout(() => { if (home === "top" && state !== "fly") { home = "bottom"; launch(false); } }, 1200);
-    }
-  } else { setPerch(footer); armed = scrollY > 400; }
+  // start at the top perch if we're at the top of the page, else on the footer
+  const start = scrollY < 60 && topSpot();
+  if (start) { home = "top"; setPerch(start); }
+  else { setPerch(footer); armed = scrollY > 400; }
   // only fly on big moves (leaving the top / coming back to it), at most once every 4 s
   addEventListener("scroll", () => {
     if (scrollY > 400) armed = true;
@@ -311,7 +310,7 @@
   addEventListener("resize", () => {
     if (state === "fly") return;
     measure();
-    if (perch === headerInner && rng[1] < rng[0]) setPerch(footer); // header got too narrow
+    if (perch !== footer && rng[1] < rng[0]) setPerch(topSpot() || footer); // top perch got too narrow
   });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(walker);
   kick();

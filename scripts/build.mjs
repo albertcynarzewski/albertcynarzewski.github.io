@@ -278,15 +278,16 @@ function home(lang) {
 
   const certGroups = certs
     .map((g) => {
-      const items = g.items.map((c) => {
+      const cert = (c) => {
         const name = esc(typeof c.name === "string" ? c.name : c.name[lang]);
+        if (c.items) return `${name}: ${c.items.map(cert).join(", ")}`;
         return c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${name}</a>` : name;
-      });
-      return `<div class="skill-group"><dt>${esc(g[lang])}</dt><dd>${items.join(", ")}</dd></div>`;
+      };
+      return `<div class="skill-group"><dt>${esc(g[lang])}</dt><dd><ul class="cert-list" role="list">${g.items.map((c) => `<li>${cert(c)}</li>`).join("")}</ul></dd></div>`;
     })
     .join("\n");
   const certBadges = certs
-    .flatMap((g) => g.items.filter((c) => c.badge))
+    .flatMap((g) => g.items.flatMap((c) => c.items || [c]).filter((c) => c.badge))
     .map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener"><img src="${c.badge}" alt="${esc(typeof c.name === "string" ? c.name : c.name[lang])}" width="88" height="88" loading="lazy"></a></li>`)
     .join("");
 

@@ -62,7 +62,7 @@ export const ui = {
     pressLead: "Big creators played my games on their channels.",
     aboutTitle: "About",
     skillsTitle: "Skills",
-    certsTitle: "Certificates",
+    certsTitle: "Certifications & Courses",
     contactTitle: "Contact",
     contactLead: "Open to Unity, game developer and mobile roles in Bydgoszcz or remote. Email is fastest.",
     copy: "Copy",
@@ -127,7 +127,7 @@ export const ui = {
     pressLead: "Duzi twórcy grali w moje gry na swoich kanałach.",
     aboutTitle: "O mnie",
     skillsTitle: "Umiejętności",
-    certsTitle: "Certyfikaty",
+    certsTitle: "Certyfikaty i kursy",
     contactTitle: "Kontakt",
     contactLead: "Szukam pracy jako Unity / game developer / mobile, w Bydgoszczy lub zdalnie. Najszybciej przez e-mail.",
     copy: "Kopiuj",
@@ -1160,29 +1160,31 @@ export const skills = [
 // Certificates under Skills. `url` is optional; add the rest when Albert sends the links.
 export const certs = [
   {
-    en: "English", pl: "Angielski",
-    items: [{ name: { en: "EF SET: C1 Advanced, 64/100", pl: "EF SET: C1 (zaawansowany), 64/100" }, url: "https://cert.efset.org/en/Wm1C9P" }],
-  },
-  {
-    en: "Google", pl: "Google",
+    en: "Certifications", pl: "Certyfikaty",
     items: [
-      { name: "Google AdMob Certification", url: "https://skillshop.credential.net/d1283b2a-81ec-4ad3-8bec-9329d8c78142", badge: "/assets/img/certs/google-admob.webp" },
-      { name: "Google Ads Apps Certification", url: "https://skillshop.credential.net/d827e3e5-f944-4270-b216-04708cf0d0ba", badge: "/assets/img/certs/google-ads-apps.webp" },
-      { name: "Google Ads Search Certification", url: "https://skillshop.credential.net/4f9c83ba-3b76-4941-8209-4cc27e855ac5", badge: "/assets/img/certs/google-ads-search.webp" },
       { name: "Google Play Academy: Store Listing Certificate", url: "https://www.credential.net/699e9cd8-2aa4-4ca4-bc17-d2e6afff0113", badge: "/assets/img/certs/google-play-store-listing.webp" },
-      { name: "Google Skills: Introduction to Generative AI", url: "https://www.skills.google/public_profiles/bd495e25-e94c-4339-b56e-71cf819a69b6/badges/30006631", badge: "/assets/img/certs/google-skills-gen-ai.webp" },
+      { name: "Google Ads Search Certification", url: "https://skillshop.credential.net/4f9c83ba-3b76-4941-8209-4cc27e855ac5", badge: "/assets/img/certs/google-ads-search.webp" },
+      { name: "Google Ads Apps Certification", url: "https://skillshop.credential.net/d827e3e5-f944-4270-b216-04708cf0d0ba", badge: "/assets/img/certs/google-ads-apps.webp" },
+      { name: "HubSpot Inbound Sales Certification", url: "https://app-eu1.hubspot.com/academy/achievements/7l9wl7wy/en/1/albert-cynarzewski/inbound-sales-certified", badge: "/assets/img/certs/hubspot-inbound-sales.webp" },
+      { name: { en: "EF SET English: C1 Advanced, 64/100", pl: "EF SET, angielski: C1 (zaawansowany), 64/100" }, url: "https://cert.efset.org/en/Wm1C9P" },
     ],
   },
-  { en: "Cisco", pl: "Cisco", items: [{ name: "Introduction to Cybersecurity", url: "https://www.credly.com/badges/e9a6577b-7d3d-463c-9ae3-bfb894f47a2e/public_url", badge: "/assets/img/certs/cisco-intro-cybersecurity.webp" }] },
-  { en: "HubSpot", pl: "HubSpot", items: [{ name: "HubSpot Inbound Sales Certification", url: "https://app-eu1.hubspot.com/academy/achievements/7l9wl7wy/en/1/albert-cynarzewski/inbound-sales-certified", badge: "/assets/img/certs/hubspot-inbound-sales.webp" }] },
   {
-    en: "Anthropic Academy (12)", pl: "Anthropic Academy (12)",
+    en: "Courses & badges", pl: "Kursy i odznaki",
     items: [
-      ["Claude 101", "239a6bwfgfvq"], ["Claude Code 101", "9p35jd5crfch"], ["Claude Platform 101", "ry6c3o2qhbt2"],
-      ["Introduction to Claude Cowork", "732jgc8j58on"], ["Claude Code in Action", "h6pz4emepg4o", "/assets/img/certs/anthropic-claude-code.svg"],
-      ["AI Fluency: Framework & Foundations", "va9iou9yabe4"], ["Building with the Claude API", "77bbbkw2tk7t"],
-      ["Introduction to Model Context Protocol", "u9r3ytcrxubp"], ["Introduction to agent skills", "b6jqvncd7v26"],
-      ["Introduction to subagents", "6bkhxf3w8axn"], ["AI Fluency for Builders", "p4cafebxssfa"], ["AI Fluency for Creative Work", "thrwnw4jckev"],
-    ].map(([name, id, badge]) => ({ name, url: id && `https://verify.skilljar.com/c/${id}`, badge })),
+      { name: "Google Skills: Introduction to Generative AI", url: "https://www.skills.google/public_profiles/bd495e25-e94c-4339-b56e-71cf819a69b6/badges/30006631", badge: "/assets/img/certs/google-skills-gen-ai.webp" },
+      { name: "Cisco: Introduction to Cybersecurity", url: "https://www.credly.com/badges/e9a6577b-7d3d-463c-9ae3-bfb894f47a2e/public_url", badge: "/assets/img/certs/cisco-intro-cybersecurity.webp" },
+      { name: "Get Started with Google AdMob", url: "https://skillshop.credential.net/d1283b2a-81ec-4ad3-8bec-9329d8c78142", badge: "/assets/img/certs/google-admob.webp" },
+      {
+        name: "Anthropic Academy (12)",
+        items: [
+          ["Claude 101", "239a6bwfgfvq"], ["Claude Code 101", "9p35jd5crfch"], ["Claude Platform 101", "ry6c3o2qhbt2"],
+          ["Introduction to Claude Cowork", "732jgc8j58on"], ["Claude Code in Action", "h6pz4emepg4o", "/assets/img/certs/anthropic-claude-code.svg"],
+          ["AI Fluency: Framework & Foundations", "va9iou9yabe4"], ["Building with the Claude API", "77bbbkw2tk7t"],
+          ["Introduction to Model Context Protocol", "u9r3ytcrxubp"], ["Introduction to agent skills", "b6jqvncd7v26"],
+          ["Introduction to subagents", "6bkhxf3w8axn"], ["AI Fluency for Builders", "p4cafebxssfa"], ["AI Fluency for Creative Work", "thrwnw4jckev"],
+        ].map(([name, id, badge]) => ({ name, url: `https://verify.skilljar.com/c/${id}`, badge })),
+      },
+    ],
   },
 ];

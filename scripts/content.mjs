@@ -35,13 +35,13 @@ export const ui = {
     htmlLang: "en",
     title: "Albert Cynarzewski | Unity & Roblox Game Developer",
     description:
-      "Unity and Roblox game developer from Bydgoszcz, Poland. 4 mobile games on Google Play, a Roblox game with 100M+ visits. Open to Unity, game developer and mobile roles.",
+      "Unity and Roblox game developer from Bydgoszcz, Poland. 4 mobile games on Google Play, a Roblox game with ~100M visits. Open to Unity, game developer and mobile roles.",
     nav: { games: "Games", featured: "Featured in", about: "About", contact: "Contact" },
     langSwitch: "PL",
     langSwitchLabel: "Polska wersja",
     role: "Unity & Roblox Game Developer",
     pitch:
-      "I build games from the first line of code to the store listing. 4 mobile games on Google Play, a Roblox game with 100M+ visits.",
+      "I build games from the first line of code to the store listing. 4 mobile games on Google Play, a Roblox game with ~100M visits.",
     seeGames: "See my games",
     downloadCv: "Download CV",
     contact: "Contact",
@@ -49,7 +49,7 @@ export const ui = {
     heroCaption: "Every Second You Get Older, the Roblox game I led: your avatar gets older every second.",
     heroAlt: "The same Roblox avatar at age 2, age 99, and a hidden final form marked with question marks.",
     stats: [
-      { value: "100M+", label: "visits on the Roblox game I led" },
+      { value: "~100M", label: "visits on the Roblox game I led" },
       { value: "4", label: "games shipped on Google Play" },
       { value: "~100", label: "Roblox games built since 2018" },
       { value: "13.7M", label: "subscribers on the biggest channel that played my game" },
@@ -100,13 +100,13 @@ export const ui = {
     htmlLang: "pl",
     title: "Albert Cynarzewski | Twórca gier Unity i Roblox",
     description:
-      "Twórca gier Unity i Roblox z Bydgoszczy. 4 gry mobilne w Google Play i gra na Robloxie z ponad 100 mln wizyt. Otwarty na role Unity, game developer i mobile.",
+      "Twórca gier Unity i Roblox z Bydgoszczy. 4 gry mobilne w Google Play i gra na Robloxie z ok. 100 mln wizyt. Otwarty na role Unity, game developer i mobile.",
     nav: { games: "Gry", featured: "W mediach", about: "O mnie", contact: "Kontakt" },
     langSwitch: "EN",
     langSwitchLabel: "English version",
     role: "Twórca gier Unity i Roblox",
     pitch:
-      "Tworzę gry od pierwszej linijki kodu po stronę w sklepie. 4 gry mobilne w Google Play i gra na Robloxie z ponad 100 mln wizyt.",
+      "Tworzę gry od pierwszej linijki kodu po stronę w sklepie. 4 gry mobilne w Google Play i gra na Robloxie z ok. 100 mln wizyt.",
     seeGames: "Zobacz moje gry",
     downloadCv: "Pobierz CV",
     contact: "Kontakt",
@@ -114,7 +114,7 @@ export const ui = {
     heroCaption: "Every Second You Get Older, gra na Robloxie, którą prowadziłem: twój awatar starzeje się co sekundę.",
     heroAlt: "Ten sam awatar z Robloxa w wieku 2 i 99 lat oraz ukryta ostatnia forma oznaczona znakami zapytania.",
     stats: [
-      { value: "100 mln+", label: "wizyt w grze na Robloxie, którą prowadziłem" },
+      { value: "~100 mln", label: "wizyt w grze na Robloxie, którą prowadziłem" },
       { value: "4", label: "gry wydane w Google Play" },
       { value: "~100", label: "gier na Robloxie od 2018 roku" },
       { value: "13,7 mln", label: "subskrypcji ma największy kanał, który grał w moją grę" },
@@ -240,7 +240,7 @@ export const projects = [
     team: false,
     video: "WGCVa7-mqgg",
     cover: "/assets/img/talking-pigeon/cover.webp",
-    stat: { en: "6.5K+ downloads", pl: "6,5 tys.+ pobrań" },
+    stat: { en: "6.5K+ downloads on Google Play", pl: "6,5 tys.+ pobrań w Google Play" },
     links: [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.talkingpigeon" },
       { kind: "itch", url: "https://piegeon-studios.itch.io/talking-pigeon" },
@@ -429,7 +429,7 @@ export const projects = [
     team: false,
     video: "VQK06FAy5Qk",
     cover: "/assets/img/searious-battles/shot-2.webp",
-    stat: { en: "15 enemy crews", pl: "15 wrogich załóg" },
+    stat: { en: "Live on Google Play · 15 enemy crews", pl: "Dostępna w Google Play · 15 wrogich załóg" },
     links: [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" },
       { kind: "itch", url: "https://piegeon-studios.itch.io/searious-battles" },
@@ -1081,8 +1081,8 @@ export const more = [
       { src: "/assets/img/dziadek-komodor/shot-3.webp", alt: { en: "A black PC build with an MSI liquid cooler and sleeved cables.", pl: "Czarny komputer z chłodzeniem wodnym MSI i oplecionymi kablami." } },
       { src: "/assets/img/dziadek-komodor/shot-4.webp", alt: { en: "A laptop opened up for repair, with the motherboard and fan exposed.", pl: "Laptop rozebrany do naprawy, z odsłoniętą płytą główną i wentylatorem." } },
     ],
-    en: "Website for my PC and electronics repair business: contact forms that post to Discord, plus business email.",
-    pl: "Strona mojej firmy naprawiającej komputery i elektronikę: formularze kontaktowe wysyłane na Discorda i firmowy e-mail.",
+    en: "Website for the repair business I co-founded: contact forms that post to Discord, plus business email.",
+    pl: "Strona firmy, którą współprowadzę: formularze kontaktowe wysyłane na Discorda i firmowy e-mail.",
   },
   {
     title: "Long Distance",

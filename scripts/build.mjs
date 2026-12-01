@@ -327,7 +327,7 @@ ${header(lang, "/", true)}
           <p class="hero-pitch">${t.pitch}</p>
           <div class="hero-ctas">
             <a class="btn btn-accent" href="#games">${t.seeGames}</a>
-            ${cv[lang] ? `<a class="btn btn-ghost" href="${cv[lang]}" download>${t.downloadCv}</a>` : ""}
+            ${cv[lang] ? `<a class="btn btn-ghost" href="${cv[lang]}" download="Albert_Cynarzewski_CV_${lang.toUpperCase()}.pdf">${t.downloadCv}</a>` : ""}
             <a class="btn btn-ghost" href="#contact">${t.contact}</a>
           </div>
           <p class="hero-loc muted">${t.location}</p>
@@ -342,7 +342,7 @@ ${header(lang, "/", true)}
           </div>
           <a class="hero-shot" href="${heroHref}"><img src="/assets/img/every-second-you-get-older/shot-1.webp"${srcset("/assets/img/every-second-you-get-older/shot-1.webp", 1280, "(max-width: 1240px) 100vw, 1180px")} alt="${esc(t.heroAlt)}" width="1280" height="720" fetchpriority="high" decoding="async"></a>
           <ul class="hud" role="list" aria-label="${lang === "en" ? "Highlights" : "Najważniejsze liczby"}">
-            ${t.stats.map((s) => `<li><span class="hud-value">${esc(s.value)}</span><span class="hud-label">${esc(s.label)}</span></li>`).join("\n            ")}
+            ${t.stats.map((s) => `<li><span class="hud-value">${esc(s.value)}</span> <span class="hud-label">${esc(s.label)}</span></li>`).join("\n            ")}
           </ul>
         </div>
         <figcaption class="muted">${esc(t.heroCaption)} <a class="text-link" href="${heroHref}">${t.viewProject}</a></figcaption>

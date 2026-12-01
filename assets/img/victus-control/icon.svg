@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- VictusControl tray icon: white V on a red disc -->
+  <rect width="96" height="96" rx="20" fill="#16161a"/>
+  <circle cx="48" cy="48" r="34" fill="#e22648"/>
+  <path d="M33 30h9l6 23 6-23h9L52 66h-8z" fill="#fff"/>
+</svg>

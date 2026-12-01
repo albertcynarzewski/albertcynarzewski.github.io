@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Made-up badge for the Anthropic Academy "Claude Code in Action" certificate, styled like the Google badges -->
+  <defs>
+    <path id="top" d="M78 200a122 122 0 0 1 244 0"/>
+    <path id="bot" d="M54 200a146 146 0 0 0 292 0"/>
+  </defs>
+  <circle cx="200" cy="200" r="194" fill="#f5f0e8" stroke="#d6cdc0" stroke-width="4"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="#3d3929" text-anchor="middle">
+    <text font-size="31" letter-spacing="2"><textPath href="#top" startOffset="50%">ANTHROPIC ACADEMY</textPath></text>
+    <text font-size="24" letter-spacing="2"><textPath href="#bot" startOffset="50%">CLAUDE CODE IN ACTION</textPath></text>
+  </g>
+  <g fill="#3d3929"><circle cx="40" cy="200" r="5"/><circle cx="360" cy="200" r="5"/></g>
+  <circle cx="200" cy="200" r="82" fill="none" stroke="#e8ddd0" stroke-width="22"/>
+  <path d="M200 118a82 82 0 1 1-71 41" fill="none" stroke="#d97757" stroke-width="22" stroke-linecap="round"/>
+  <g transform="translate(200 200)" stroke="#d97757" stroke-width="13" stroke-linecap="round">
+    <path d="M0-42V42M-42 0H42M-30-30L30 30M-30 30L30-30"/>
+    <path d="M-16-39L16 39M-39-16L39 16M-39 16L39-16M-16 39L16-39" stroke-width="9"/>
+  </g>
+</svg>

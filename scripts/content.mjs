@@ -55,7 +55,7 @@ export const ui = {
       { value: "13.7M", label: "subscribers on the biggest channel that played my game" },
     ],
     featuredTitle: "Featured games",
-    featuredLead: "Best first, with gameplay, my role and the numbers.",
+    featuredLead: "Best first, each with a video, my role and the numbers.",
     moreTitle: "More projects",
     moreLead: "Smaller games, tools and side projects.",
     pressTitle: "Featured in",
@@ -120,7 +120,7 @@ export const ui = {
       { value: "13,7 mln", label: "subskrypcji ma największy kanał, który grał w moją grę" },
     ],
     featuredTitle: "Wybrane gry",
-    featuredLead: "Najlepsze na początku: gameplay, moja rola i liczby.",
+    featuredLead: "Najlepsze na początku, każda z filmem, moją rolą i liczbami.",
     moreTitle: "Inne projekty",
     moreLead: "Mniejsze gry, narzędzia i projekty poboczne.",
     pressTitle: "W mediach",
@@ -427,12 +427,13 @@ export const projects = [
     platforms: ["Android", "Unity", "C#"],
     dates: "2026",
     team: false,
-    video: null,
+    video: "VQK06FAy5Qk",
     cover: "/assets/img/searious-battles/shot-2.webp",
     stat: { en: "15 enemy crews", pl: "15 wrogich załóg" },
     links: [
       { kind: "play", url: "https://play.google.com/store/apps/details?id=com.piegeon.seariousbattles" },
       { kind: "itch", url: "https://piegeon-studios.itch.io/searious-battles" },
+      { kind: "trailer", url: "https://youtu.be/VQK06FAy5Qk" },
     ],
     stack: ["Unity", "C#", "Unity IAP", "Play Games Services", "AdMob", "Google Play Console"],
     gallery: [
@@ -776,6 +777,83 @@ export const more = [
     },
   },
   {
+    title: "VictusControl",
+    tags: ["C#", ".NET", "Reverse engineering", "HID++", "Claude Code"],
+    links: [],
+    icon: "/assets/img/victus-control/icon.svg",
+    shotCols: 3, // one tall shot, same as the phone setup card
+    shotRatio: "425 / 996",
+    shots: [
+      { src: "/assets/img/victus-control/shot-1.webp", alt: { en: "The VictusControl tray popup: Quiet, Balanced and Performance modes, max fan, battery care and other BIOS switches, battery health 88%, and the G502 X mouse section with DPI steps, sniper DPI, polling rate and a clickable drawing of the mouse for remapping buttons.", pl: "Okienko VictusControl z zasobnika: tryby Quiet, Balanced i Performance, maksymalny wentylator, ochrona baterii i inne przełączniki BIOS-u, kondycja baterii 88% oraz sekcja myszy G502 X z krokami DPI, DPI snajperskim, częstotliwością odpytywania i klikalnym rysunkiem myszy do przypisywania przycisków." } },
+    ],
+    en: "A 65 KB Windows tray app that replaces HP OMEN Gaming Hub, myHP and Logitech G HUB on my HP Victus 15. With Claude Code I decompiled the vendor software to find how it talks to the hardware, then rebuilt only the parts Windows can't already do: BIOS performance modes, fans, battery care and the mouse's DPI, polling rate and buttons. No frameworks or installers. It uses 45–60 MB of RAM where OMEN Gaming Hub alone used about 390 MB, and the cleanup freed about 13 GB of disk.",
+    pl: "Aplikacja w zasobniku Windows ważąca 65 KB, która zastępuje HP OMEN Gaming Hub, myHP i Logitech G HUB na moim HP Victus 15. Razem z Claude Code zdekompilowałem oprogramowanie producentów, żeby sprawdzić, jak rozmawia ze sprzętem, i odtworzyłem tylko to, czego Windows sam nie potrafi: tryby wydajności z BIOS-u, wentylatory, ochronę baterii oraz DPI, częstotliwość odpytywania i przyciski myszy. Bez frameworków i instalatorów. Zużywa 45–60 MB RAM-u, gdy sam OMEN Gaming Hub brał około 390 MB, a sprzątanie zwolniło około 13 GB na dysku.",
+    details: {
+      en: {
+        summary: "How it works",
+        groups: [
+          { h: "Laptop (HP BIOS)", items: [
+            ["Performance modes", "Quiet, Balanced and Performance change the BIOS fan and power profile and the GPU's extra power boost, which Windows' own power modes don't touch."],
+            ["Fans and sensors", "a max fan switch, live fan speeds, and GPU temperature and load through NVIDIA's NVML."],
+            ["BIOS options", "battery care, fans always on and F1–F12 without Fn, plus battery wear, capacity and charge cycles. The laptop's hub key now opens this app."],
+          ] },
+          { h: "Mouse (Logitech G502 X)", items: [
+            ["Settings", "DPI steps, starting DPI, sniper DPI and polling rate, with a live DPI readout."],
+            ["Extra DPI", "steps above the sensor's 25,600 limit use Windows pointer acceleration, every step is scaled to match, and boosted steps turn amber."],
+            ["Buttons", "remapped on a clickable drawing of the mouse: mouse buttons, DPI functions, media keys or recorded shortcuts."],
+            ["On the mouse", "everything is saved to the mouse's own memory, so it works with no software running, even on other PCs."],
+          ] },
+          { h: "Reverse engineering", items: [
+            ["HP side", "I decompiled OMEN Gaming Hub's .NET libraries with a small instruction-level dumper I wrote in PowerShell. That showed HP's private BIOS commands for thermal modes, max fan, GPU power boost and the graphics switch, each tested on the real hardware before use."],
+            ["Logitech side", "I mapped the HID++ 2.0 protocol and the G502 X's profile memory by reading its storage directly: DPI table, polling rate, button bindings and the CRC. The app writes only the bytes it changes and reads them back to verify."],
+            ["Stack", "C# on .NET Framework, compiled with the compiler built into Windows. A custom-drawn dark popup; hardware through WMI (HP BIOS), raw HID calls through the Windows API (mouse) and NVML (GPU)."],
+          ] },
+          { h: "Problems solved", items: [
+            ["13-second open", "almost all of it was HP's slow BIOS-settings interface. Now the popup shows cached values instantly, refreshes in about 0.7 s, and reads the slow settings once at startup."],
+            ["Mouse jam", "after a few saves the mouse's settings channel stopped answering, because .NET file streams leaked unfinished reads. Raw Windows I/O that always cancels unanswered requests fixed it, confirmed by a stress test."],
+            ["Hidden bindings", "G HUB had been covering leftover bindings (the DPI buttons sent Ctrl+C and Ctrl+V). I restored the factory layout from the mouse's read-only memory."],
+            ["Polish Windows", "the admin check broke because the Administrators group has a translated name, so the scripts use a language-independent check."],
+          ] },
+          { h: "Upkeep", items: [
+            ["Guard script", "removes anything Windows updates bring back and blocks automatic manufacturer-app installs. 30+ bloat apps and services stay removed."],
+            ["Reinstall", "a one-click script restores everything after reinstalling Windows, and offers Logitech's driver only if a racing wheel is plugged in."],
+          ] },
+        ],
+      },
+      pl: {
+        summary: "Jak to działa",
+        groups: [
+          { h: "Laptop (BIOS HP)", items: [
+            ["Tryby wydajności", "Quiet, Balanced i Performance zmieniają profil wentylatorów i zasilania w BIOS-ie oraz dodatkowy boost mocy GPU, czego nie robią tryby zasilania Windowsa."],
+            ["Wentylatory i czujniki", "przełącznik maksymalnego wentylatora, obroty na żywo oraz temperatura i obciążenie GPU przez NVML od NVIDII."],
+            ["Opcje BIOS-u", "ochrona baterii, stale włączone wentylatory i F1–F12 bez Fn, do tego zużycie, pojemność i liczba cykli baterii. Klawisz hub na laptopie otwiera teraz tę aplikację."],
+          ] },
+          { h: "Mysz (Logitech G502 X)", items: [
+            ["Ustawienia", "kroki DPI, DPI startowe, DPI snajperskie i częstotliwość odpytywania, z podglądem DPI na żywo."],
+            ["Dodatkowe DPI", "kroki powyżej limitu sensora 25 600 korzystają z przyspieszenia wskaźnika Windowsa, każdy krok jest do tego przeskalowany, a podbite kroki świecą na bursztynowo."],
+            ["Przyciski", "przypisywane na klikalnym rysunku myszy: przyciski myszy, funkcje DPI, klawisze multimedialne albo nagrane skróty klawiszowe."],
+            ["W pamięci myszy", "wszystko zapisuje się w pamięci samej myszy, więc działa bez żadnego programu, także na innych komputerach."],
+          ] },
+          { h: "Inżynieria wsteczna", items: [
+            ["Strona HP", "zdekompilowałem biblioteki .NET OMEN Gaming Hub małym narzędziem do zrzutu instrukcji, które napisałem w PowerShellu. Tak znalazłem prywatne komendy BIOS-u HP do trybów termicznych, maksymalnego wentylatora, boostu mocy GPU i przełącznika grafiki, każdą sprawdzoną na prawdziwym sprzęcie przed użyciem."],
+            ["Strona Logitecha", "rozpisałem protokół HID++ 2.0 i pamięć profili G502 X, czytając ją bezpośrednio: tablicę DPI, częstotliwość odpytywania, przypisania przycisków i sumę kontrolną CRC. Aplikacja zapisuje tylko zmienione bajty i sprawdza je ponownym odczytem."],
+            ["Technologie", "C# na .NET Framework, kompilowany kompilatorem wbudowanym w Windowsa. Ciemne okienko rysowane od zera; sprzęt przez WMI (BIOS HP), surowe wywołania HID przez Windows API (mysz) i NVML (GPU)."],
+          ] },
+          { h: "Rozwiązane problemy", items: [
+            ["13 sekund otwierania", "prawie cały ten czas zajmował wolny interfejs ustawień BIOS-u HP. Teraz okienko od razu pokazuje zapamiętane wartości, odświeża je w około 0,7 s, a wolne ustawienia czyta raz przy starcie."],
+            ["Zawieszona mysz", "po kilku zapisach kanał ustawień myszy przestawał odpowiadać, bo strumienie plików .NET gubiły niedokończone odczyty. Naprawiło to surowe I/O Windowsa, które zawsze anuluje zapytania bez odpowiedzi, co potwierdził test obciążeniowy."],
+            ["Ukryte przypisania", "G HUB zasłaniał stare przypisania (przyciski DPI wysyłały Ctrl+C i Ctrl+V). Przywróciłem fabryczny układ z pamięci tylko do odczytu myszy."],
+            ["Polski Windows", "sprawdzanie uprawnień admina się psuło, bo grupa Administratorzy ma przetłumaczoną nazwę, więc skrypty używają sprawdzenia niezależnego od języka."],
+          ] },
+          { h: "Utrzymanie", items: [
+            ["Skrypt strażnik", "usuwa wszystko, co przywracają aktualizacje Windowsa, i blokuje automatyczną instalację aplikacji producentów. Ponad 30 zbędnych aplikacji i usług nie wraca."],
+            ["Reinstalacja", "skrypt jednym kliknięciem przywraca wszystko po ponownej instalacji Windowsa, a sterownik Logitecha proponuje tylko wtedy, gdy podłączona jest kierownica."],
+          ] },
+        ],
+      },
+    },
+  },
+  {
     title: { en: "Claude Code on my phone", pl: "Claude Code na telefonie" },
     tags: ["Termux", "Linux", "ADB", "Gradle"],
     links: [],
@@ -1085,13 +1163,26 @@ export const certs = [
     en: "English", pl: "Angielski",
     items: [{ name: { en: "EF SET: C1 Advanced, 64/100", pl: "EF SET: C1 (zaawansowany), 64/100" }, url: "https://cert.efset.org/en/Wm1C9P" }],
   },
-  { en: "Google", pl: "Google", items: [{ name: "Google Skills: Introduction to Generative AI" }] },
+  {
+    en: "Google", pl: "Google",
+    items: [
+      { name: "Google AdMob Certification", url: "https://skillshop.credential.net/d1283b2a-81ec-4ad3-8bec-9329d8c78142", badge: "/assets/img/certs/google-admob.webp" },
+      { name: "Google Ads Apps Certification", url: "https://skillshop.credential.net/d827e3e5-f944-4270-b216-04708cf0d0ba", badge: "/assets/img/certs/google-ads-apps.webp" },
+      { name: "Google Ads Search Certification", url: "https://skillshop.credential.net/4f9c83ba-3b76-4941-8209-4cc27e855ac5", badge: "/assets/img/certs/google-ads-search.webp" },
+      { name: "Google Play Academy: Store Listing Certificate", url: "https://www.credential.net/699e9cd8-2aa4-4ca4-bc17-d2e6afff0113", badge: "/assets/img/certs/google-play-store-listing.webp" },
+      { name: "Google Skills: Introduction to Generative AI", url: "https://www.skills.google/public_profiles/bd495e25-e94c-4339-b56e-71cf819a69b6/badges/30006631", badge: "/assets/img/certs/google-skills-gen-ai.webp" },
+    ],
+  },
+  { en: "Cisco", pl: "Cisco", items: [{ name: "Introduction to Cybersecurity", url: "https://www.credly.com/badges/e9a6577b-7d3d-463c-9ae3-bfb894f47a2e/public_url", badge: "/assets/img/certs/cisco-intro-cybersecurity.webp" }] },
+  { en: "HubSpot", pl: "HubSpot", items: [{ name: "HubSpot Inbound Sales Certification", url: "https://app-eu1.hubspot.com/academy/achievements/7l9wl7wy/en/1/albert-cynarzewski/inbound-sales-certified", badge: "/assets/img/certs/hubspot-inbound-sales.webp" }] },
   {
     en: "Anthropic Academy (12)", pl: "Anthropic Academy (12)",
     items: [
-      "Claude 101", "Claude Code 101", "Claude Platform 101", "Introduction to Claude Cowork", "Claude Code in Action",
-      "AI Fluency: Framework & Foundations", "Building with the Claude API", "Introduction to Model Context Protocol",
-      "Introduction to agent skills", "Introduction to subagents", "AI Fluency for Builders", "AI Fluency for Creative Work",
-    ].map((name) => ({ name })),
+      ["Claude 101", "239a6bwfgfvq"], ["Claude Code 101", "9p35jd5crfch"], ["Claude Platform 101", "ry6c3o2qhbt2"],
+      ["Introduction to Claude Cowork", "732jgc8j58on"], ["Claude Code in Action", "h6pz4emepg4o", "/assets/img/certs/anthropic-claude-code.svg"],
+      ["AI Fluency: Framework & Foundations", "va9iou9yabe4"], ["Building with the Claude API", "77bbbkw2tk7t"],
+      ["Introduction to Model Context Protocol", "u9r3ytcrxubp"], ["Introduction to agent skills", "b6jqvncd7v26"],
+      ["Introduction to subagents", "6bkhxf3w8axn"], ["AI Fluency for Builders", "p4cafebxssfa"], ["AI Fluency for Creative Work", "thrwnw4jckev"],
+    ].map(([name, id, badge]) => ({ name, url: id && `https://verify.skilljar.com/c/${id}`, badge })),
   },
 ];

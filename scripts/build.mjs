@@ -285,6 +285,10 @@ function home(lang) {
       return `<div class="skill-group"><dt>${esc(g[lang])}</dt><dd>${items.join(", ")}</dd></div>`;
     })
     .join("\n");
+  const certBadges = certs
+    .flatMap((g) => g.items.filter((c) => c.badge))
+    .map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener"><img src="${c.badge}" alt="${esc(typeof c.name === "string" ? c.name : c.name[lang])}" width="88" height="88" loading="lazy"></a></li>`)
+    .join("");
 
   const contactLinks = [
     ["Studio", site.links.studio, "piegeon.de"],
@@ -385,6 +389,7 @@ ${pressCards}
         ${skillGroups}
         </dl>
         <h2>${t.certsTitle}</h2>
+        <ul class="cert-badges" role="list">${certBadges}</ul>
         <dl>
         ${certGroups}
         </dl>

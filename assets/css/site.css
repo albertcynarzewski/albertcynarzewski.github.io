@@ -270,6 +270,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .about-text h2, .about-skills h2 { margin-bottom: 8px; }
 .about-photo { width: 11rem; height: auto; border: 2px solid var(--line); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--accent); margin-bottom: 16px; }
 .about-skills dl { display: flex; flex-direction: column; }
+.cert-badges { list-style: none; padding: 0; margin: 4px 0 16px; display: flex; flex-wrap: wrap; gap: 12px; }
+.cert-badges img { display: block; width: 88px; height: 88px; transition: transform .15s; }
+.cert-badges a:hover img, .cert-badges a:focus-visible img { transform: scale(1.08); }
+@media (max-width: 520px) { .cert-badges img { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .cert-badges img { transition: none; } }
 .skill-group { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--line); }
 .skill-group:last-child { border-bottom: 1px solid var(--line); }
 .skill-group dt { font-weight: 800; }

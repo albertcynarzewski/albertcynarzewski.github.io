@@ -130,7 +130,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hero-text { padding-bottom: 6px; }
 .hero-role { font-family: var(--display); font-weight: 800; font-size: var(--step-1); color: var(--accent); letter-spacing: -.01em; }
 .hero-pitch { margin-top: 8px; line-height: 1.55; }
-.hero-ctas { display: flex; flex-wrap: wrap; gap: 14px 12px; margin-top: 24px; }
+/* main button on its own row, the other two as equal halves: even at every width */
+.hero-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; max-width: 26rem; }
+.hero-ctas .btn { justify-content: center; }
+.hero-ctas .btn:first-child { grid-column: 1 / -1; }
 .hero-loc { margin-top: 16px; font-size: var(--step--1); }
 .hero-video { margin: 48px 0 0; }
 .hero-video figcaption { font-size: var(--step--1); margin-top: 18px; max-width: 70ch; }
@@ -178,7 +181,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (max-width: 480px) {
   .window { box-shadow: 6px 6px 0 var(--accent); }
   .hero-video .window { margin-right: 6px; }
-  .hero-ctas .btn { flex: 1 1 auto; justify-content: center; }
   .screen-title { display: none; }
 }
 

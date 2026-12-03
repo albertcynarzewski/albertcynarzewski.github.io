@@ -94,6 +94,9 @@
   const heart = sprite(heartRows), heartEmpty = sprite(heartRows.map((r) => r.replace(/[mq]/g, "e")));
   const corn = sprite(["hyy", "yyy", ".y."]);
   const bread = sprite(["..CCCC..", ".CDDDDC.", "CDDDDDDC", "CDDDDDDC", "CDDDDDDC", "CCCCCCCC"]);
+  // ball of trash (cardboard, paper, a green bottle, a red can) and the bits it bursts into
+  const trash = sprite(["..xCCwx..", ".CCDwwnn.", "CDDCsnnnC", "rrCsssnCC", "rrwssCCDC", "CwwxCCDDr", ".CCwwrrr.", "..CCDCC..", "...xxx..."]);
+  const junk = [sprite(["Cs", "nC"]), sprite(["wr", "rw"]), sprite(["nn", "Cn"])];
   const btnRows = (icon) => ["AAAAAAAAAAA", "aaaaaaaaaaa", ...icon, "aaaaaaaaaaa", "SSSSSSSSSSS"].map((r, j) => (j && j < 10 ? "A" + r.slice(1, 10) + "S" : r));
   const BTN = {
     close: btnRows(["aiaaaaaiaa", "aaiaaaiaaa", "aaaiaiaaaa", "aaaaiaaaaa", "aaaiaiaaaa", "aaiaaaiaaa", "aiaaaaaiaa"].map((r) => "a" + r)),
@@ -183,6 +186,7 @@
     spit: () => { tone(260, 520, 0.1, "triangle", 0.08); noise(0.08, 0.04); },
     breadHit: () => tone(520, 380, 0.05, "square", 0.025),
     breadBreak: () => { noise(0.2, 0.07); tone(400, 120, 0.15, "triangle", 0.06); },
+    burst: () => { noise(0.35, 0.1); tone(220, 50, 0.3, "square", 0.06); },
     splash: () => { noise(0.45, 0.09); tone(500, 90, 0.35, "sine", 0.1); },
     start: () => [392, 523, 659, 784].forEach((f, i) => tone(f, f, 0.1, "square", 0.035, i * 0.08)),
     over: () => [523, 415, 330, 220].forEach((f, i) => tone(f, f * 0.97, 0.22, "triangle", 0.09, i * 0.16)),
@@ -382,6 +386,15 @@
     }
     const poof = (x, y, n, col, up = 0.8) => { for (let i = 0; i < n; i++) S.parts.push({ x, y, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - up) * 80, life: 0.5 + Math.random() * 0.4, col }); };
     const hitBox = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    // the trash ball pops in mid-air into a ring of small bits
+    function burst(br) {
+      br.dead = true; S.shake = Math.max(S.shake, 0.15);
+      poof(br.x + 5, br.y + 5, 14, "#b9742f", 0.5); sfx.burst();
+      for (let i = 0, a0 = Math.random() * 6; i < 7; i++) {
+        const a = a0 + (i / 7) * Math.PI * 2;
+        S.breads.push({ x: br.x + 3, y: br.y + 3, vx: Math.cos(a) * 60 + br.vx * 0.3, vy: Math.sin(a) * 60 + br.vy * 0.3, hp: 1, pts: 2, img: junk[i % 3] });
+      }
+    }
     function hurt(water) {
       S.lives--; S.inv = 1.5; S.shake = 0.3;
       if (water) { poof(S.px + 10, sea(), 14, "#7cc4ee", 1.2); sfx.splash(); S.py = S.ty = sea() - 50; }
@@ -419,22 +432,26 @@
       if (S.spawn <= 0) {
         const y = 4 + Math.random() * (H - 50);
         S.gulls.push({ x: W + 4, y, base: y, vx: -(38 + Math.random() * 30 + S.score * 0.12), ph: Math.random() * 6, amp: 4 + Math.random() * 14, dive: play && Math.random() < 0.35,
-          // from 100 points some gulls carry bread and spit it at you once
-          bread: play && S.score >= 100 && Math.random() < Math.min(0.45, 0.25 + S.score / 2000), fireAt: W * (0.45 + Math.random() * 0.35) });
+          // from 100 points some gulls carry bread and spit it at you once; from 500 some throw a ball of trash instead
+          carry: play && S.score >= 500 && Math.random() < 0.3 ? trash : play && S.score >= 100 && Math.random() < Math.min(0.45, 0.25 + S.score / 2000) ? bread : null,
+          fireAt: W * (0.45 + Math.random() * 0.35) });
         S.spawn = Math.max(0.3, 1.4 - S.score / 700) * (0.6 + Math.random() * 0.8) * (play ? 1 : 2);
         if (play && Math.random() < 0.3) sfx.squawk();
       }
-      // bread drifts slowly, takes 3 corn hits to break
+      // bread drifts slowly, takes 3 corn hits to break; trash balls burst when their fuse runs out or when shot
       for (const br of S.breads) {
         br.x += br.vx * dt; br.y += br.vy * dt;
+        if (br.fuse !== undefined && !br.dead && (br.fuse -= dt) <= 0) burst(br);
         if (!play) continue;
+        const w = br.img.width, h = br.img.height;
         for (const c of S.crumbs) {
-          if (c.dead || br.dead || !hitBox(c.x, c.y, 5, 5, br.x, br.y, 10, 8)) continue;
-          c.dead = true; br.hp--; poof(br.x + 5, br.y + 4, 3, "#f3d59a");
+          if (c.dead || br.dead || !hitBox(c.x, c.y, 5, 5, br.x, br.y, w, h)) continue;
+          c.dead = true; br.hp--; poof(br.x + w / 2, br.y + h / 2, 3, "#f3d59a");
           if (br.hp > 0) sfx.breadHit();
-          else { br.dead = true; S.score += 5; poof(br.x + 5, br.y + 4, 10, "#b9742f"); sfx.breadBreak(); }
+          else if (br.fuse !== undefined) { S.score += br.pts; burst(br); }
+          else { br.dead = true; S.score += br.pts; poof(br.x + w / 2, br.y + h / 2, 10, "#b9742f"); sfx.breadBreak(); }
         }
-        if (!br.dead && S.inv <= 0 && hitBox(S.px + 3, S.py + 8, 17, 6, br.x + 1, br.y + 1, 8, 6)) { br.dead = true; hurt(false); }
+        if (!br.dead && S.inv <= 0 && hitBox(S.px + 3, S.py + 8, 17, 6, br.x + 1, br.y + 1, w - 2, h - 2)) { br.dead = true; hurt(false); }
       }
       S.breads = S.breads.filter((br) => !br.dead && br.x > -10 && br.x < W + 10 && br.y > -10 && br.y < H);
       for (const g of S.gulls) {
@@ -443,10 +460,11 @@
         g.base = Math.min(g.base, sea() - 38);
         g.y = g.base + Math.sin(g.ph) * g.amp;
         if (!play) continue;
-        if (g.bread && g.x < g.fireAt && g.x > S.px + 30) {
-          const bx = g.x - 8, by = g.y + 7, dx = S.px + 10 - bx, dy = S.py + 8 - by, d = Math.hypot(dx, dy) || 1;
-          S.breads.push({ x: bx, y: by, vx: (dx / d) * 45, vy: (dy / d) * 45, hp: 3 });
-          g.bread = false; sfx.spit();
+        if (g.carry && g.x < g.fireAt && g.x > S.px + 30) {
+          const t = g.carry === trash, v = t ? 55 : 45;
+          const bx = g.x - 8, by = g.y + 6, dx = S.px + 10 - bx, dy = S.py + 8 - by, d = Math.hypot(dx, dy) || 1;
+          S.breads.push({ x: bx, y: by, vx: (dx / d) * v, vy: (dy / d) * v, img: g.carry, hp: t ? 1 : 3, pts: 5, fuse: t ? 0.7 + Math.random() * 0.4 : undefined });
+          g.carry = null; sfx.spit();
         }
         for (const c of S.crumbs) {
           if (!c.dead && hitBox(c.x, c.y, 5, 5, g.x + 1, g.y + 6, 34, 12)) {
@@ -474,9 +492,10 @@
       for (const c of S.clouds) b.drawImage(clouds[c.k], Math.round(c.x), Math.round(c.y));
       for (const g of S.gulls) {
         b.drawImage(gull[Math.floor(g.ph * 1.5) % 2], Math.round(g.x), Math.round(g.y));
-        if (g.bread) b.drawImage(bread, Math.round(g.x - 8), Math.round(g.y + 7));
+        if (g.carry) b.drawImage(g.carry, Math.round(g.x - 8), Math.round(g.y + 6));
       }
-      for (const br of S.breads) b.drawImage(bread, Math.round(br.x), Math.round(br.y));
+      // a trash ball about to pop shakes
+      for (const br of S.breads) b.drawImage(br.img, Math.round(br.x) + (br.fuse < 0.25 ? Math.round(Math.random() * 2 - 1) : 0), Math.round(br.y));
       for (const c of S.crumbs) b.drawImage(corn, Math.round(c.x), Math.round(c.y));
       if (S.mode !== "over" && !(S.inv > 0 && S.mode === "play" && Math.floor(S.t * 10) % 2)) b.drawImage(pig[2 + (Math.floor(S.t * 9) % 2)], Math.round(S.px), Math.round(S.py));
       b.fillStyle = OUT; b.fillRect(0, top, W, 1);

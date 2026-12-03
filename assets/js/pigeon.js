@@ -433,7 +433,7 @@
         const y = 4 + Math.random() * (H - 50);
         S.gulls.push({ x: W + 4, y, base: y, vx: -(38 + Math.random() * 30 + S.score * 0.12), ph: Math.random() * 6, amp: 4 + Math.random() * 14, dive: play && Math.random() < 0.35,
           // from 100 points some gulls carry bread and spit it at you once; from 500 some throw a ball of trash instead
-          carry: play && S.score >= 500 && Math.random() < 0.3 ? trash : play && S.score >= 100 && Math.random() < Math.min(0.45, 0.25 + S.score / 2000) ? bread : null,
+          carry: play && S.score >= 500 && Math.random() < 0.1 ? trash : play && S.score >= 100 && Math.random() < Math.min(0.45, 0.25 + S.score / 2000) ? bread : null,
           fireAt: W * (0.45 + Math.random() * 0.35) });
         S.spawn = Math.max(0.3, 1.4 - S.score / 700) * (0.6 + Math.random() * 0.8) * (play ? 1 : 2);
         if (play && Math.random() < 0.3) sfx.squawk();

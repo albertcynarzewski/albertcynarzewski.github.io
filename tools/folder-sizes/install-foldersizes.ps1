@@ -2187,9 +2187,11 @@ static class Program
     static void Main(string[] args)
     {
         if (args.Length == 2 && args[0] == "--selftest") { Environment.Exit(SelfTest(args[1])); return; }
-        string path = args.Length > 0 ? string.Join(" ", args) : Environment.CurrentDirectory;
-        path = path.Trim().Trim('"');
+        // Menu entries pass one quoted path, "Send to" passes one argument per selected item: use the first.
+        string path = args.Length == 0 ? Environment.CurrentDirectory : args[0].Trim().Trim('"');
         if (path.Length == 2 && path[1] == ':') path += "\\";
+        if (args.Length > 1 && !Directory.Exists(path) && !File.Exists(path)) path = string.Join(" ", args).Trim().Trim('"');
+        if (File.Exists(path)) path = Path.GetDirectoryName(path);
         if (!Directory.Exists(path))
         {
             MessageBox.Show("Folder not found:\n" + path, "Folder sizes");
@@ -2296,9 +2298,18 @@ $ap.SetValue('', $exe)
 $ap.Close()
 Write-Host "    OK" -ForegroundColor Green
 
+# Windows 11 26H2 Explorer was seen ignoring per-user menu entries, so also add "Send to > Folder sizes" (always per-user).
+$lnk = Join-Path ([Environment]::GetFolderPath('SendTo')) 'Folder sizes.lnk'
+$sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+$sc.TargetPath = $exe
+$sc.Description = 'Show folder sizes'
+$sc.Save()
+Write-Host "    OK: Send to > Folder sizes" -ForegroundColor Green
+
 Write-Host ""
 Write-Host "Installed!" -ForegroundColor Green
 Write-Host "  - In any folder (like C:\): click the address bar, type  foldersizes  and press Enter"
+Write-Host "  - Or right-click a folder > Send to (Wyslij do) > Folder sizes"
 Write-Host "  - Or Shift + right-click a folder, a drive or empty space > Show folder sizes"
 Write-Host "    (Windows 11 normal right-click: it's under 'Show more options')"
 }

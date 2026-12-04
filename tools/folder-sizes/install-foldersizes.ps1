@@ -536,13 +536,67 @@ static class Squarify
 
 static class UI
 {
-    public static float Scale = 1f;
-    public static readonly Font Font = new Font("Segoe UI", 9f);
-    public static readonly Font Bold = new Font("Segoe UI Semibold", 9f);
-    public static readonly Font Small = new Font("Segoe UI", 8f);
-    public static readonly Font Title = new Font("Segoe UI Semibold", 14f);
-    public static readonly Font Big = new Font("Segoe UI Semibold", 15f);
-    public static readonly Color Ink = Color.FromArgb(40, 40, 40), Muted = Color.FromArgb(110, 110, 110);
+    public static float Dpi = 1f, Zoom = 1f, Scale = 1f;
+    public static Font Font, Bold, Small, Title, Big;
+    public static bool Dark;
+    public static Color Back, Panel, Ink, Muted, Line, Hover, Sel, Track, Frame;
+
+    static UI() { SetZoom(1f); SetDark(false); }
+
+    // Old fonts are left alone, not disposed: controls may still point at them until restyled.
+    public static void SetZoom(float z)
+    {
+        Zoom = Math.Max(0.8f, Math.Min(2.5f, z));
+        Scale = Dpi * Zoom;
+        Font = new Font("Segoe UI", 9f * Zoom);
+        Bold = new Font("Segoe UI Semibold", 9f * Zoom);
+        Small = new Font("Segoe UI", 8f * Zoom);
+        Title = new Font("Segoe UI Semibold", 14f * Zoom);
+        Big = new Font("Segoe UI Semibold", 15f * Zoom);
+    }
+
+    public static void SetDark(bool dark)
+    {
+        Dark = dark;
+        Back = dark ? Color.FromArgb(32, 32, 32) : Color.White;
+        Panel = dark ? Color.FromArgb(43, 43, 43) : Color.FromArgb(243, 243, 243);
+        Ink = dark ? Color.FromArgb(232, 232, 232) : Color.FromArgb(40, 40, 40);
+        Muted = dark ? Color.FromArgb(160, 160, 160) : Color.FromArgb(105, 105, 105);
+        Line = dark ? Color.FromArgb(70, 70, 70) : Color.FromArgb(222, 222, 222);
+        Hover = dark ? Color.FromArgb(58, 58, 58) : Color.FromArgb(235, 235, 235);
+        Sel = dark ? Color.FromArgb(38, 79, 120) : Color.FromArgb(204, 232, 255);
+        Track = dark ? Color.FromArgb(62, 62, 62) : Color.FromArgb(232, 232, 232);
+        Frame = dark ? Color.FromArgb(95, 95, 95) : Color.FromArgb(150, 150, 150);
+    }
+
+    // Size warning colours: under 100 MB none, then yellow, red, and bold deep red from 10 GB.
+    public static Color SizeColor(long b)
+    {
+        if (b >= 10L << 30) return Dark ? Color.FromArgb(255, 70, 70) : Color.FromArgb(170, 0, 0);
+        if (b >= 1L << 30) return Dark ? Color.FromArgb(255, 125, 95) : Color.FromArgb(215, 60, 30);
+        if (b >= 100L << 20) return Dark ? Color.FromArgb(240, 200, 60) : Color.FromArgb(175, 125, 0);
+        return Color.Empty;
+    }
+    public static bool SizeBold(long b) { return b >= 10L << 30; }
+
+    public static void ColorSize(ListViewItem li, int col, long b)
+    {
+        var c = SizeColor(b);
+        if (c.IsEmpty) return;
+        li.UseItemStyleForSubItems = false;
+        li.SubItems[col].ForeColor = c;
+        if (SizeBold(b)) li.SubItems[col].Font = Bold;
+    }
+
+    public static bool WindowsIsDark()
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                return k != null && Equals(k.GetValue("AppsUseLightTheme"), 0);
+        }
+        catch { return false; }
+    }
 
     public static int S(int px) { return (int)(px * Scale); }
 
@@ -565,7 +619,7 @@ static class UI
     }
 
     public static Color ColorOf(object o) { var d = o as DirNode; return Cats.Colors[d != null ? d.MainCat() : ((FileEntry)o).Cat]; }
-    public static Color TextOn(Color c) { return c.R * 0.299 + c.G * 0.587 + c.B * 0.114 > 165 ? Ink : Color.White; }
+    public static Color TextOn(Color c) { return c.R * 0.299 + c.G * 0.587 + c.B * 0.114 > 165 ? Color.FromArgb(30, 30, 30) : Color.White; }
 
     public static string CatText(object o)
     {
@@ -589,9 +643,120 @@ static class UI
     }
 }
 
+// Applies the current theme and zoom to standard controls.
+static class Look
+{
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    static extern int SetWindowTheme(IntPtr h, string app, string id);
+    [DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+
+    public static void Theme(IntPtr h, string name) { try { SetWindowTheme(h, name, null); } catch { } }
+
+    public static void Strip(ToolStrip s) { s.Font = UI.Font; s.BackColor = UI.Panel; s.ForeColor = UI.Ink; }
+
+    public static void List(ListView l, float ratio)
+    {
+        l.BackColor = UI.Back; l.ForeColor = UI.Ink; l.Font = UI.Font;
+        if (ratio != 1f) foreach (ColumnHeader c in l.Columns) c.Width = (int)(c.Width * ratio);
+        Theme(l.Handle, UI.Dark ? "DarkMode_ItemsView" : "Explorer");
+        IntPtr header = SendMessage(l.Handle, 0x101F, IntPtr.Zero, IntPtr.Zero); // LVM_GETHEADER
+        if (header != IntPtr.Zero) Theme(header, UI.Dark ? "DarkMode_ItemsView" : "ItemsView");
+    }
+}
+
+// Makes a ListView's column header text follow the theme, via the header's custom-draw notifications.
+class HeaderInk : NativeWindow
+{
+    [StructLayout(LayoutKind.Sequential)] struct NMHDR { public IntPtr hwndFrom; public IntPtr idFrom; public int code; }
+    [StructLayout(LayoutKind.Sequential)] struct NMCUSTOMDRAW { public NMHDR hdr; public int stage; public IntPtr hdc; public int l, t, r, b; public IntPtr spec; public uint state; public IntPtr param; }
+    [DllImport("gdi32.dll")] static extern int SetTextColor(IntPtr hdc, int color);
+
+    public HeaderInk(ListView l)
+    {
+        if (l.IsHandleCreated) AssignHandle(l.Handle);
+        l.HandleCreated += delegate { AssignHandle(l.Handle); };
+        l.HandleDestroyed += delegate { ReleaseHandle(); };
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x004E) // WM_NOTIFY from the header
+        {
+            var cd = (NMCUSTOMDRAW)Marshal.PtrToStructure(m.LParam, typeof(NMCUSTOMDRAW));
+            if (cd.hdr.code == -12) // NM_CUSTOMDRAW
+            {
+                if (cd.stage == 1) { m.Result = (IntPtr)0x20; return; } // prepaint: ask for each item
+                if (cd.stage == 0x10001) { SetTextColor(cd.hdc, ColorTranslator.ToWin32(UI.Ink)); m.Result = IntPtr.Zero; return; }
+            }
+        }
+        base.WndProc(ref m);
+    }
+}
+
+class ThemeColors : ProfessionalColorTable
+{
+    public override Color ToolStripGradientBegin { get { return UI.Panel; } }
+    public override Color ToolStripGradientMiddle { get { return UI.Panel; } }
+    public override Color ToolStripGradientEnd { get { return UI.Panel; } }
+    public override Color ToolStripBorder { get { return UI.Panel; } }
+    public override Color ToolStripDropDownBackground { get { return UI.Panel; } }
+    public override Color ImageMarginGradientBegin { get { return UI.Panel; } }
+    public override Color ImageMarginGradientMiddle { get { return UI.Panel; } }
+    public override Color ImageMarginGradientEnd { get { return UI.Panel; } }
+    public override Color MenuBorder { get { return UI.Line; } }
+    public override Color MenuItemBorder { get { return UI.Sel; } }
+    public override Color MenuItemSelected { get { return UI.Hover; } }
+    public override Color MenuItemSelectedGradientBegin { get { return UI.Hover; } }
+    public override Color MenuItemSelectedGradientEnd { get { return UI.Hover; } }
+    public override Color MenuItemPressedGradientBegin { get { return UI.Panel; } }
+    public override Color MenuItemPressedGradientMiddle { get { return UI.Panel; } }
+    public override Color MenuItemPressedGradientEnd { get { return UI.Panel; } }
+    public override Color ButtonSelectedHighlight { get { return UI.Hover; } }
+    public override Color ButtonSelectedGradientBegin { get { return UI.Hover; } }
+    public override Color ButtonSelectedGradientMiddle { get { return UI.Hover; } }
+    public override Color ButtonSelectedGradientEnd { get { return UI.Hover; } }
+    public override Color ButtonSelectedBorder { get { return UI.Line; } }
+    public override Color ButtonPressedGradientBegin { get { return UI.Sel; } }
+    public override Color ButtonPressedGradientMiddle { get { return UI.Sel; } }
+    public override Color ButtonPressedGradientEnd { get { return UI.Sel; } }
+    public override Color ButtonPressedBorder { get { return UI.Line; } }
+    public override Color ButtonCheckedGradientBegin { get { return UI.Sel; } }
+    public override Color ButtonCheckedGradientMiddle { get { return UI.Sel; } }
+    public override Color ButtonCheckedGradientEnd { get { return UI.Sel; } }
+    public override Color ButtonCheckedHighlight { get { return UI.Sel; } }
+    public override Color ButtonCheckedHighlightBorder { get { return UI.Line; } }
+    public override Color CheckBackground { get { return UI.Sel; } }
+    public override Color CheckSelectedBackground { get { return UI.Sel; } }
+    public override Color CheckPressedBackground { get { return UI.Sel; } }
+    public override Color SeparatorDark { get { return UI.Line; } }
+    public override Color SeparatorLight { get { return UI.Panel; } }
+    public override Color StatusStripGradientBegin { get { return UI.Panel; } }
+    public override Color StatusStripGradientEnd { get { return UI.Panel; } }
+    public override Color OverflowButtonGradientBegin { get { return UI.Panel; } }
+    public override Color OverflowButtonGradientMiddle { get { return UI.Panel; } }
+    public override Color OverflowButtonGradientEnd { get { return UI.Panel; } }
+    public override Color GripDark { get { return UI.Panel; } }
+    public override Color GripLight { get { return UI.Panel; } }
+}
+
+class ThemeRenderer : ToolStripProfessionalRenderer
+{
+    public ThemeRenderer() : base(new ThemeColors()) { RoundedEdges = false; }
+
+    protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+    {
+        e.TextColor = !e.Item.Enabled || "muted".Equals(e.Item.Tag) ? UI.Muted : UI.Ink;
+        base.OnRenderItemText(e);
+    }
+
+    protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) { e.ArrowColor = UI.Ink; base.OnRenderArrow(e); }
+    protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) { }
+}
+
 class Canvas : Control
 {
-    public Canvas() { DoubleBuffered = true; ResizeRedraw = true; BackColor = Color.White; }
+    public Canvas() { DoubleBuffered = true; ResizeRedraw = true; }
 }
 
 // ===================== Circle (sunburst) =====================
@@ -609,7 +774,7 @@ class SunburstView : Control
     Seg hover;
     bool hoverCenter;
 
-    public SunburstView() { DoubleBuffered = true; ResizeRedraw = true; BackColor = Color.White; }
+    public SunburstView() { DoubleBuffered = true; ResizeRedraw = true; }
 
     public void SetRoot(DirNode r)
     {
@@ -661,20 +826,21 @@ class SunburstView : Control
 
     Color SegColor(Seg s)
     {
-        Color c = s.Item == null ? Color.FromArgb(210, 210, 210) : UI.Mix(UI.ColorOf(s.Item), Color.White, (s.Depth - 1) * 0.14f);
-        return s == hover ? UI.Mix(c, Color.Black, 0.2f) : c;
+        Color c = s.Item == null ? UI.Mix(UI.Back, UI.Muted, 0.35f) : UI.Mix(UI.ColorOf(s.Item), UI.Back, (s.Depth - 1) * 0.14f);
+        if (s != hover) return c;
+        return UI.Dark ? UI.Mix(c, Color.White, 0.3f) : UI.Mix(c, Color.Black, 0.2f);
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(BackColor);
+        g.Clear(UI.Back);
         if (root == null) return;
         float cx, cy, r0, ring;
         Geo(out cx, out cy, out r0, out ring);
         if (r0 < 10) return;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using (var sep = new Pen(BackColor, 1f))
+        using (var sep = new Pen(UI.Back, 1f))
             foreach (var s in segs)
                 using (var p = SegPath(s, cx, cy, r0, ring))
                 using (var b = new SolidBrush(SegColor(s)))
@@ -682,7 +848,7 @@ class SunburstView : Control
                     g.FillPath(b, p);
                     g.DrawPath(sep, p);
                 }
-        using (var b = new SolidBrush(hoverCenter && root.Parent != null ? Color.FromArgb(236, 236, 236) : Color.FromArgb(248, 248, 248)))
+        using (var b = new SolidBrush(hoverCenter && root.Parent != null ? UI.Hover : UI.Panel))
             g.FillEllipse(b, cx - r0 + 3, cy - r0 + 3, 2 * r0 - 6, 2 * r0 - 6);
 
         string title, big, small;
@@ -764,10 +930,10 @@ class TreemapView : Control
     Bitmap bmp;
     List<Tile> tiles = new List<Tile>();
     Tile hover;
-    Pen frame = new Pen(Color.FromArgb(150, 150, 150));
+    Pen frame = new Pen(UI.Frame), tileBorder = new Pen(UI.Back);
     int InfoH { get { return UI.S(26); } }
 
-    public TreemapView() { DoubleBuffered = true; BackColor = Color.White; }
+    public TreemapView() { DoubleBuffered = true; }
 
     public void SetRoot(DirNode r) { root = r; Rebuild(); }
 
@@ -783,7 +949,9 @@ class TreemapView : Control
             bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format24bppRgb); // no alpha, so GDI text stays crisp
             using (var g = Graphics.FromImage(bmp))
             {
-                g.Clear(Color.White);
+                frame.Dispose(); tileBorder.Dispose();
+                frame = new Pen(UI.Frame); tileBorder = new Pen(UI.Back);
+                g.Clear(UI.Back);
                 Render(g, root, new RectangleF(0, 0, w, h), 0);
             }
         }
@@ -808,7 +976,7 @@ class TreemapView : Control
                 tiles.Add(new Tile { R = rc, Item = d });
                 bool header = rc.Width > UI.S(70) && rc.Height > UI.S(44);
                 int hh = header ? UI.S(17) : 0;
-                int shade = 242 - Math.Min(depth, 5) * 7;
+                int shade = UI.Dark ? 44 + Math.Min(depth, 5) * 7 : 242 - Math.Min(depth, 5) * 7;
                 using (var b = new SolidBrush(Color.FromArgb(shade, shade, shade))) g.FillRectangle(b, rc);
                 if (header)
                     TextRenderer.DrawText(g, d.Name + "   " + UI.Fmt(d.Size), UI.Small, Rectangle.Round(new RectangleF(rc.X + 3, rc.Y + 1, rc.Width - 6, hh)),
@@ -820,7 +988,7 @@ class TreemapView : Control
             {
                 var c = UI.ColorOf(it);
                 using (var b = new SolidBrush(c)) g.FillRectangle(b, rc);
-                if (rc.Width >= 4 && rc.Height >= 4) g.DrawRectangle(Pens.White, rc.X, rc.Y, rc.Width - 1, rc.Height - 1);
+                if (rc.Width >= 4 && rc.Height >= 4) g.DrawRectangle(tileBorder, rc.X, rc.Y, rc.Width - 1, rc.Height - 1);
                 if (rc.Width > UI.S(60) && rc.Height > UI.S(18))
                     TextRenderer.DrawText(g, Item.Name(it), UI.Small, Rectangle.Round(new RectangleF(rc.X + 3, rc.Y + 2, rc.Width - 6, rc.Height - 4)),
                         UI.TextOn(c), TextFormatFlags.EndEllipsis | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
@@ -832,10 +1000,10 @@ class TreemapView : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(BackColor);
+        g.Clear(UI.Back);
         if (bmp != null) g.DrawImageUnscaled(bmp, 0, 0);
         if (hover != null)
-            using (var p = new Pen(Color.Black, 2f)) g.DrawRectangle(p, hover.R.X + 1, hover.R.Y + 1, hover.R.Width - 2, hover.R.Height - 2);
+            using (var p = new Pen(UI.Dark ? Color.White : Color.Black, 2f)) g.DrawRectangle(p, hover.R.X + 1, hover.R.Y + 1, hover.R.Width - 2, hover.R.Height - 2);
         if (root == null) return;
         string text = hover == null
             ? "Grey boxes are folders, colours are file types. Click copies a path, double-click opens, right-click for more."
@@ -893,6 +1061,8 @@ class SummaryView : UserControl
     List<KeyValuePair<int, Rectangle>> rows = new List<KeyValuePair<int, Rectangle>>();
     Rectangle catTitle;
     Canvas head = new Canvas();
+    SplitContainer splitter = new SplitContainer();
+    HeaderInk headerInk;
     ToolStrip bar = new ToolStrip();
     ToolStripButton bBig = new ToolStripButton("Biggest files"), bHints = new ToolStripButton("Cleanup hints"), bAll = new ToolStripButton("Show all types");
     ToolStripLabel note = new ToolStripLabel();
@@ -900,8 +1070,7 @@ class SummaryView : UserControl
 
     public SummaryView(ImageList icons)
     {
-        BackColor = Color.White;
-        head.Dock = DockStyle.Top;
+        head.Location = Point.Empty;
         head.Paint += (s, e) => PaintHead(e.Graphics);
         head.MouseMove += (s, e) =>
         {
@@ -924,7 +1093,7 @@ class SummaryView : UserControl
         bBig.Click += (s, e) => { hintMode = false; FillList(); };
         bHints.Click += (s, e) => { hintMode = true; FillList(); };
         bAll.Click += (s, e) => { cat = -1; head.Invalidate(); FillList(); };
-        note.ForeColor = UI.Muted;
+        note.Tag = "muted";
         bar.Items.AddRange(new ToolStripItem[] { bBig, bHints, new ToolStripSeparator(), bAll, note });
 
         list.Dock = DockStyle.Fill;
@@ -947,9 +1116,27 @@ class SummaryView : UserControl
         };
         list.DoubleClick += (s, e) => { if (list.SelectedItems.Count > 0 && Opened != null) Opened(list.SelectedItems[0].Tag); };
 
-        Controls.Add(list);
-        Controls.Add(bar);
-        Controls.Add(head);
+        headerInk = new HeaderInk(list);
+        // Text on top (scrolls when long), files below; the divider can be dragged.
+        splitter.Dock = DockStyle.Fill;
+        splitter.Orientation = Orientation.Horizontal;
+        splitter.SplitterWidth = UI.S(6);
+        splitter.Panel1.AutoScroll = true;
+        splitter.Panel1.Controls.Add(head);
+        splitter.Panel2.Controls.Add(list);
+        splitter.Panel2.Controls.Add(bar);
+        Controls.Add(splitter);
+    }
+
+    public void Restyle(float ratio)
+    {
+        BackColor = UI.Back;
+        splitter.BackColor = UI.Line;
+        splitter.Panel1.BackColor = UI.Back; splitter.Panel2.BackColor = UI.Back;
+        splitter.SplitterWidth = UI.S(6);
+        Look.Strip(bar);
+        Look.List(list, ratio);
+        Relayout();
     }
 
     public void SetRoot(DirNode r)
@@ -1006,8 +1193,9 @@ class SummaryView : UserControl
     void Relayout()
     {
         lineRects.Clear(); rows.Clear();
-        int pad = UI.S(16), w = ClientSize.Width;
+        int pad = UI.S(16), w = splitter.Panel1.Width - SystemInformation.VerticalScrollBarWidth;
         if (root == null || w < 100) { head.Height = UI.S(10); head.Invalidate(); return; }
+        head.Width = w;
         bool stack = w < UI.S(760);
         int colW = stack ? w - 2 * pad : (w - 3 * pad) / 2;
         int top = pad + UI.S(62), bullet = UI.S(14), y = top;
@@ -1026,6 +1214,8 @@ class SummaryView : UserControl
         foreach (int c in order) { rows.Add(new KeyValuePair<int, Rectangle>(c, new Rectangle(x2, y2, colW, UI.S(24)))); y2 += UI.S(24); }
         int h = Math.Max(y, y2) + UI.S(8);
         if (head.Height != h) head.Height = h;
+        // Give the text the room it needs, but never more than 62 % of the height.
+        try { splitter.SplitterDistance = Math.Max(UI.S(60), Math.Min(h + 2, (int)(splitter.Height * 0.62))); } catch { }
         head.Invalidate();
     }
 
@@ -1033,7 +1223,7 @@ class SummaryView : UserControl
 
     void PaintHead(Graphics g)
     {
-        g.Clear(Color.White);
+        g.Clear(UI.Back);
         if (root == null) return;
         int pad = UI.S(16), w = head.Width;
         TextRenderer.DrawText(g, root.FullPath, UI.Title, new Rectangle(pad, pad, w - 2 * pad, UI.S(32)), UI.Ink,
@@ -1056,17 +1246,18 @@ class SummaryView : UserControl
         {
             int c = kv.Key;
             var r = kv.Value;
-            if (c == cat) { using (var b = new SolidBrush(Color.FromArgb(225, 236, 252))) g.FillRectangle(b, r); }
-            else if (c == hoverCat) { using (var b = new SolidBrush(Color.FromArgb(243, 243, 243))) g.FillRectangle(b, r); }
+            if (c == cat) { using (var b = new SolidBrush(UI.Sel)) g.FillRectangle(b, r); }
+            else if (c == hoverCat) { using (var b = new SolidBrush(UI.Hover)) g.FillRectangle(b, r); }
             using (var b = new SolidBrush(Cats.Colors[c])) g.FillRectangle(b, r.X + UI.S(6), r.Y + (r.Height - sq) / 2, sq, sq);
             TextRenderer.DrawText(g, Cats.Names[c], c == cat ? UI.Bold : UI.Font, new Rectangle(r.X + UI.S(24), r.Y, nameW, r.Height), UI.Ink,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             int bx = r.X + UI.S(24) + nameW, bw = Math.Max(0, r.Width - (bx - r.X) - numW - UI.S(8));
             int fill = (int)(bw * (double)root.CatSize[c] / max);
-            using (var b = new SolidBrush(Color.FromArgb(236, 236, 236))) g.FillRectangle(b, bx, r.Y + UI.S(8), bw, r.Height - UI.S(16));
+            using (var b = new SolidBrush(UI.Track)) g.FillRectangle(b, bx, r.Y + UI.S(8), bw, r.Height - UI.S(16));
             using (var b = new SolidBrush(Cats.Colors[c])) g.FillRectangle(b, bx, r.Y + UI.S(8), fill, r.Height - UI.S(16));
-            TextRenderer.DrawText(g, UI.Fmt(root.CatSize[c]) + "    " + UI.Pct(root.CatSize[c], root.Size), UI.Font,
-                new Rectangle(r.Right - numW, r.Y, numW - UI.S(6), r.Height), UI.Muted,
+            var sc = UI.SizeColor(root.CatSize[c]);
+            TextRenderer.DrawText(g, UI.Fmt(root.CatSize[c]) + "    " + UI.Pct(root.CatSize[c], root.Size), UI.SizeBold(root.CatSize[c]) ? UI.Bold : UI.Font,
+                new Rectangle(r.Right - numW, r.Y, numW - UI.S(6), r.Height), sc.IsEmpty ? UI.Muted : sc,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
     }
@@ -1098,6 +1289,7 @@ class SummaryView : UserControl
         var d = it as DirNode;
         li.SubItems.Add(Item.Rel(root, d != null ? d.Parent : ((FileEntry)it).Dir));
         li.SubItems.Add(why);
+        UI.ColorSize(li, 1, Item.Size(it));
         list.Items.Add(li);
     }
 }
@@ -1123,6 +1315,7 @@ class DupView : UserControl
     ToolStripComboBox minBox = new ToolStripComboBox();
     ToolStripLabel info = new ToolStripLabel();
     ListView list = new ListView();
+    HeaderInk headerInk;
     System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 300 };
     static readonly long[] mins = { 1, 100L << 10, 1L << 20, 10L << 20, 100L << 20 };
 
@@ -1142,7 +1335,7 @@ class DupView : UserControl
         bMark.ToolTipText = "Checks every copy except the oldest one in each set";
         bMark.Click += delegate { MarkExtras(); };
         bDelete.Click += delegate { DeleteChecked(); };
-        info.ForeColor = UI.Muted;
+        info.Tag = "muted";
         bar.Items.AddRange(new ToolStripItem[] { bFind, minBox, bStop, new ToolStripSeparator(), bMark, bDelete, new ToolStripSeparator(), info });
 
         list.Dock = DockStyle.Fill;
@@ -1171,9 +1364,23 @@ class DupView : UserControl
             if (Status != null) Status("Comparing files...   " + UI.N(Dupes.Checked) + " checked, " + UI.Fmt(Dupes.Read) + " read");
         };
 
+        headerInk = new HeaderInk(list);
         Controls.Add(list);
         Controls.Add(bar);
         UpdateChecked();
+    }
+
+    public void Restyle(float ratio)
+    {
+        BackColor = UI.Back;
+        Look.Strip(bar);
+        bFind.Font = UI.Bold;
+        minBox.Font = UI.Font;
+        minBox.ComboBox.BackColor = UI.Panel;
+        minBox.ComboBox.ForeColor = UI.Ink;
+        minBox.FlatStyle = FlatStyle.Flat;
+        minBox.Size = new Size(UI.S(140), minBox.Height);
+        Look.List(list, ratio);
     }
 
     public void ShowFor(DirNode d)
@@ -1272,6 +1479,7 @@ class DupView : UserControl
                 li.SubItems.Add(f.Dir.FullPath);
                 li.SubItems.Add(UI.Fmt(f.Size));
                 li.SubItems.Add(UI.Date(f.Time));
+                UI.ColorSize(li, 2, f.Size);
                 list.Items.Add(li);
             }
         }
@@ -1360,8 +1568,9 @@ class Sorter : IComparer
     }
 }
 
-class MainForm : Form
+class MainForm : Form, IMessageFilter
 {
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct SHFILEINFO
     {
@@ -1372,8 +1581,6 @@ class MainForm : Form
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr SHGetFileInfo(string path, uint attr, ref SHFILEINFO info, uint cb, uint flags);
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
-    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-    static extern int SetWindowTheme(IntPtr h, string app, string id);
 
     const int MaxListRows = 5000;
     static readonly string[] ViewNames = { "Summary", "List", "Circle", "Blocks", "Duplicates" };
@@ -1397,6 +1604,12 @@ class MainForm : Form
     TreemapView blocks;
     DupView dups;
     ContextMenuStrip menu = new ContextMenuStrip();
+    ToolStrip bar = new ToolStrip();
+    StatusStrip strip = new StatusStrip();
+    SplitContainer split;
+    ToolStripButton zoomOut = new ToolStripButton("A−"), zoomIn = new ToolStripButton("A+"), darkBtn = new ToolStripButton("Dark mode");
+    ToolStripLabel zoomLbl = new ToolStripLabel();
+    int darkSetting = -1; // -1 follows Windows, 0 light, 1 dark
     System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     Sorter sorter = new Sorter();
     Dictionary<string, KeyValuePair<int, string>> iconCache = new Dictionary<string, KeyValuePair<int, string>>();
@@ -1407,19 +1620,19 @@ class MainForm : Form
     public MainForm(string path)
     {
         rootPath = path;
-        using (var g = CreateGraphics()) UI.Scale = g.DpiX / 96f;
-        Font = UI.Font;
+        using (var g = CreateGraphics()) UI.Dpi = g.DpiX / 96f;
+        LoadSettings();
         Text = "Folder sizes - " + path;
-        Width = UI.S(1250); Height = UI.S(800);
+        Width = (int)(1300 * UI.Dpi); Height = (int)(820 * UI.Dpi);
         StartPosition = FormStartPosition.CenterScreen;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
         icons.ColorDepth = ColorDepth.Depth32Bit;
-        icons.ImageSize = SystemInformation.SmallIconSize;
-        folderIcon = GetIcon("folder", true).Key;
+        ReloadIcons();
 
         // Toolbar
-        var bar = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(UI.S(4)) };
+        bar.GripStyle = ToolStripGripStyle.Hidden;
+        bar.Padding = new Padding(UI.S(4));
         var up = new ToolStripButton("↑  Up") { ToolTipText = "Go to the parent folder (Backspace)" };
         up.Click += delegate { GoUp(); };
         var rescan = new ToolStripButton("⟳  Rescan") { ToolTipText = "Scan again (F5)" };
@@ -1448,6 +1661,18 @@ class MainForm : Form
         bar.Items.Add(explorer);
         bar.Items.Add(adminBtn);
         bar.Items.Add(new ToolStripSeparator());
+        zoomOut.ToolTipText = "Smaller (Ctrl + minus, or Ctrl + mouse wheel)";
+        zoomIn.ToolTipText = "Bigger (Ctrl + plus, or Ctrl + mouse wheel)";
+        zoomLbl.ToolTipText = "Zoom. Ctrl + 0 resets it.";
+        zoomOut.Click += delegate { ZoomTo(UI.Zoom - 0.1f); };
+        zoomIn.Click += delegate { ZoomTo(UI.Zoom + 0.1f); };
+        darkBtn.ToolTipText = "Switch between dark and light";
+        darkBtn.Click += delegate { darkSetting = UI.Dark ? 0 : 1; UI.SetDark(darkSetting == 1); ApplyLook(1f); SaveSettings(); };
+        bar.Items.Add(zoomOut);
+        bar.Items.Add(zoomLbl);
+        bar.Items.Add(zoomIn);
+        bar.Items.Add(darkBtn);
+        bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(addr);
 
         // Tree (left)
@@ -1474,27 +1699,44 @@ class MainForm : Form
         list.SmallImageList = icons;
         list.BorderStyle = BorderStyle.None;
         list.HideSelection = false;
-        list.Columns.Add("Name", UI.S(280));
+        list.Columns.Add("Name", UI.S(260));
         list.Columns.Add("Size", UI.S(90), HorizontalAlignment.Right);
-        list.Columns.Add("% of folder", UI.S(210));
+        list.Columns.Add("% of folder", UI.S(170));
         list.Columns.Add("Files", UI.S(80), HorizontalAlignment.Right);
         list.Columns.Add("Last changed", UI.S(100));
         list.Columns.Add("Type", UI.S(160));
         list.ListViewItemSorter = sorter;
         list.OwnerDraw = true; // only for the % bar column, everything else draws itself
-        list.DrawColumnHeader += (s, e) => { e.DrawDefault = true; };
+        list.DrawColumnHeader += (s, e) =>
+        {
+            using (var b = new SolidBrush(UI.Panel)) e.Graphics.FillRectangle(b, e.Bounds);
+            using (var p = new Pen(UI.Line)) e.Graphics.DrawLine(p, e.Bounds.Right - 1, e.Bounds.Y + 4, e.Bounds.Right - 1, e.Bounds.Bottom - 4);
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix |
+                (e.Header.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : TextFormatFlags.Left);
+            TextRenderer.DrawText(e.Graphics, e.Header.Text, list.Font, Rectangle.Inflate(e.Bounds, -UI.S(6), 0), UI.Ink, flags);
+        };
         list.DrawSubItem += (s, e) =>
         {
+            if (e.ColumnIndex == 1)
+            {
+                long sz = Item.Size(e.Item.Tag);
+                var sc = UI.SizeColor(sz);
+                if (sc.IsEmpty) { e.DrawDefault = true; return; }
+                using (var bg = new SolidBrush(e.Item.Selected ? UI.Sel : list.BackColor)) e.Graphics.FillRectangle(bg, e.Bounds);
+                TextRenderer.DrawText(e.Graphics, e.SubItem.Text, UI.SizeBold(sz) ? UI.Bold : list.Font, Rectangle.Inflate(e.Bounds, -UI.S(6), 0), sc,
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                return;
+            }
             if (e.ColumnIndex != 2 || CurrentDir == null) { e.DrawDefault = true; return; }
             var r = e.Bounds;
-            using (var bg = new SolidBrush(e.Item.Selected ? Color.FromArgb(204, 232, 255) : list.BackColor)) e.Graphics.FillRectangle(bg, r);
+            using (var bg = new SolidBrush(e.Item.Selected ? UI.Sel : list.BackColor)) e.Graphics.FillRectangle(bg, r);
             long size = Item.Size(e.Item.Tag);
             double frac = size / (double)Math.Max(CurrentDir.Size, 1);
             int tw = UI.S(52);
             TextRenderer.DrawText(e.Graphics, e.SubItem.Text, list.Font, new Rectangle(r.X, r.Y, tw, r.Height), UI.Ink,
                 TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             var pctBar = new Rectangle(r.X + tw + UI.S(8), r.Y + UI.S(6), Math.Max(0, r.Width - tw - UI.S(16)), Math.Max(2, r.Height - UI.S(12)));
-            using (var b = new SolidBrush(Color.FromArgb(232, 232, 232))) e.Graphics.FillRectangle(b, pctBar);
+            using (var b = new SolidBrush(UI.Track)) e.Graphics.FillRectangle(b, pctBar);
             using (var b = new SolidBrush(UI.ColorOf(e.Item.Tag))) e.Graphics.FillRectangle(b, pctBar.X, pctBar.Y, (int)(pctBar.Width * frac), pctBar.Height);
         };
         list.ColumnClick += (s, e) =>
@@ -1526,11 +1768,10 @@ class MainForm : Form
         blocks.Menu += (it, p) => ShowMenu(it, blocks, p);
         views = new Control[] { summary, list, circle, blocks, dups };
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = UI.S(5) };
+        split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = UI.S(5) };
         split.Panel1.Controls.Add(tree);
         foreach (var v in views) { v.Dock = DockStyle.Fill; v.Visible = false; split.Panel2.Controls.Add(v); }
 
-        var strip = new StatusStrip();
         status.Spring = true;
         status.TextAlign = ContentAlignment.MiddleLeft;
         progress.Style = ProgressBarStyle.Marquee;
@@ -1546,16 +1787,12 @@ class MainForm : Form
         timer.Interval = 200;
         timer.Tick += delegate { status.Text = "Scanning...  " + Scanner.Folders.ToString("N0") + " folders"; };
 
-        LoadSettings();
+        Application.AddMessageFilter(this);
+        FormClosed += delegate { Application.RemoveMessageFilter(this); };
         Shown += delegate
         {
             split.SplitterDistance = UI.S(330);
-            try
-            {
-                SetWindowTheme(tree.Handle, "Explorer", null);
-                SetWindowTheme(list.Handle, "Explorer", null);
-            }
-            catch { }
+            ApplyLook(1f);
             SetView(view);
             StartScan();
         };
@@ -1571,9 +1808,12 @@ class MainForm : Form
             {
                 view = Math.Max(0, Math.Min(ViewNames.Length - 1, (int)k.GetValue("View", 0)));
                 copyToggle.Checked = (int)k.GetValue("CopyOnClick", 1) == 1;
+                UI.SetZoom((int)k.GetValue("Zoom", 125) / 100f);
+                darkSetting = (int)k.GetValue("Dark", -1);
             }
         }
-        catch { copyToggle.Checked = true; }
+        catch { copyToggle.Checked = true; UI.SetZoom(1.25f); }
+        UI.SetDark(darkSetting == -1 ? UI.WindowsIsDark() : darkSetting == 1);
     }
 
     void SaveSettings()
@@ -1584,6 +1824,8 @@ class MainForm : Form
             {
                 k.SetValue("View", view);
                 k.SetValue("CopyOnClick", copyToggle.Checked ? 1 : 0);
+                k.SetValue("Zoom", (int)Math.Round(UI.Zoom * 100));
+                k.SetValue("Dark", darkSetting);
             }
         }
         catch { }
@@ -1597,13 +1839,15 @@ class MainForm : Form
         KeyValuePair<int, string> v;
         if (iconCache.TryGetValue(key, out v)) return v;
         var info = new SHFILEINFO();
-        // SHGFI_ICON | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES | SHGFI_TYPENAME
-        try { SHGetFileInfo(dir ? "folder" : "file" + ext, dir ? 0x10u : 0x80u, ref info, (uint)Marshal.SizeOf(info), 0x100 | 0x1 | 0x10 | 0x400); }
+        // SHGFI_ICON | SHGFI_USEFILEATTRIBUTES | SHGFI_TYPENAME, plus SHGFI_SMALLICON unless zoomed past small size
+        uint flags = 0x100 | 0x10 | 0x400 | (icons.ImageSize.Width > 20 ? 0u : 0x1u);
+        try { SHGetFileInfo(dir ? "folder" : "file" + ext, dir ? 0x10u : 0x80u, ref info, (uint)Marshal.SizeOf(info), flags); }
         catch { }
         int idx = -1;
         if (info.hIcon != IntPtr.Zero)
         {
-            using (var ic = Icon.FromHandle(info.hIcon)) icons.Images.Add(ic);
+            // ToBitmap keeps the alpha channel; adding the Icon directly gave a black square behind it
+            using (var ic = Icon.FromHandle(info.hIcon)) icons.Images.Add(ic.ToBitmap());
             DestroyIcon(info.hIcon);
             idx = icons.Images.Count - 1;
         }
@@ -1611,6 +1855,69 @@ class MainForm : Form
         v = new KeyValuePair<int, string>(idx, type);
         iconCache[key] = v;
         return v;
+    }
+
+    void ReloadIcons()
+    {
+        icons.Images.Clear();
+        iconCache.Clear();
+        int size = (int)Math.Round(16 * UI.Scale);
+        icons.ImageSize = new Size(size, size);
+        folderIcon = GetIcon("folder", true).Key;
+    }
+
+    // ---------- zoom and theme ----------
+
+    void ZoomTo(float z)
+    {
+        float old = UI.Zoom;
+        UI.SetZoom((float)Math.Round(z, 2));
+        if (Math.Abs(UI.Zoom - old) < 0.001f) return;
+        ApplyLook(UI.Zoom / old);
+        SaveSettings();
+    }
+
+    void ApplyLook(float ratio)
+    {
+        ToolStripManager.Renderer = new ThemeRenderer();
+        BackColor = UI.Back; ForeColor = UI.Ink; Font = UI.Font;
+        Look.Strip(bar); Look.Strip(strip); Look.Strip(menu);
+        bar.Padding = new Padding(UI.S(4));
+        tree.BackColor = UI.Back; tree.ForeColor = UI.Ink; tree.Font = UI.Font;
+        tree.ItemHeight = UI.S(24);
+        Look.Theme(tree.Handle, UI.Dark ? "DarkMode_Explorer" : "Explorer");
+        Look.List(list, ratio);
+        split.BackColor = UI.Line;
+        split.Panel1.BackColor = UI.Back; split.Panel2.BackColor = UI.Back;
+        if (ratio != 1f) split.SplitterDistance = (int)(split.SplitterDistance * ratio);
+        summary.Restyle(ratio);
+        dups.Restyle(ratio);
+        circle.Invalidate();
+        ReloadIcons();
+        zoomLbl.Text = (int)Math.Round(UI.Zoom * 100) + " %";
+        darkBtn.Checked = UI.Dark;
+        int dark = UI.Dark ? 1 : 0;
+        try { DwmSetWindowAttribute(Handle, 20, ref dark, 4); } catch { } // dark title bar
+        foreach (TreeNode n in tree.Nodes) RefreshNodeImages(n);
+        ShowCurrent();
+        Invalidate(true);
+    }
+
+    void RefreshNodeImages(TreeNode n)
+    {
+        n.ImageIndex = n.SelectedImageIndex = folderIcon;
+        var d = n.Tag as DirNode;
+        if (d != null) n.ForeColor = UI.SizeColor(d.Size); // the colours differ between light and dark
+        foreach (TreeNode c in n.Nodes) RefreshNodeImages(c);
+    }
+
+    public bool PreFilterMessage(ref Message m)
+    {
+        // Ctrl + mouse wheel anywhere in this window zooms
+        if (m.Msg != 0x020A || (Control.ModifierKeys & Keys.Control) == 0 || Form.ActiveForm != this) return false;
+        short delta = (short)((m.WParam.ToInt64() >> 16) & 0xFFFF);
+        ZoomTo(UI.Zoom + (delta > 0 ? 0.1f : -0.1f));
+        return true;
     }
 
     int IconFor(object it) { return it is DirNode ? folderIcon : GetIcon(Path.GetExtension(((FileEntry)it).Name), false).Key; }
@@ -1661,7 +1968,7 @@ class MainForm : Form
 
     TreeNode MakeNode(DirNode d)
     {
-        var n = new TreeNode(NodeText(d)) { Tag = d, ImageIndex = folderIcon, SelectedImageIndex = folderIcon };
+        var n = new TreeNode(NodeText(d)) { Tag = d, ImageIndex = folderIcon, SelectedImageIndex = folderIcon, ForeColor = UI.SizeColor(d.Size) };
         if (d.Kids.Count > 0) n.Nodes.Add(new TreeNode("..."));
         return n;
     }
@@ -1843,6 +2150,7 @@ class MainForm : Form
                 continue;
             }
             tn.Text = NodeText(d);
+            tn.ForeColor = UI.SizeColor(d.Size);
             UpdateTreeNodes(tn.Nodes);
         }
     }
@@ -1860,6 +2168,9 @@ class MainForm : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == Keys.F5) { StartScan(); return true; }
+        if (keyData == (Keys.Control | Keys.Oemplus) || keyData == (Keys.Control | Keys.Add)) { ZoomTo(UI.Zoom + 0.1f); return true; }
+        if (keyData == (Keys.Control | Keys.OemMinus) || keyData == (Keys.Control | Keys.Subtract)) { ZoomTo(UI.Zoom - 0.1f); return true; }
+        if (keyData == (Keys.Control | Keys.D0) || keyData == (Keys.Control | Keys.NumPad0)) { ZoomTo(1f); return true; }
         if (keyData == (Keys.Alt | Keys.Up) || (keyData == Keys.Back && !(ActiveControl is TextBoxBase))) { GoUp(); return true; }
         if (keyData == (Keys.Control | Keys.C) && lastPicked != null) { Copy(Item.PathOf(lastPicked)); return true; }
         for (int i = 0; i < ViewNames.Length; i++)
@@ -1974,6 +2285,10 @@ foreach ($k in 'Directory\shell', 'Directory\Background\shell', 'Drive\shell') {
     if (-not $check) { throw "Could not write registry key for $k" }
     Write-Host "    OK: $k" -ForegroundColor Green
 }
+
+# Explorer keeps a cache of menu entries; without this notice a running Explorer may not show the new item.
+Add-Type -Namespace FolderSizesSetup -Name Shell -MemberDefinition '[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e, uint f, IntPtr a, IntPtr b);'
+[FolderSizesSetup.Shell]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
 
 Write-Host "3/3 Adding 'foldersizes' command for the Explorer address bar..." -ForegroundColor Cyan
 $ap = $hkcu.CreateSubKey("Software\Microsoft\Windows\CurrentVersion\App Paths\foldersizes.exe")

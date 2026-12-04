@@ -2269,7 +2269,64 @@ if (-not (Test-Path $csc)) { $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30
 if (-not (Test-Path $csc)) { throw "C# compiler not found. Install .NET Framework 4.8 from Microsoft and run this again." }
 Get-Process FolderSizes -ErrorAction SilentlyContinue | Stop-Process -Force
 Remove-Item $exe -ErrorAction SilentlyContinue
-& $csc /nologo /optimize /target:winexe "/out:$exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:Microsoft.VisualBasic.dll "$dir\FolderSizes.cs" | Out-Host
+
+# Icon: a pie chart in the app's size colours, drawn here so the installer stays one file.
+# 32-bit bitmaps for the small sizes (every reader, .NET's Icon class included, takes those), PNG for 256.
+Add-Type -AssemblyName System.Drawing
+$ico = "$dir\FolderSizes.ico"
+$sizes = 16, 20, 24, 32, 48, 64, 256
+$pngs = foreach ($n in $sizes) {
+    $bmp = New-Object Drawing.Bitmap $n, $n, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g = [Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    [float]$pad = [Math]::Max(1, $n / 16)
+    [float]$start = -90
+    foreach ($slice in @(@(160, 'C62828'), @(95, 'F9A825'), @(65, '1E88E5'), @(40, '90A4AE'))) {
+        $brush = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#' + $slice[1]))
+        $g.FillPie($brush, $pad, $pad, [float]($n - 2 * $pad), [float]($n - 2 * $pad), $start, [float]$slice[0])
+        $start += $slice[0]
+    }
+    # See-through cuts between slices keep them apart at 16 px on light and dark backgrounds alike.
+    $g.CompositingMode = 'SourceCopy'
+    $gap = New-Object Drawing.Pen ([Drawing.Color]::Transparent), ([Math]::Max(1, $n / 24))
+    [float]$c = $n / 2
+    foreach ($a in -90, 70, 165, 230) {
+        $rad = $a * [Math]::PI / 180
+        $g.DrawLine($gap, $c, $c, [float]($c + $c * [Math]::Cos($rad)), [float]($c + $c * [Math]::Sin($rad)))
+    }
+    $g.Dispose()
+    $ms = New-Object IO.MemoryStream
+    if ($n -ge 256) {
+        $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png)
+    } else {
+        # ICO bitmap entry: BITMAPINFOHEADER (height doubled for the mask), bottom-up BGRA rows, then an all-zero AND mask.
+        $bw = New-Object IO.BinaryWriter $ms
+        $bw.Write([UInt32]40); $bw.Write([Int32]$n); $bw.Write([Int32]($n * 2)); $bw.Write([UInt16]1); $bw.Write([UInt16]32)
+        $bw.Write([UInt32]0); $bw.Write([UInt32]0); $bw.Write([Int32]0); $bw.Write([Int32]0); $bw.Write([UInt32]0); $bw.Write([UInt32]0)
+        $data = $bmp.LockBits((New-Object Drawing.Rectangle 0, 0, $n, $n), 'ReadOnly', ([Drawing.Imaging.PixelFormat]::Format32bppArgb))
+        $px = New-Object byte[] ($n * $n * 4)
+        [Runtime.InteropServices.Marshal]::Copy($data.Scan0, $px, 0, $px.Length)
+        $bmp.UnlockBits($data)
+        for ($y = $n - 1; $y -ge 0; $y--) { $bw.Write($px, $y * $n * 4, $n * 4) }
+        $bw.Write((New-Object byte[] ([Math]::Ceiling($n / 32) * 4 * $n)))
+        $bw.Flush()
+    }
+    $bmp.Dispose()
+    , $ms.ToArray()
+}
+$fs = [IO.File]::Create($ico); $w = New-Object IO.BinaryWriter $fs
+$w.Write([UInt16]0); $w.Write([UInt16]1); $w.Write([UInt16]$sizes.Count)
+$offset = 6 + 16 * $sizes.Count
+for ($i = 0; $i -lt $sizes.Count; $i++) {
+    $n = $sizes[$i] % 256   # 0 means 256 in the ICO header
+    $w.Write([byte]$n); $w.Write([byte]$n); $w.Write([byte]0); $w.Write([byte]0)
+    $w.Write([UInt16]1); $w.Write([UInt16]32); $w.Write([UInt32]$pngs[$i].Length); $w.Write([UInt32]$offset)
+    $offset += $pngs[$i].Length
+}
+foreach ($p in $pngs) { $w.Write($p) }
+$w.Close()
+
+& $csc /nologo /optimize /target:winexe "/out:$exe" "/win32icon:$ico"/r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:Microsoft.VisualBasic.dll "$dir\FolderSizes.cs" | Out-Host
 if (-not (Test-Path $exe)) { throw "Build failed (see messages above)." }
 Write-Host "    OK: $exe" -ForegroundColor Green
 

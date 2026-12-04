@@ -1,9 +1,11 @@
 ﻿# Folder Sizes installer: builds a tiny app and adds "Show folder sizes" to the right-click menu.
-# Current user only, no admin needed. Run: right-click this file > Run with PowerShell
+# Current user only, no admin needed.
 $ErrorActionPreference = 'Stop'
+try {
 $dir = "$env:LOCALAPPDATA\FolderSizes"
+$exe = "$dir\FolderSizes.exe"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Remove-Item "$dir\FolderSizes.ps1" -ErrorAction SilentlyContinue   # old script version
+Remove-Item "$dir\FolderSizes.ps1" -ErrorAction SilentlyContinue
 
 $source = @'
 using System;
@@ -430,21 +432,46 @@ static class Program
 '@
 Set-Content -Path "$dir\FolderSizes.cs" -Value $source -Encoding UTF8
 
-# Compile with the C# compiler that ships with Windows (.NET Framework 4)
+Write-Host "1/3 Building app..." -ForegroundColor Cyan
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" }
-& $csc /nologo /optimize /target:winexe "/out:$dir\FolderSizes.exe" `
-    /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "$dir\FolderSizes.cs"
-if (-not (Test-Path "$dir\FolderSizes.exe")) { Write-Host "Build failed." -ForegroundColor Red; pause; exit 1 }
+if (-not (Test-Path $csc)) { throw "C# compiler not found. Install .NET Framework 4.8 from Microsoft and run this again." }
+Get-Process FolderSizes -ErrorAction SilentlyContinue | Stop-Process -Force
+Remove-Item $exe -ErrorAction SilentlyContinue
+& $csc /nologo /optimize /target:winexe "/out:$exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "$dir\FolderSizes.cs" | Out-Host
+if (-not (Test-Path $exe)) { throw "Build failed (see messages above)." }
+Write-Host "    OK: $exe" -ForegroundColor Green
 
-# Right-click menu: on folders, on empty space inside a folder, and on drives
-$cmd = "`"$dir\FolderSizes.exe`" `"%V`""
+Write-Host "2/3 Adding right-click menu..." -ForegroundColor Cyan
+$hkcu = [Microsoft.Win32.Registry]::CurrentUser
 foreach ($k in 'Directory\shell', 'Directory\Background\shell', 'Drive\shell') {
-    $key = "HKCU:\Software\Classes\$k\FolderSizes"
-    New-Item -Path "$key\command" -Force | Out-Null
-    Set-ItemProperty -Path $key -Name '(default)' -Value 'Show folder sizes'
-    Set-ItemProperty -Path $key -Name 'Icon' -Value 'imageres.dll,-1023'
-    Set-ItemProperty -Path "$key\command" -Name '(default)' -Value $cmd
+    $key = $hkcu.CreateSubKey("Software\Classes\$k\FolderSizes")
+    $key.SetValue('', 'Show folder sizes')
+    $key.SetValue('Icon', "$exe,0")
+    $key.Close()
+    $cmd = $hkcu.CreateSubKey("Software\Classes\$k\FolderSizes\command")
+    $cmd.SetValue('', "`"$exe`" `"%V`"")
+    $cmd.Close()
+    $check = $hkcu.OpenSubKey("Software\Classes\$k\FolderSizes\command")
+    if (-not $check) { throw "Could not write registry key for $k" }
+    Write-Host "    OK: $k" -ForegroundColor Green
 }
-Write-Host "Installed! Right-click a folder or drive > Show more options > Show folder sizes" -ForegroundColor Green
-pause
+
+Write-Host "3/3 Adding 'foldersizes' command for the Explorer address bar..." -ForegroundColor Cyan
+$ap = $hkcu.CreateSubKey("Software\Microsoft\Windows\CurrentVersion\App Paths\foldersizes.exe")
+$ap.SetValue('', $exe)
+$ap.Close()
+Write-Host "    OK" -ForegroundColor Green
+
+Write-Host ""
+Write-Host "Installed!" -ForegroundColor Green
+Write-Host "  - In any folder (like C:\): click the address bar, type  foldersizes  and press Enter"
+Write-Host "  - Or Shift + right-click a folder, a drive or empty space > Show folder sizes"
+Write-Host "    (Windows 11 normal right-click: it's under 'Show more options')"
+}
+catch {
+    Write-Host ""
+    Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
+}
+Write-Host ""
+Read-Host "Press Enter to close"

@@ -2306,6 +2306,18 @@ $sc.Description = 'Show folder sizes'
 $sc.Save()
 Write-Host "    OK: Send to > Folder sizes" -ForegroundColor Green
 
+# Per-user entries can stay hidden on Windows 11 while the same keys under HKLM show (Microsoft Q&A 1685103).
+# Writing HKLM needs admin, so leave a .reg file: double-click it and approve the one UAC prompt.
+$exeReg = $exe -replace '\\', '\\'
+$reg = @('Windows Registry Editor Version 5.00', '')
+foreach ($k in 'Directory\shell', 'Directory\Background\shell', 'Drive\shell') {
+    $reg += "[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\$k\FolderSizes]", '@="Show folder sizes"', "`"Icon`"=`"$exeReg,0`"", ''
+    $reg += "[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\$k\FolderSizes\command]", "@=`"\`"$exeReg\`" \`"%V\`"`"", ''
+}
+$allUsersReg = Join-Path $dir 'Add menu for all users.reg'
+$reg | Set-Content $allUsersReg -Encoding Unicode
+Write-Host "    Menu missing? Double-click: $allUsersReg" -ForegroundColor Yellow
+
 Write-Host ""
 Write-Host "Installed!" -ForegroundColor Green
 Write-Host "  - In any folder (like C:\): click the address bar, type  foldersizes  and press Enter"

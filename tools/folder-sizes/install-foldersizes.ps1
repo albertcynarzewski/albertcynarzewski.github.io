@@ -189,7 +189,7 @@ class MainForm : Form
         list.HideSelection = false;
         list.Columns.Add("Name", S(260));
         list.Columns.Add("Size", S(90), HorizontalAlignment.Right);
-        list.Columns.Add("% of folder", S(150));
+        list.Columns.Add("% of folder", S(210));
         list.Columns.Add("Files", S(80), HorizontalAlignment.Right);
         list.Columns.Add("Type", S(150));
         list.ListViewItemSorter = sorter;
@@ -371,7 +371,7 @@ class MainForm : Form
         int blocks = (int)Math.Round(pct / 10);
         var it = new ListViewItem(name, icon) { Tag = r };
         it.SubItems.Add(Fmt(r.Size));
-        it.SubItems.Add(new string('█', blocks) + new string('░', 10 - blocks) + "  " + pct.ToString("0.0") + " %");
+        it.SubItems.Add(pct.ToString("0.0").PadLeft(5) + " %   " + new string('█', blocks) + new string('░', 10 - blocks));
         it.SubItems.Add(r.IsDir ? r.Files.ToString("N0") : "");
         it.SubItems.Add(r.Type);
         list.Items.Add(it);

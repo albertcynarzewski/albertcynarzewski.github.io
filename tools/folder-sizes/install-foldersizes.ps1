@@ -225,19 +225,18 @@ static class Model
         return false;
     }
 
-    // Moves to the Recycle Bin, then updates the tree. True only if it is really gone from disk.
-    public static bool Recycle(object it)
+    public static bool Recycle(object it) { return Delete(it, false); }
+
+    // Moves to the Recycle Bin (or deletes for good), then updates the tree. True only if it is really gone from disk.
+    public static bool Delete(object it, bool permanent)
     {
         string p = Item.PathOf(it);
         var d = it as DirNode;
+        var how = permanent ? Microsoft.VisualBasic.FileIO.RecycleOption.DeletePermanently : Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin;
         try
         {
-            if (d != null)
-                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(p, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-            else
-                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(p, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            if (d != null) Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(p, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, how);
+            else Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(p, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, how);
         }
         catch { }
         if (d != null ? Directory.Exists(p) : File.Exists(p)) return false;
@@ -270,6 +269,81 @@ static class Model
             if (cat >= 0 && (d.CatSize[cat] == 0 || (top.Count == k && d.CatSize[cat] <= top[k - 1].Size))) continue;
             TopWalk(d, cat, k, top);
         }
+    }
+}
+
+// ===================== Temp cleanup =====================
+
+// Deletes old leftovers from the two temp folders only. What keeps it safe: links and junctions are never followed,
+// so it can't wander outside them; a file must be untouched AND created over a day ago (an installer unpacking
+// right now, even with old dates from its archive, is left alone); files in use or read-only just fail and stay;
+// folders go only when already empty and untouched for a day, never the temp folders themselves.
+static class TempClean
+{
+    public const string AdminNote = "Windows' own temp folder (C:\\Windows\\Temp) needs admin rights. Use \"Run as admin\" to include it.";
+
+    public class Scan
+    {
+        public List<string> Roots = new List<string>();
+        public List<FileInfo> Files = new List<FileInfo>();
+        public List<DirectoryInfo> Dirs = new List<DirectoryInfo>();
+        public long Bytes;
+        public bool Denied;
+    }
+
+    public static string[] Folders()
+    {
+        return new[] { Path.GetTempPath(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") };
+    }
+
+    public static Scan Find(string[] folders)
+    {
+        var s = new Scan();
+        var cutoff = DateTime.UtcNow.AddDays(-1);
+        foreach (var p in folders)
+        {
+            string root = Path.GetFullPath(p).TrimEnd('\\');
+            if (!Directory.Exists(root) || s.Roots.Exists(r => string.Equals(r, root, StringComparison.OrdinalIgnoreCase))) continue;
+            s.Roots.Add(root);
+            Walk(new DirectoryInfo(root), cutoff, s, true);
+        }
+        return s;
+    }
+
+    static void Walk(DirectoryInfo dir, DateTime cutoff, Scan s, bool isRoot)
+    {
+        FileSystemInfo[] entries;
+        try { entries = dir.GetFileSystemInfos(); }
+        catch { if (isRoot) s.Denied = true; return; } // other programs' private subfolders are normal, not worth a note
+        foreach (var e in entries)
+        {
+            if ((e.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+            var d = e as DirectoryInfo;
+            if (d != null)
+            {
+                Walk(d, cutoff, s, false); // children first, so emptied folders come before their parents
+                if (d.CreationTimeUtc < cutoff && d.LastWriteTimeUtc < cutoff) s.Dirs.Add(d);
+                continue;
+            }
+            var f = (FileInfo)e;
+            if ((f.Attributes & FileAttributes.ReadOnly) != 0) continue;
+            if (f.LastWriteTimeUtc > cutoff || f.CreationTimeUtc > cutoff) continue;
+            s.Files.Add(f);
+            s.Bytes += f.Length;
+        }
+    }
+
+    public static long Delete(Scan s, out int skipped)
+    {
+        long freed = 0;
+        skipped = 0;
+        foreach (var f in s.Files)
+        {
+            try { long len = f.Length; f.Delete(); f.Refresh(); if (f.Exists) skipped++; else freed += len; }
+            catch { skipped++; } // in use right now
+        }
+        foreach (var d in s.Dirs) try { d.Delete(false); } catch { } // only succeeds when empty
+        return freed;
     }
 }
 
@@ -368,29 +442,49 @@ static class Dupes
 
     public static long Wasted(List<FileEntry> g) { return (g.Count - 1) * g[0].Size; }
 
-    // Same size -> same first+last 64 KB -> same full MD5. Hard links are skipped: deleting one frees nothing.
+    // Same size -> same start, middle and end 64 KB -> same full MD5. Hard links are skipped: deleting one frees nothing.
+    // Opening a file is the slow part, not reading it (the antivirus checks every open: 218 s for 16k small files,
+    // 60 MB read), so many files are hashed at once. Whole-file reads use fewer threads so a hard disk doesn't thrash.
     public static List<List<FileEntry>> Find(DirNode root, long minSize)
     {
         Checked = 0; Read = 0;
         var bySize = new Dictionary<long, List<FileEntry>>();
         Collect(root, Math.Max(minSize, 1), bySize);
-        var sizes = new List<long>(bySize.Keys);
-        sizes.Sort();
-        sizes.Reverse();
+        var cands = new List<FileEntry>();
+        foreach (var g in bySize.Values) if (g.Count > 1) cands.AddRange(g);
         var result = new List<List<FileEntry>>();
-        foreach (var size in sizes)
+        var bigFiles = new List<FileEntry>();
+        foreach (var a in Group(cands, HashAll(cands, PartHash, 16)))
         {
-            if (Cancel) break;
-            var g = bySize[size];
-            if (g.Count < 2) continue;
-            foreach (var a in SplitBy(g, PartHash))
-            {
-                if (a[0].Size <= 2 * Part) result.Add(a);
-                else foreach (var b in SplitBy(a, FullHash)) result.Add(b);
-            }
+            if (a[0].Size <= 3 * Part) result.Add(a); // the part hash already covered the whole file
+            else bigFiles.AddRange(a);
         }
+        result.AddRange(Group(bigFiles, HashAll(bigFiles, FullHash, 4)));
         result.Sort((x, y) => Wasted(y).CompareTo(Wasted(x)));
         return result;
+    }
+
+    static string[] HashAll(List<FileEntry> files, Func<FileEntry, string> hash, int threads)
+    {
+        var r = new string[files.Count];
+        Parallel.For(0, files.Count, new ParallelOptions { MaxDegreeOfParallelism = threads }, i => { if (!Cancel) r[i] = hash(files[i]); });
+        return r;
+    }
+
+    static List<List<FileEntry>> Group(List<FileEntry> files, string[] hashes)
+    {
+        var d = new Dictionary<string, List<FileEntry>>();
+        for (int i = 0; i < files.Count; i++)
+        {
+            if (hashes[i] == null) continue;
+            string key = files[i].Size + ":" + hashes[i];
+            List<FileEntry> l;
+            if (!d.TryGetValue(key, out l)) d[key] = l = new List<FileEntry>();
+            l.Add(files[i]);
+        }
+        var r = new List<List<FileEntry>>();
+        foreach (var l in d.Values) if (l.Count > 1) r.Add(l);
+        return r;
     }
 
     static void Collect(DirNode n, long min, Dictionary<long, List<FileEntry>> bySize)
@@ -403,23 +497,6 @@ static class Dupes
             l.Add(f);
         }
         foreach (var k in n.Kids) if (k.Size >= min) Collect(k, min, bySize);
-    }
-
-    static List<List<FileEntry>> SplitBy(List<FileEntry> g, Func<FileEntry, string> hash)
-    {
-        var d = new Dictionary<string, List<FileEntry>>();
-        foreach (var f in g)
-        {
-            if (Cancel) break;
-            string h = hash(f);
-            if (h == null) continue;
-            List<FileEntry> l;
-            if (!d.TryGetValue(h, out l)) d[h] = l = new List<FileEntry>();
-            l.Add(f);
-        }
-        var r = new List<List<FileEntry>>();
-        foreach (var l in d.Values) if (l.Count > 1) r.Add(l);
-        return r;
     }
 
     static FileStream Open(FileEntry f)
@@ -442,16 +519,19 @@ static class Dupes
                 FileInfoByHandle info;
                 if (s.Length != f.Size) return null;
                 if (GetFileInformationByHandle(s.SafeFileHandle, out info) && info.Links > 1) return null;
-                int len = (int)Math.Min(f.Size, 2 * Part);
+                int len = (int)Math.Min(f.Size, 3 * Part);
                 var buf = new byte[len];
-                if (f.Size <= 2 * Part) { if (!ReadFull(s, buf, 0, len)) return null; }
+                if (f.Size <= 3 * Part) { if (!ReadFull(s, buf, 0, len)) return null; }
                 else
                 {
+                    // Start, middle and end: same-size videos and disk images often share headers and footers.
                     if (!ReadFull(s, buf, 0, Part)) return null;
-                    s.Seek(-Part, SeekOrigin.End);
+                    s.Seek(f.Size / 2 - Part / 2, SeekOrigin.Begin);
                     if (!ReadFull(s, buf, Part, Part)) return null;
+                    s.Seek(-Part, SeekOrigin.End);
+                    if (!ReadFull(s, buf, 2 * Part, Part)) return null;
                 }
-                Checked++; Read += len;
+                Interlocked.Increment(ref Checked); Interlocked.Add(ref Read, len);
                 using (var md5 = MD5.Create()) return Convert.ToBase64String(md5.ComputeHash(buf));
             }
         }
@@ -471,7 +551,7 @@ static class Dupes
                 {
                     if (Cancel) return null;
                     md5.TransformBlock(buf, 0, n, null, 0);
-                    Read += n;
+                    Interlocked.Add(ref Read, n);
                 }
                 md5.TransformFinalBlock(buf, 0, 0);
                 return Convert.ToBase64String(md5.Hash);
@@ -925,96 +1005,140 @@ class TreemapView : Control
     public event Action<object> Picked, Opened;
     public event Action<object, Point> Menu;
 
-    class Tile { public RectangleF R; public object Item; }
+    // One level only: each box is one item of the current folder. The old nested boxes inside boxes were hard to read.
+    class Tile { public RectangleF R; public object Item; public long Size; public int Count; }
+    const int MaxTiles = 60;
     DirNode root;
-    Bitmap bmp;
     List<Tile> tiles = new List<Tile>();
     Tile hover;
-    Pen frame = new Pen(UI.Frame), tileBorder = new Pen(UI.Back);
-    int InfoH { get { return UI.S(26); } }
+    HashSet<object> sel = new HashSet<object>();
+    int InfoH { get { return UI.S(52); } }
 
-    public TreemapView() { DoubleBuffered = true; }
+    public TreemapView() { DoubleBuffered = true; TabStop = true; }
 
-    public void SetRoot(DirNode r) { root = r; Rebuild(); }
+    public List<object> Selection { get { return new List<object>(sel); } }
+    public void SelectAll() { sel.Clear(); foreach (var t in tiles) if (t.Item != null) sel.Add(t.Item); Invalidate(); }
+    public void ClearSelection() { sel.Clear(); Invalidate(); }
+
+    public void SetRoot(DirNode r)
+    {
+        if (r != root) sel.Clear();
+        root = r;
+        sel.RemoveWhere(Model.Gone);
+        Rebuild();
+    }
 
     protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); if (Visible && root != null) Rebuild(); }
 
     void Rebuild()
     {
-        if (bmp != null) { bmp.Dispose(); bmp = null; }
         tiles.Clear(); hover = null;
         int w = Width, h = Height - InfoH;
-        if (root != null && root.Size > 0 && w > 20 && h > 20)
+        if (root != null && root.Size > 0 && w > 40 && h > 40)
         {
-            bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format24bppRgb); // no alpha, so GDI text stays crisp
-            using (var g = Graphics.FromImage(bmp))
+            var items = Item.Children(root);
+            // The biggest items get a box each; the long tail of tiny ones becomes one "smaller items" box.
+            int shown = 0;
+            long min = root.Size / 300;
+            while (shown < items.Count && shown < MaxTiles && Item.Size(items[shown]) >= min) shown++;
+            if (items.Count - shown == 1) shown++;
+            var list = new List<Tile>();
+            for (int i = 0; i < shown; i++) list.Add(new Tile { Item = items[i], Size = Item.Size(items[i]) });
+            if (shown < items.Count)
             {
-                frame.Dispose(); tileBorder.Dispose();
-                frame = new Pen(UI.Frame); tileBorder = new Pen(UI.Back);
-                g.Clear(UI.Back);
-                Render(g, root, new RectangleF(0, 0, w, h), 0);
+                var rest = new Tile { Count = items.Count - shown };
+                for (int i = shown; i < items.Count; i++) rest.Size += Item.Size(items[i]);
+                list.Add(rest);
+                list.Sort((a, b) => b.Size.CompareTo(a.Size)); // the layout wants biggest first
+            }
+            var sizes = new long[list.Count];
+            for (int i = 0; i < sizes.Length; i++) sizes[i] = Math.Max(1, list[i].Size);
+            var rects = Squarify.Layout(sizes, new RectangleF(0, 0, w, h));
+            float gap = UI.S(4);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var rc = rects[i];
+                var t = list[i];
+                t.R = new RectangleF(rc.X + gap / 2, rc.Y + gap / 2, rc.Width - gap, rc.Height - gap);
+                if (t.R.Width >= 1 && t.R.Height >= 1) tiles.Add(t);
             }
         }
         Invalidate();
     }
 
-    void Render(Graphics g, DirNode n, RectangleF r, int depth)
+    void DrawTile(Graphics g, Tile t)
     {
-        var items = Item.Children(n);
-        if (items.Count == 0 || r.Width < 1 || r.Height < 1) return;
-        var sizes = new long[items.Count];
-        for (int i = 0; i < sizes.Length; i++) sizes[i] = Item.Size(items[i]);
-        var rects = Squarify.Layout(sizes, r);
-        for (int i = 0; i < items.Count; i++)
-        {
-            var rc = rects[i];
-            if (rc.Width * rc.Height < 0.5f) break; // biggest first, so the rest is smaller still
-            var it = items[i];
-            var d = it as DirNode;
-            if (d != null && rc.Width > 8 && rc.Height > 8 && depth < 16)
-            {
-                tiles.Add(new Tile { R = rc, Item = d });
-                bool header = rc.Width > UI.S(70) && rc.Height > UI.S(44);
-                int hh = header ? UI.S(17) : 0;
-                int shade = UI.Dark ? 44 + Math.Min(depth, 5) * 7 : 242 - Math.Min(depth, 5) * 7;
-                using (var b = new SolidBrush(Color.FromArgb(shade, shade, shade))) g.FillRectangle(b, rc);
-                if (header)
-                    TextRenderer.DrawText(g, d.Name + "   " + UI.Fmt(d.Size), UI.Small, Rectangle.Round(new RectangleF(rc.X + 3, rc.Y + 1, rc.Width - 6, hh)),
-                        UI.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                Render(g, d, new RectangleF(rc.X + 2, rc.Y + 2 + hh, rc.Width - 4, rc.Height - 4 - hh), depth + 1);
-                g.DrawRectangle(frame, rc.X, rc.Y, rc.Width - 1, rc.Height - 1);
-            }
-            else
-            {
-                var c = UI.ColorOf(it);
-                using (var b = new SolidBrush(c)) g.FillRectangle(b, rc);
-                if (rc.Width >= 4 && rc.Height >= 4) g.DrawRectangle(tileBorder, rc.X, rc.Y, rc.Width - 1, rc.Height - 1);
-                if (rc.Width > UI.S(60) && rc.Height > UI.S(18))
-                    TextRenderer.DrawText(g, Item.Name(it), UI.Small, Rectangle.Round(new RectangleF(rc.X + 3, rc.Y + 2, rc.Width - 6, rc.Height - 4)),
-                        UI.TextOn(c), TextFormatFlags.EndEllipsis | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                if (rc.Width * rc.Height >= 6) tiles.Add(new Tile { R = rc, Item = it });
-            }
-        }
+        var r = Rectangle.Round(t.R);
+        var d = t.Item as DirNode;
+        Color c = t.Item == null ? UI.Track : UI.ColorOf(t.Item);
+        using (var b = new SolidBrush(c)) g.FillRectangle(b, r);
+        if (d != null) // a darker strip on top, like a folder tab, tells folders from files
+            using (var b = new SolidBrush(UI.Mix(c, Color.Black, 0.3f))) g.FillRectangle(b, r.X, r.Y, r.Width, Math.Min(r.Height, UI.S(6)));
+        var ink = t.Item == null ? UI.Ink : UI.TextOn(c);
+        bool big = r.Width > UI.S(300) && r.Height > UI.S(130);
+        var nameFont = big ? UI.Title : UI.Bold;
+        int pad = UI.S(big ? 12 : 7), lh = nameFont.Height, lh2 = UI.Font.Height;
+        if (r.Width < UI.S(40) || r.Height < lh + UI.S(6)) return;
+        var flags = TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+        string name = t.Item == null ? UI.N(t.Count) + " smaller items" : Item.Name(t.Item);
+        int y = r.Y + Math.Min(pad, (r.Height - lh) / 2);
+        TextRenderer.DrawText(g, name, nameFont, new Rectangle(r.X + pad, y, r.Width - 2 * pad, lh), ink, flags);
+        if (r.Height < (y - r.Y) + lh + lh2) return;
+        string info = UI.Fmt(t.Size) + "  ·  " + UI.Pct(t.Size, root.Size) + (d != null ? "  ·  folder" : "");
+        TextRenderer.DrawText(g, info, UI.Font, new Rectangle(r.X + pad, y + lh, r.Width - 2 * pad, lh2), ink, flags);
+    }
+
+    static void Outline(Graphics g, RectangleF r, float w)
+    {
+        using (var p = new Pen(UI.Dark ? Color.White : Color.Black, w)) g.DrawRectangle(p, r.X + w / 2, r.Y + w / 2, r.Width - w, r.Height - w);
+        using (var p = new Pen(UI.Dark ? Color.Black : Color.White)) g.DrawRectangle(p, r.X + w, r.Y + w, r.Width - 2 * w - 1, r.Height - 2 * w - 1);
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
         g.Clear(UI.Back);
-        if (bmp != null) g.DrawImageUnscaled(bmp, 0, 0);
-        if (hover != null)
-            using (var p = new Pen(UI.Dark ? Color.White : Color.Black, 2f)) g.DrawRectangle(p, hover.R.X + 1, hover.R.Y + 1, hover.R.Width - 2, hover.R.Height - 2);
+        // Drawn straight to the screen each time (at most 61 boxes): text drawn into an off-screen bitmap got dark fringes.
+        foreach (var t in tiles) DrawTile(g, t);
+        foreach (var t in tiles) if (t.Item != null && sel.Contains(t.Item)) Outline(g, t.R, UI.S(4));
+        if (hover != null && hover.Item != null && !sel.Contains(hover.Item)) Outline(g, hover.R, UI.S(2));
         if (root == null) return;
-        string text = hover == null
-            ? "Grey boxes are folders, colours are file types. Click copies a path, double-click opens, right-click for more."
-            : Item.PathOf(hover.Item) + "     " + UI.Fmt(Item.Size(hover.Item)) + "  (" + UI.Pct(Item.Size(hover.Item), root.Size) + ")     " + UI.CatText(hover.Item);
-        TextRenderer.DrawText(g, text, UI.Font, new Rectangle(UI.S(6), Height - InfoH, Width - UI.S(12), InfoH), UI.Ink,
+
+        string text;
+        if (hover != null && hover.Item == null)
+            text = UI.N(hover.Count) + " smaller items, " + UI.Fmt(hover.Size) + " together. The List view shows them one by one.";
+        else if (hover != null)
+            text = Item.PathOf(hover.Item) + "     " + UI.Fmt(hover.Size) + "  (" + UI.Pct(hover.Size, root.Size) + ")     " + UI.CatText(hover.Item);
+        else if (sel.Count > 0)
+        {
+            long s = 0;
+            foreach (var o in sel) s += Item.Size(o);
+            text = UI.N(sel.Count) + " selected, " + UI.Fmt(s) + ".    Delete: Recycle Bin    Enter: open    Esc: clear";
+        }
+        else text = "Each box is one item in this folder: bigger box = more space. Double-click a folder to go in, Backspace to go back.";
+        int half = InfoH / 2, x = UI.S(6);
+        TextRenderer.DrawText(g, text, UI.Font, new Rectangle(x, Height - InfoH, Width - UI.S(12), half), UI.Ink,
             TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+
+        // Colour key in one row: what each colour means, biggest first.
+        var order = new List<int>();
+        for (int i = 0; i < Cats.Count; i++) if (root.CatSize[i] > 0) order.Add(i);
+        order.Sort((a, b) => root.CatSize[b].CompareTo(root.CatSize[a]));
+        int y = Height - half, sq = UI.S(11);
+        foreach (int c in order)
+        {
+            using (var b = new SolidBrush(Cats.Colors[c])) g.FillRectangle(b, x, y + (half - sq) / 2, sq, sq);
+            string label = Cats.Names[c];
+            int tw = TextRenderer.MeasureText(label, UI.Small, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width;
+            TextRenderer.DrawText(g, label, UI.Small, new Rectangle(x + sq + UI.S(5), y, tw + UI.S(4), half), UI.Muted,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+            x += sq + UI.S(5) + tw + UI.S(18);
+        }
     }
 
     Tile Hit(Point p)
     {
-        for (int i = tiles.Count - 1; i >= 0; i--) if (tiles[i].R.Contains(p.X, p.Y)) return tiles[i]; // deepest first
+        foreach (var t in tiles) if (t.R.Contains(p.X, p.Y)) return t;
         return null;
     }
 
@@ -1022,24 +1146,36 @@ class TreemapView : Control
     {
         var h = Hit(e.Location);
         if (h != hover) { hover = h; Invalidate(); }
-        Cursor = h != null ? Cursors.Hand : Cursors.Default;
+        Cursor = h != null && h.Item != null ? Cursors.Hand : Cursors.Default;
         base.OnMouseMove(e);
     }
 
     protected override void OnMouseLeave(EventArgs e) { hover = null; Invalidate(); base.OnMouseLeave(e); }
 
+    protected override void OnMouseDown(MouseEventArgs e) { Focus(); base.OnMouseDown(e); }
+
     protected override void OnMouseClick(MouseEventArgs e)
     {
         var h = Hit(e.Location);
-        if (h == null) return;
-        if (e.Button == MouseButtons.Left && Picked != null) Picked(h.Item);
-        if (e.Button == MouseButtons.Right && Menu != null) Menu(h.Item, e.Location);
+        object it = h != null ? h.Item : null;
+        if (e.Button == MouseButtons.Left)
+        {
+            if (it == null) { ClearSelection(); return; }
+            if ((ModifierKeys & (Keys.Control | Keys.Shift)) != 0) { if (!sel.Remove(it)) sel.Add(it); Invalidate(); return; }
+            sel.Clear(); sel.Add(it); Invalidate();
+            if (Picked != null) Picked(it);
+        }
+        if (e.Button == MouseButtons.Right && it != null)
+        {
+            if (!sel.Contains(it)) { sel.Clear(); sel.Add(it); Invalidate(); }
+            if (Menu != null) Menu(it, e.Location);
+        }
     }
 
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
         var h = Hit(e.Location);
-        if (h != null && e.Button == MouseButtons.Left && Opened != null) Opened(h.Item);
+        if (h != null && h.Item != null && e.Button == MouseButtons.Left && Opened != null) Opened(h.Item);
     }
 }
 
@@ -1515,7 +1651,9 @@ class DupView : UserControl
         bMark.Enabled = list.Items.Count > 0 && !busy;
     }
 
-    void DeleteChecked()
+    public bool HasChecked { get { return list.CheckedItems.Count > 0; } }
+
+    public void DeleteChecked()
     {
         var sel = new List<FileEntry>();
         long size = 0;
@@ -1615,7 +1753,15 @@ class MainForm : Form, IMessageFilter
     Dictionary<string, KeyValuePair<int, string>> iconCache = new Dictionary<string, KeyValuePair<int, string>>();
     int folderIcon;
 
+    Stack<DirNode> backStack = new Stack<DirNode>(), fwdStack = new Stack<DirNode>();
+    DirNode shownDir;
+    bool historyMove;
+
     DirNode CurrentDir { get { return tree.SelectedNode != null ? (DirNode)tree.SelectedNode.Tag : null; } }
+
+    ToolStripItem[] displayItems;
+
+    static ToolStripLabel GroupLabel(string text) { return new ToolStripLabel(text) { Tag = "group" }; }
 
     public MainForm(string path)
     {
@@ -1633,13 +1779,20 @@ class MainForm : Form, IMessageFilter
         // Toolbar
         bar.GripStyle = ToolStripGripStyle.Hidden;
         bar.Padding = new Padding(UI.S(4));
+        var back = new ToolStripButton("←") { ToolTipText = "Back (Alt+Left, or the mouse's back button)" };
+        back.Click += delegate { GoHistory(false); };
+        var forward = new ToolStripButton("→") { ToolTipText = "Forward (Alt+Right)" };
+        forward.Click += delegate { GoHistory(true); };
         var up = new ToolStripButton("↑  Up") { ToolTipText = "Go to the parent folder (Backspace)" };
         up.Click += delegate { GoUp(); };
         var rescan = new ToolStripButton("⟳  Rescan") { ToolTipText = "Scan again (F5)" };
         rescan.Click += delegate { StartScan(); };
+        bar.Items.Add(back);
+        bar.Items.Add(forward);
         bar.Items.Add(up);
         bar.Items.Add(rescan);
         bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(GroupLabel("View"));
         for (int i = 0; i < ViewNames.Length; i++)
         {
             int v = i;
@@ -1657,10 +1810,13 @@ class MainForm : Form, IMessageFilter
         adminBtn.ToolTipText = "Some folders could not be read. Scan again with admin rights.";
         try { adminBtn.Image = SystemIcons.Shield.ToBitmap(); } catch { }
         adminBtn.Click += delegate { RunAsAdmin(); };
+        var temp = new ToolStripButton("Clean temp files...") { ToolTipText = "Delete leftover temporary files (only ones older than a day and not in use)" };
+        temp.Click += delegate { CleanTemp(); };
+        bar.Items.Add(GroupLabel("Tools"));
         bar.Items.Add(copyToggle);
         bar.Items.Add(explorer);
+        bar.Items.Add(temp);
         bar.Items.Add(adminBtn);
-        bar.Items.Add(new ToolStripSeparator());
         zoomOut.ToolTipText = "Smaller (Ctrl + minus, or Ctrl + mouse wheel)";
         zoomIn.ToolTipText = "Bigger (Ctrl + plus, or Ctrl + mouse wheel)";
         zoomLbl.ToolTipText = "Zoom. Ctrl + 0 resets it.";
@@ -1668,12 +1824,10 @@ class MainForm : Form, IMessageFilter
         zoomIn.Click += delegate { ZoomTo(UI.Zoom + 0.1f); };
         darkBtn.ToolTipText = "Switch between dark and light";
         darkBtn.Click += delegate { darkSetting = UI.Dark ? 0 : 1; UI.SetDark(darkSetting == 1); ApplyLook(1f); SaveSettings(); };
-        bar.Items.Add(zoomOut);
-        bar.Items.Add(zoomLbl);
-        bar.Items.Add(zoomIn);
-        bar.Items.Add(darkBtn);
-        bar.Items.Add(new ToolStripSeparator());
-        bar.Items.Add(addr);
+        var help = new ToolStripButton("?  Shortcuts") { ToolTipText = "Keyboard shortcuts (F1)" };
+        help.Click += delegate { ShowShortcuts(); };
+        // Text size, dark mode and help sit at the bottom right (like Word's zoom), so the toolbar fits at big zoom.
+        displayItems = new ToolStripItem[] { new ToolStripSeparator(), zoomOut, zoomLbl, zoomIn, new ToolStripSeparator(), darkBtn, new ToolStripSeparator(), help };
 
         // Tree (left)
         tree.Dock = DockStyle.Fill;
@@ -1685,7 +1839,14 @@ class MainForm : Form, IMessageFilter
         tree.BorderStyle = BorderStyle.None;
         tree.ItemHeight = UI.S(24);
         tree.BeforeExpand += Tree_BeforeExpand;
-        tree.AfterSelect += delegate { lastPicked = null; ShowCurrent(); };
+        tree.AfterSelect += delegate
+        {
+            var d = CurrentDir;
+            if (!historyMove && shownDir != null && d != shownDir) { backStack.Push(shownDir); fwdStack.Clear(); }
+            shownDir = d;
+            lastPicked = null;
+            ShowCurrent();
+        };
         tree.NodeMouseClick += (s, e) =>
         {
             if (e.Button == MouseButtons.Left) Pick(e.Node.Tag);
@@ -1749,8 +1910,16 @@ class MainForm : Form, IMessageFilter
         {
             var it = list.GetItemAt(e.X, e.Y);
             if (it == null) return;
-            if (e.Button == MouseButtons.Left) Pick(it.Tag);
+            // Ctrl/Shift+click builds a selection like in File Explorer, so it doesn't also copy a path.
+            if (e.Button == MouseButtons.Left) { if ((ModifierKeys & (Keys.Control | Keys.Shift)) == 0) Pick(it.Tag); else lastPicked = it.Tag; }
             if (e.Button == MouseButtons.Right) ShowMenu(it.Tag, list, e.Location);
+        };
+        list.SelectedIndexChanged += delegate
+        {
+            if (list.SelectedItems.Count < 2) return;
+            long size = 0;
+            foreach (ListViewItem li in list.SelectedItems) size += Item.Size(li.Tag);
+            status.Text = UI.N(list.SelectedItems.Count) + " selected, " + UI.Fmt(size) + "    (Delete moves them to the Recycle Bin)";
         };
         list.DoubleClick += delegate { if (list.SelectedItems.Count > 0) Open(list.SelectedItems[0].Tag); };
         list.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter && list.SelectedItems.Count > 0) Open(list.SelectedItems[0].Tag); };
@@ -1778,6 +1947,7 @@ class MainForm : Form, IMessageFilter
         progress.Visible = false;
         strip.Items.Add(status);
         strip.Items.Add(progress);
+        strip.Items.AddRange(displayItems);
 
         Controls.Add(split);
         Controls.Add(bar);
@@ -1883,6 +2053,13 @@ class MainForm : Form, IMessageFilter
         BackColor = UI.Back; ForeColor = UI.Ink; Font = UI.Font;
         Look.Strip(bar); Look.Strip(strip); Look.Strip(menu);
         bar.Padding = new Padding(UI.S(4));
+        // Wide gaps and small grey labels split the toolbar into groups that do different things.
+        foreach (ToolStripItem it in bar.Items)
+        {
+            if (it is ToolStripSeparator) it.Margin = new Padding(UI.S(14), UI.S(3), UI.S(14), UI.S(3));
+            if ("group".Equals(it.Tag)) { it.ForeColor = UI.Muted; it.Font = UI.Small; it.Margin = new Padding(0, 0, UI.S(4), 0); }
+        }
+        foreach (ToolStripItem it in strip.Items) if (it is ToolStripSeparator) it.Margin = new Padding(UI.S(8), UI.S(2), UI.S(8), UI.S(2));
         tree.BackColor = UI.Back; tree.ForeColor = UI.Ink; tree.Font = UI.Font;
         tree.ItemHeight = UI.S(24);
         Look.Theme(tree.Handle, UI.Dark ? "DarkMode_Explorer" : "Explorer");
@@ -1895,7 +2072,7 @@ class MainForm : Form, IMessageFilter
         circle.Invalidate();
         ReloadIcons();
         zoomLbl.Text = (int)Math.Round(UI.Zoom * 100) + " %";
-        darkBtn.Checked = UI.Dark;
+        darkBtn.Text = UI.Dark ? "Light mode" : "Dark mode"; // says what a click does; a "checked" look was unreadable in the status bar
         int dark = UI.Dark ? 1 : 0;
         try { DwmSetWindowAttribute(Handle, 20, ref dark, 4); } catch { } // dark title bar
         foreach (TreeNode n in tree.Nodes) RefreshNodeImages(n);
@@ -1913,8 +2090,14 @@ class MainForm : Form, IMessageFilter
 
     public bool PreFilterMessage(ref Message m)
     {
+        if (Form.ActiveForm != this) return false;
+        if (m.Msg == 0x020C) // WM_XBUTTONUP: the mouse's side buttons go back and forward, as in File Explorer
+        {
+            GoHistory(((m.WParam.ToInt64() >> 16) & 0xFFFF) == 2);
+            return true;
+        }
         // Ctrl + mouse wheel anywhere in this window zooms
-        if (m.Msg != 0x020A || (Control.ModifierKeys & Keys.Control) == 0 || Form.ActiveForm != this) return false;
+        if (m.Msg != 0x020A || (Control.ModifierKeys & Keys.Control) == 0) return false;
         short delta = (short)((m.WParam.ToInt64() >> 16) & 0xFFFF);
         ZoomTo(UI.Zoom + (delta > 0 ? 0.1f : -0.1f));
         return true;
@@ -1931,6 +2114,7 @@ class MainForm : Form, IMessageFilter
         scanning = true;
         dups.Clear();
         rootNode = null; lastPicked = null;
+        backStack.Clear(); fwdStack.Clear(); shownDir = null;
         tree.Nodes.Clear();
         list.Items.Clear();
         summary.SetRoot(null); circle.SetRoot(null); blocks.SetRoot(null);
@@ -2007,6 +2191,18 @@ class MainForm : Form, IMessageFilter
     {
         var d = CurrentDir;
         if (d != null && d.Parent != null) SelectDir(d.Parent);
+    }
+
+    void GoHistory(bool forward)
+    {
+        var from = forward ? fwdStack : backStack;
+        var to = forward ? backStack : fwdStack;
+        while (from.Count > 0 && Model.Gone(from.Peek())) from.Pop(); // skip folders deleted since
+        if (from.Count == 0 || CurrentDir == null) return;
+        to.Push(CurrentDir);
+        historyMove = true;
+        try { SelectDir(from.Pop()); }
+        finally { historyMove = false; }
     }
 
     void SetView(int v)
@@ -2104,28 +2300,120 @@ class MainForm : Form, IMessageFilter
         lastPicked = it;
         menu.Items.Clear();
         var d = it as DirNode;
+        // Right-clicking one of several selected items acts on all of them, as in File Explorer.
+        var targets = c == list || c == blocks ? Selected() : new List<object>();
+        if (!targets.Contains(it)) targets = new List<object> { it };
         if (d == null)
-            menu.Items.Add("Open", null, delegate { try { Process.Start(Item.PathOf(it)); } catch (Exception ex) { status.Text = ex.Message; } });
-        menu.Items.Add(d != null ? "Open in File Explorer" : "Show in File Explorer", null, delegate { ShowInExplorer(it); });
-        if (d != null && d != CurrentDir) menu.Items.Add("Look inside", null, delegate { SelectDir(d); });
-        menu.Items.Add("Copy path", null, delegate { Copy(Item.PathOf(it)); });
+            AddMenu("Open", "Enter", delegate { try { Process.Start(Item.PathOf(it)); } catch (Exception ex) { status.Text = ex.Message; } });
+        AddMenu(d != null ? "Open in File Explorer" : "Show in File Explorer", null, delegate { ShowInExplorer(it); });
+        if (d != null && d != CurrentDir) AddMenu("Look inside", "Enter", delegate { SelectDir(d); });
+        AddMenu(targets.Count > 1 ? "Copy " + targets.Count + " paths" : "Copy path", "Ctrl+C", delegate { CopyPaths(targets); });
         menu.Items.Add(new ToolStripSeparator());
-        var del = menu.Items.Add("Delete (to Recycle Bin)...", null, delegate { DeleteItem(it); });
-        del.Enabled = d == null || d.Parent != null;
+        bool canDelete = d == null || d.Parent != null;
+        string n = targets.Count > 1 ? " " + targets.Count + " items" : "";
+        AddMenu("Delete" + n + " (to Recycle Bin)...", "Del", delegate { DeleteItems(targets, false); }).Enabled = canDelete;
+        AddMenu("Delete" + n + " permanently...", "Shift+Del", delegate { DeleteItems(targets, true); }).Enabled = canDelete;
         menu.Show(c, p);
     }
 
-    void DeleteItem(object it)
+    ToolStripMenuItem AddMenu(string text, string keys, EventHandler click)
     {
-        string what = it is DirNode ? "the folder \"" + Item.Name(it) + "\" and everything in it" : "\"" + Item.Name(it) + "\"";
-        if (MessageBox.Show(this, "Move " + what + " (" + UI.Fmt(Item.Size(it)) + ") to the Recycle Bin?", "Delete",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        string p = Item.PathOf(it);
+        var mi = new ToolStripMenuItem(text, null, click) { ShortcutKeyDisplayString = keys };
+        menu.Items.Add(mi);
+        return mi;
+    }
+
+    // What Delete, Ctrl+C and Enter act on: the selection in the view in front, like in File Explorer.
+    List<object> Selected()
+    {
+        var r = new List<object>();
+        if (tree.Focused) { if (CurrentDir != null) r.Add(CurrentDir); return r; }
+        if (view == 1) foreach (ListViewItem li in list.SelectedItems) r.Add(li.Tag);
+        else if (view == 3) r = blocks.Selection;
+        if (r.Count == 0 && lastPicked != null && !Model.Gone(lastPicked)) r.Add(lastPicked);
+        return r;
+    }
+
+    void CopyPaths(List<object> items)
+    {
+        if (items.Count == 0) return;
+        var paths = new List<string>();
+        foreach (var o in items) paths.Add(Item.PathOf(o));
+        Copy(string.Join("\r\n", paths.ToArray()));
+        if (items.Count > 1) status.Text = "Copied " + items.Count + " paths";
+    }
+
+    void DeleteItems(List<object> items, bool permanent)
+    {
+        items = items.FindAll(o => !(o is DirNode && ((DirNode)o).Parent == null)); // never the scanned folder itself
+        if (items.Count == 0) return;
+        long size = 0;
+        foreach (var o in items) size += Item.Size(o);
+        string what = items.Count > 1 ? UI.N(items.Count) + " items"
+            : items[0] is DirNode ? "the folder \"" + Item.Name(items[0]) + "\" and everything in it" : "\"" + Item.Name(items[0]) + "\"";
+        string msg = permanent
+            ? "Permanently delete " + what + " (" + UI.Fmt(size) + ")?\n\nThis skips the Recycle Bin. It cannot be undone."
+            : "Move " + what + " (" + UI.Fmt(size) + ") to the Recycle Bin?";
+        if (MessageBox.Show(this, msg, permanent ? "Delete permanently" : "Delete", MessageBoxButtons.YesNo,
+                permanent ? MessageBoxIcon.Warning : MessageBoxIcon.Question) != DialogResult.Yes) return;
         Cursor = Cursors.WaitCursor;
-        bool ok = Model.Recycle(it);
+        int failed = 0;
+        foreach (var o in items) if (!Model.Gone(o) && !Model.Delete(o, permanent)) failed++;
         Cursor = Cursors.Default;
-        if (ok) { lastPicked = null; AfterDelete(); dups.Reload(); }
-        status.Text = ok ? "Moved to the Recycle Bin: " + p : "Could not delete " + p;
+        lastPicked = null;
+        AfterDelete();
+        dups.Reload();
+        string done = items.Count == 1 ? Item.PathOf(items[0]) : UI.N(items.Count - failed) + " items (" + UI.Fmt(size) + ")";
+        status.Text = failed == items.Count ? "Could not delete " + done
+            : (permanent ? "Deleted: " : "Moved to the Recycle Bin: ") + done + (failed > 0 && items.Count > 1 ? ", " + failed + " could not be deleted" : "");
+    }
+
+    void CleanTemp()
+    {
+        status.Text = "Looking for old temp files...";
+        Cursor = Cursors.WaitCursor;
+        var scan = TempClean.Find(TempClean.Folders());
+        Cursor = Cursors.Default;
+        if (scan.Files.Count == 0)
+        {
+            status.Text = "No temp files older than a day were found.";
+            MessageBox.Show(this, "There are no temp files older than a day to delete." + (scan.Denied ? "\n\n" + TempClean.AdminNote : ""), "Clean temp files");
+            return;
+        }
+        string msg = "Found " + UI.N(scan.Files.Count) + " temp files (" + UI.Fmt(scan.Bytes) + ") that nothing has changed for over a day, in:\n\n    "
+            + string.Join("\n    ", scan.Roots.ToArray())
+            + "\n\nThey will be deleted for good (not to the Recycle Bin), the same as Windows' own Disk Cleanup does."
+            + "\nFiles that a program is using right now, or that are read-only, are left alone."
+            + (scan.Denied ? "\n\n" + TempClean.AdminNote : "")
+            + "\n\nDelete them?";
+        if (MessageBox.Show(this, msg, "Clean temp files", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { status.Text = ""; return; }
+        Cursor = Cursors.WaitCursor;
+        int skipped;
+        long freed = TempClean.Delete(scan, out skipped);
+        Cursor = Cursors.Default;
+        status.Text = "Freed " + UI.Fmt(freed) + " of temp files" + (skipped > 0 ? ", " + UI.N(skipped) + " in use or read-only were left alone" : "");
+        // The scan no longer matches the disk if it covered a temp folder: scan again so the numbers stay true.
+        foreach (var r in scan.Roots)
+            if (r.StartsWith(rootPath.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) || rootPath.StartsWith(r, StringComparison.OrdinalIgnoreCase)) { StartScan(); break; }
+    }
+
+    void ShowShortcuts()
+    {
+        MessageBox.Show(this,
+            "Enter\t\tOpen / look inside\n" +
+            "Backspace, Alt+Up\tUp one folder\n" +
+            "Alt+Left / Alt+Right\tBack / forward (or the mouse's side buttons)\n" +
+            "Delete\t\tMove to the Recycle Bin\n" +
+            "Shift+Delete\tDelete permanently\n" +
+            "Ctrl+click, Shift+click\tSelect several (List and Blocks)\n" +
+            "Ctrl+A\t\tSelect all (List and Blocks)\n" +
+            "Esc\t\tClear the selection (Blocks)\n" +
+            "Ctrl+C\t\tCopy the path(s)\n" +
+            "F5\t\tScan again\n" +
+            "Ctrl+1 ... Ctrl+5\tSwitch view\n" +
+            "Ctrl + plus / minus / 0\tBigger / smaller / normal text (also Ctrl + mouse wheel)\n" +
+            "Typing a name\tJumps to it (List and folder tree)",
+            "Keyboard shortcuts");
     }
 
     void AfterDelete()
@@ -2172,7 +2460,28 @@ class MainForm : Form, IMessageFilter
         if (keyData == (Keys.Control | Keys.OemMinus) || keyData == (Keys.Control | Keys.Subtract)) { ZoomTo(UI.Zoom - 0.1f); return true; }
         if (keyData == (Keys.Control | Keys.D0) || keyData == (Keys.Control | Keys.NumPad0)) { ZoomTo(1f); return true; }
         if (keyData == (Keys.Alt | Keys.Up) || (keyData == Keys.Back && !(ActiveControl is TextBoxBase))) { GoUp(); return true; }
-        if (keyData == (Keys.Control | Keys.C) && lastPicked != null) { Copy(Item.PathOf(lastPicked)); return true; }
+        if (keyData == (Keys.Alt | Keys.Left)) { GoHistory(false); return true; }
+        if (keyData == (Keys.Alt | Keys.Right)) { GoHistory(true); return true; }
+        if (keyData == Keys.F1) { ShowShortcuts(); return true; }
+        if (keyData == (Keys.Control | Keys.C)) { CopyPaths(Selected()); return true; }
+        if (keyData == Keys.Delete || keyData == (Keys.Shift | Keys.Delete))
+        {
+            // In Duplicates, Delete takes the checked copies, like its "Delete checked" button.
+            if (view == 4 && !tree.Focused && keyData == Keys.Delete && dups.HasChecked) dups.DeleteChecked();
+            else DeleteItems(Selected(), keyData != Keys.Delete);
+            return true;
+        }
+        if (keyData == (Keys.Control | Keys.A) && view == 1)
+        {
+            list.BeginUpdate();
+            foreach (ListViewItem li in list.Items) li.Selected = true;
+            list.EndUpdate();
+            list.Focus();
+            return true;
+        }
+        if (keyData == (Keys.Control | Keys.A) && view == 3) { blocks.SelectAll(); return true; }
+        if (keyData == Keys.Escape && view == 3) { blocks.ClearSelection(); return true; }
+        if (keyData == Keys.Enter && view == 3) { var s = blocks.Selection; if (s.Count > 0) Open(s[0]); return true; }
         for (int i = 0; i < ViewNames.Length; i++)
             if (keyData == (Keys.Control | (Keys.D1 + i))) { SetView(i); return true; }
         return base.ProcessCmdKey(ref msg, keyData);
@@ -2219,7 +2528,7 @@ static class Program
             File.WriteAllBytes(Path.Combine(dir, "a.bin"), big);
             File.WriteAllBytes(Path.Combine(sub, "a_copy.bin"), big);
             var mid = (byte[])big.Clone();
-            mid[150000] ^= 1; // same start and end, so only the full hash can tell it apart
+            mid[100000] ^= 1; // between the start, middle and end samples, so only the full hash can tell it apart
             File.WriteAllBytes(Path.Combine(dir, "c_mid.bin"), mid);
             var small = new byte[5000];
             rnd.NextBytes(small);
@@ -2253,13 +2562,36 @@ static class Program
             check(root.Size == 2 * 300000 + 2 * 5000 && root.Files == 4, "removing a file updates totals");
             Model.RemoveDir(root.Kids[0]);
             check(root.Kids.Count == 0 && root.Folders == 0, "removing a folder updates totals");
+
+            // Temp cleanup on a stand-in temp folder: only old, writable, unused files go.
+            var tmp = Path.Combine(dir, "tmp");
+            var oldDir = Path.Combine(tmp, "olddir");
+            Directory.CreateDirectory(oldDir);
+            var old = DateTime.UtcNow.AddDays(-3);
+            string[] names = { "old.tmp", "new.tmp", "readonly.tmp", "inuse.tmp", "olddir\\old2.tmp" };
+            foreach (var nm in names)
+            {
+                var fp = Path.Combine(tmp, nm);
+                File.WriteAllBytes(fp, small);
+                if (nm != "new.tmp") { File.SetCreationTimeUtc(fp, old); File.SetLastWriteTimeUtc(fp, old); }
+            }
+            File.SetAttributes(Path.Combine(tmp, "readonly.tmp"), FileAttributes.ReadOnly);
+            Directory.SetCreationTimeUtc(oldDir, old); Directory.SetLastWriteTimeUtc(oldDir, old);
+            var scan = TempClean.Find(new[] { tmp });
+            check(scan.Files.Count == 3, "temp: old files found, new and read-only skipped: " + scan.Files.Count);
+            int skipped;
+            using (new FileStream(Path.Combine(tmp, "inuse.tmp"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                TempClean.Delete(scan, out skipped);
+            check(!File.Exists(Path.Combine(tmp, "old.tmp")) && !Directory.Exists(oldDir), "temp: old file and emptied old folder deleted");
+            check(File.Exists(Path.Combine(tmp, "new.tmp")) && File.Exists(Path.Combine(tmp, "readonly.tmp")) && File.Exists(Path.Combine(tmp, "inuse.tmp")) && skipped == 1,
+                "temp: new, read-only and in-use files kept");
+            check(Directory.Exists(tmp), "temp: the temp folder itself kept");
         }
         catch (Exception ex) { check(false, "crashed: " + ex); }
         File.WriteAllLines(Path.Combine(dir, "selftest.txt"), log.ToArray());
         return ok ? 0 : 1;
     }
 }
-
 '@
 Set-Content -Path "$dir\FolderSizes.cs" -Value $source -Encoding UTF8
 
@@ -2267,7 +2599,10 @@ Write-Host "1/3 Building app..." -ForegroundColor Cyan
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" }
 if (-not (Test-Path $csc)) { throw "C# compiler not found. Install .NET Framework 4.8 from Microsoft and run this again." }
-Get-Process FolderSizes -ErrorAction SilentlyContinue | Stop-Process -Force
+# Wait for a running copy to really exit: right after Stop-Process its exe is still locked and the build fails.
+Get-Process FolderSizes -ErrorAction SilentlyContinue | Stop-Process -Force -PassThru -ErrorAction SilentlyContinue | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
+# A copy started with "Run as admin" can't be closed from here.
+if (Get-Process FolderSizes -ErrorAction SilentlyContinue) { throw "Folder Sizes is still open (probably as admin). Close its window, then run this again." }
 Remove-Item $exe -ErrorAction SilentlyContinue
 
 # Icon: a pie chart in the app's size colours, drawn here so the installer stays one file.

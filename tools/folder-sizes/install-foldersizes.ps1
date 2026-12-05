@@ -347,6 +347,102 @@ static class TempClean
     }
 }
 
+// ===================== Protected files =====================
+
+// Stops "I deleted Windows" moments. Refused: anything in the Windows folder, the startup/page files and system
+// folders at a drive's top, and the folders that hold everything (Users, your profile, AppData, Program Files...)
+// as a whole, or any folder containing them. Warned, with No as the default: things inside Program Files,
+// ProgramData or AppData (an app or its settings; uninstalling is the safe way) and files Windows marks as system.
+static class Safety
+{
+    public const int Ok = 0, Warn = 1, Block = 2;
+    static readonly List<string> blockTree = new List<string>(), blockSelf = new List<string>(), warnTree = new List<string>();
+    static readonly string temp = Path.GetTempPath().TrimEnd('\\');
+    static readonly string[] driveTop = { "pagefile.sys", "hiberfil.sys", "swapfile.sys", "bootmgr", "BOOTNXT", "DumpStack.log", "DumpStack.log.tmp",
+        "System Volume Information", "$Recycle.Bin", "Recovery", "Boot", "EFI", "$WinREAgent", "$SysReset", "$Windows.~BT", "$Windows.~WS", "Config.Msi" };
+
+    static Safety()
+    {
+        string profile = Sf(Environment.SpecialFolder.UserProfile);
+        Add(blockTree, Sf(Environment.SpecialFolder.Windows));
+        string[] apps = { Sf(Environment.SpecialFolder.ProgramFiles), Sf(Environment.SpecialFolder.ProgramFilesX86),
+            Sf(Environment.SpecialFolder.CommonApplicationData), profile == "" ? "" : Path.Combine(profile, "AppData") };
+        foreach (var a in apps) { Add(blockSelf, a); Add(warnTree, a); }
+        foreach (var s in new[] { profile, profile == "" ? "" : Path.GetDirectoryName(profile), Sf(Environment.SpecialFolder.ApplicationData),
+            Sf(Environment.SpecialFolder.LocalApplicationData), Sf(Environment.SpecialFolder.Desktop), Sf(Environment.SpecialFolder.MyDocuments),
+            Sf(Environment.SpecialFolder.MyPictures), Sf(Environment.SpecialFolder.MyMusic), Sf(Environment.SpecialFolder.MyVideos),
+            profile == "" ? "" : Path.Combine(profile, "Downloads") })
+            Add(blockSelf, s);
+    }
+
+    static string Sf(Environment.SpecialFolder f) { try { return Environment.GetFolderPath(f); } catch { return ""; } }
+    static void Add(List<string> l, string p) { if (!string.IsNullOrEmpty(p)) l.Add(p.TrimEnd('\\')); }
+    static bool Eq(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
+    static bool Inside(string p, string dir) { return p.Length > dir.Length && p[dir.Length] == '\\' && p.StartsWith(dir, StringComparison.OrdinalIgnoreCase); }
+
+    public static int Check(string path, bool isDir, out string why)
+    {
+        string p = path.TrimEnd('\\');
+        foreach (var b in blockTree)
+            if (Eq(p, b) || Inside(p, b)) { why = "it is part of Windows. To free space there, use Disk Cleanup > \"Clean up system files\"."; return Block; }
+        string parent = Path.GetDirectoryName(p), root = Path.GetPathRoot(p);
+        if (parent != null && Eq(parent.TrimEnd('\\'), root.TrimEnd('\\')))
+            foreach (var n in driveTop)
+                if (Eq(Path.GetFileName(p), n)) { why = "Windows needs it to start up or run (page file, recovery, restore points...)."; return Block; }
+        foreach (var b in blockSelf)
+            if (Eq(p, b)) { why = "Windows and your apps need this folder itself. Delete things inside it instead."; return Block; }
+        if (isDir)
+        {
+            foreach (var b in blockTree) if (Inside(b, p)) { why = "it contains " + b + "."; return Block; }
+            foreach (var b in blockSelf) if (Inside(b, p)) { why = "it contains " + b + "."; return Block; }
+        }
+        if (Eq(p, temp) || Inside(p, temp)) { why = null; return Ok; } // temp files are fair game
+        foreach (var w in warnTree)
+            if (Inside(p, w)) { why = "it belongs to an installed app or its settings, so the app may stop working. The safe way is Settings > Apps > Uninstall."; return Warn; }
+        try
+        {
+            if (!isDir && (File.GetAttributes(p) & FileAttributes.System) != 0) { why = "Windows marks it as a system file."; return Warn; }
+        }
+        catch { }
+        why = null;
+        return Ok;
+    }
+
+    public static int Check(object it) { string why; return Check(Item.PathOf(it), it is DirNode, out why); }
+
+    // Shows what is refused and asks about risky items. Returns what may go ahead, or null to stop.
+    public static List<object> Confirm(IWin32Window owner, List<object> items)
+    {
+        var blocked = new List<string>();
+        var warned = new List<string>();
+        var ok = new List<object>();
+        foreach (var it in items)
+        {
+            string why;
+            int level = Check(Item.PathOf(it), it is DirNode, out why);
+            string line = Item.PathOf(it) + "\n        " + why;
+            if (level == Block) { blocked.Add(line); continue; }
+            if (level == Warn) warned.Add(line);
+            ok.Add(it);
+        }
+        if (blocked.Count > 0)
+            MessageBox.Show(owner, "Folder Sizes won't delete " + (blocked.Count == 1 ? "this" : "these " + blocked.Count + " items") + " because\n\n" + Lines(blocked)
+                + (ok.Count > 0 ? "\n\nThe other selected items can still be deleted." : ""), "Protected", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+        if (ok.Count == 0) return null;
+        if (warned.Count > 0 && MessageBox.Show(owner, "Careful, deleting " + (warned.Count == 1 ? "this" : "these " + warned.Count + " items") + " can break things:\n\n"
+                + Lines(warned) + "\n\nDelete anyway?", "Important files", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            return null;
+        return ok;
+    }
+
+    static string Lines(List<string> l)
+    {
+        int shown = Math.Min(l.Count, 6);
+        string s = string.Join("\n\n", l.GetRange(0, shown).ToArray());
+        return l.Count > shown ? s + "\n\n...and " + (l.Count - shown) + " more" : s;
+    }
+}
+
 // ===================== Cleanup hints =====================
 
 class Hint { public object Item; public string Why; }
@@ -1448,8 +1544,8 @@ class DupView : UserControl
     ToolStrip bar = new ToolStrip();
     ToolStripButton bFind = new ToolStripButton("Find duplicates"), bStop = new ToolStripButton("Stop"),
         bMark = new ToolStripButton("Check extra copies"), bDelete = new ToolStripButton("Delete checked");
-    ToolStripComboBox minBox = new ToolStripComboBox();
-    ToolStripLabel info = new ToolStripLabel();
+    ToolStripComboBox minBox = new ToolStripComboBox(), sortBox = new ToolStripComboBox();
+    Label info = new Label { Dock = DockStyle.Top, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true }; // own line: in the bar it pushed the buttons off
     ListView list = new ListView();
     HeaderInk headerInk;
     System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 300 };
@@ -1464,6 +1560,11 @@ class DupView : UserControl
         minBox.Items.AddRange(new object[] { "Any size", "100 KB and up", "1 MB and up", "10 MB and up", "100 MB and up" });
         minBox.SelectedIndex = 2;
         minBox.ToolTipText = "Only compare files at least this big";
+        sortBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        sortBox.Items.AddRange(new object[] { "Best to delete first", "Most space freed", "Biggest files", "Most copies", "Name (A to Z)", "Newest first" });
+        sortBox.SelectedIndex = 0;
+        sortBox.ToolTipText = "Best to delete first: the most space you can free without touching app or Windows folders";
+        sortBox.SelectedIndexChanged += delegate { if (groups != null) Reload(); };
         bFind.Font = UI.Bold;
         bFind.Click += delegate { Find(); };
         bStop.Visible = false;
@@ -1471,8 +1572,7 @@ class DupView : UserControl
         bMark.ToolTipText = "Checks every copy except the oldest one in each set";
         bMark.Click += delegate { MarkExtras(); };
         bDelete.Click += delegate { DeleteChecked(); };
-        info.Tag = "muted";
-        bar.Items.AddRange(new ToolStripItem[] { bFind, minBox, bStop, new ToolStripSeparator(), bMark, bDelete, new ToolStripSeparator(), info });
+        bar.Items.AddRange(new ToolStripItem[] { bFind, minBox, bStop, new ToolStripSeparator(), new ToolStripLabel("Sort") { Tag = "muted" }, sortBox, new ToolStripSeparator(), bMark, bDelete });
 
         list.Dock = DockStyle.Fill;
         list.View = View.Details;
@@ -1502,6 +1602,7 @@ class DupView : UserControl
 
         headerInk = new HeaderInk(list);
         Controls.Add(list);
+        Controls.Add(info);
         Controls.Add(bar);
         UpdateChecked();
     }
@@ -1516,12 +1617,20 @@ class DupView : UserControl
         minBox.ComboBox.ForeColor = UI.Ink;
         minBox.FlatStyle = FlatStyle.Flat;
         minBox.Size = new Size(UI.S(140), minBox.Height);
+        sortBox.Font = UI.Font;
+        sortBox.ComboBox.BackColor = UI.Panel;
+        sortBox.ComboBox.ForeColor = UI.Ink;
+        sortBox.FlatStyle = FlatStyle.Flat;
+        sortBox.Size = new Size(UI.S(170), sortBox.Height);
+        info.Font = UI.Font; info.ForeColor = UI.Muted; info.BackColor = UI.Back;
+        info.Height = UI.S(30); info.Padding = new Padding(UI.S(10), 0, UI.S(10), 0);
         Look.List(list, ratio);
     }
 
     public void ShowFor(DirNode d)
     {
-        bFind.Text = "Find duplicates in " + d.Name;
+        bFind.Text = "Find duplicates here"; // the full path made the bar too wide and pushed its buttons off
+        bFind.ToolTipText = "Compare the files inside " + d.FullPath;
         if (groups != null) Reload();
         else info.Text = "Compares file contents, not names. Nothing is deleted without asking.";
     }
@@ -1598,6 +1707,7 @@ class DupView : UserControl
             if (alive.Count > 1) kept.Add(alive);
         }
         groups = kept;
+        SortGroups();
         bulk = true;
         list.BeginUpdate();
         list.Items.Clear(); list.Groups.Clear();
@@ -1607,7 +1717,8 @@ class DupView : UserControl
         {
             wasted += Dupes.Wasted(g);
             if (shown++ >= 1000) continue;
-            var lg = new ListViewGroup(g.Count + " copies   ·   " + UI.Fmt(g[0].Size) + " each   ·   " + UI.Fmt(Dupes.Wasted(g)) + " extra   ·   " + g[0].Name);
+            var lg = new ListViewGroup(g.Count + " copies   ·   " + UI.Fmt(g[0].Size) + " each   ·   " + UI.Fmt(Dupes.Wasted(g)) + " extra   ·   " + g[0].Name
+                + (safe[g] < g.Count ? "   ·   in app or Windows folders, careful" : ""));
             list.Groups.Add(lg);
             foreach (var f in g)
             {
@@ -1623,9 +1734,41 @@ class DupView : UserControl
         bulk = false;
         info.Text = groups.Count == 0 ? "No duplicates in " + Scope.FullPath
             : UI.N(groups.Count) + " sets of copies in " + Scope.Name + ", " + UI.Fmt(wasted) + " in extra copies" +
-              (groups.Count > 1000 ? " (showing the biggest 1 000)" : "");
+              (groups.Count > 1000 ? " (showing the first 1 000)" : "");
         UpdateChecked();
     }
+
+    // Safe = can go without a warning (not in Windows, Program Files, AppData...). Checked once per Reload.
+    Dictionary<List<FileEntry>, int> safe = new Dictionary<List<FileEntry>, int>();
+
+    long SafeToFree(List<FileEntry> g) { return Math.Min(safe[g], g.Count - 1) * g[0].Size; }
+
+    void SortGroups()
+    {
+        safe.Clear();
+        foreach (var g in groups)
+        {
+            int n = 0;
+            var level = new Dictionary<FileEntry, int>();
+            foreach (var f in g) { level[f] = Safety.Check(f); if (level[f] == Safety.Ok) n++; }
+            safe[g] = n;
+            // Inside a set: protected copies first (they stay), then oldest first (the one "Check extra copies" keeps).
+            g.Sort((a, b) => level[a] != level[b] ? level[b].CompareTo(level[a]) : a.Time.CompareTo(b.Time));
+        }
+        Comparison<List<FileEntry>> by;
+        switch (sortBox.SelectedIndex)
+        {
+            case 1: by = (x, y) => Dupes.Wasted(y).CompareTo(Dupes.Wasted(x)); break;
+            case 2: by = (x, y) => y[0].Size.CompareTo(x[0].Size); break;
+            case 3: by = (x, y) => y.Count != x.Count ? y.Count.CompareTo(x.Count) : Dupes.Wasted(y).CompareTo(Dupes.Wasted(x)); break;
+            case 4: by = (x, y) => string.Compare(x[0].Name, y[0].Name, StringComparison.CurrentCultureIgnoreCase); break;
+            case 5: by = (x, y) => Newest(y).CompareTo(Newest(x)); break;
+            default: by = (x, y) => SafeToFree(y) != SafeToFree(x) ? SafeToFree(y).CompareTo(SafeToFree(x)) : Dupes.Wasted(y).CompareTo(Dupes.Wasted(x)); break;
+        }
+        groups.Sort(by);
+    }
+
+    static long Newest(List<FileEntry> g) { long t = 0; foreach (var f in g) if (f.Time > t) t = f.Time; return t; }
 
     void MarkExtras()
     {
@@ -1635,7 +1778,8 @@ class DupView : UserControl
             ListViewItem keep = null;
             foreach (ListViewItem li in lg.Items)
                 if (keep == null || ((FileEntry)li.Tag).Time < ((FileEntry)keep.Tag).Time) keep = li;
-            foreach (ListViewItem li in lg.Items) li.Checked = li != keep;
+            // Copies inside Windows, Program Files or AppData are never ticked automatically: apps load them from there.
+            foreach (ListViewItem li in lg.Items) li.Checked = li != keep && Safety.Check(li.Tag) == Safety.Ok;
         }
         bulk = false;
         UpdateChecked();
@@ -1657,8 +1801,12 @@ class DupView : UserControl
     {
         var sel = new List<FileEntry>();
         long size = 0;
-        foreach (ListViewItem li in list.CheckedItems) { var f = (FileEntry)li.Tag; sel.Add(f); size += f.Size; }
+        foreach (ListViewItem li in list.CheckedItems) sel.Add((FileEntry)li.Tag);
         if (sel.Count == 0) return;
+        var allowed = Safety.Confirm(this, sel.ConvertAll(f => (object)f));
+        if (allowed == null) return;
+        sel = allowed.ConvertAll(o => (FileEntry)o);
+        foreach (var f in sel) size += f.Size;
         int allChecked = 0;
         foreach (ListViewGroup lg in list.Groups)
         {
@@ -1760,6 +1908,15 @@ class MainForm : Form, IMessageFilter
     DirNode CurrentDir { get { return tree.SelectedNode != null ? (DirNode)tree.SelectedNode.Tag : null; } }
 
     ToolStripItem[] displayItems;
+    // List view sort choices: (column, biggest/newest first). Column clicks pick the matching choice too.
+    static readonly string[] SortNames = { "Biggest first", "Smallest first", "Name (A to Z)", "Newest first", "Oldest first", "Type", "Most files inside" };
+    static readonly int[] SortCol = { 1, 1, 0, 4, 4, 5, 3 };
+    static readonly bool[] SortDesc = { true, false, false, true, false, false, true };
+    ToolStripComboBox sortBox = new ToolStripComboBox();
+    ToolStripLabel sortLabel;
+    ToolStrip listBar = new ToolStrip();
+    Panel listPanel = new Panel();
+    bool sortSync;
 
     static ToolStripLabel GroupLabel(string text) { return new ToolStripLabel(text) { Tag = "group" }; }
 
@@ -1800,6 +1957,23 @@ class MainForm : Form, IMessageFilter
             viewButtons[i].Click += delegate { SetView(v); };
             bar.Items.Add(viewButtons[i]);
         }
+        sortLabel = GroupLabel("Sort");
+        sortBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        sortBox.Items.AddRange(SortNames);
+        sortBox.ToolTipText = "How the List view is ordered (clicking a column header works too)";
+        for (int i = 0; i < SortNames.Length; i++) if (SortCol[i] == sorter.Col && SortDesc[i] == sorter.Desc) sortBox.SelectedIndex = i;
+        sortBox.SelectedIndexChanged += delegate
+        {
+            if (sortSync || sortBox.SelectedIndex < 0) return;
+            sorter.Col = SortCol[sortBox.SelectedIndex]; sorter.Desc = SortDesc[sortBox.SelectedIndex];
+            list.Sort();
+            SaveSettings();
+        };
+        // The sort choice sits on the List itself, so the main toolbar stays the same in every view.
+        listBar.GripStyle = ToolStripGripStyle.Hidden;
+        listBar.Dock = DockStyle.Top;
+        listBar.Items.Add(sortLabel);
+        listBar.Items.Add(sortBox);
         bar.Items.Add(new ToolStripSeparator());
         copyToggle.CheckOnClick = true;
         copyToggle.ToolTipText = "When on, clicking any file or folder copies its full path";
@@ -1905,6 +2079,11 @@ class MainForm : Form, IMessageFilter
             if (sorter.Col == e.Column) sorter.Desc = !sorter.Desc;
             else { sorter.Col = e.Column; sorter.Desc = e.Column != 0 && e.Column != 5; }
             list.Sort();
+            sortSync = true;
+            sortBox.SelectedIndex = -1;
+            for (int i = 0; i < SortNames.Length; i++) if (SortCol[i] == sorter.Col && SortDesc[i] == sorter.Desc) sortBox.SelectedIndex = i;
+            sortSync = false;
+            SaveSettings();
         };
         list.MouseClick += (s, e) =>
         {
@@ -1935,7 +2114,9 @@ class MainForm : Form, IMessageFilter
         blocks = new TreemapView();
         blocks.Picked += Pick; blocks.Opened += Open;
         blocks.Menu += (it, p) => ShowMenu(it, blocks, p);
-        views = new Control[] { summary, list, circle, blocks, dups };
+        listPanel.Controls.Add(list);
+        listPanel.Controls.Add(listBar);
+        views = new Control[] { summary, listPanel, circle, blocks, dups };
 
         split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = UI.S(5) };
         split.Panel1.Controls.Add(tree);
@@ -1980,6 +2161,8 @@ class MainForm : Form, IMessageFilter
                 copyToggle.Checked = (int)k.GetValue("CopyOnClick", 1) == 1;
                 UI.SetZoom((int)k.GetValue("Zoom", 125) / 100f);
                 darkSetting = (int)k.GetValue("Dark", -1);
+                int sort = Math.Max(0, Math.Min(SortNames.Length - 1, (int)k.GetValue("Sort", 0)));
+                sorter.Col = SortCol[sort]; sorter.Desc = SortDesc[sort];
             }
         }
         catch { copyToggle.Checked = true; UI.SetZoom(1.25f); }
@@ -1996,6 +2179,7 @@ class MainForm : Form, IMessageFilter
                 k.SetValue("CopyOnClick", copyToggle.Checked ? 1 : 0);
                 k.SetValue("Zoom", (int)Math.Round(UI.Zoom * 100));
                 k.SetValue("Dark", darkSetting);
+                k.SetValue("Sort", Math.Max(0, sortBox.SelectedIndex));
             }
         }
         catch { }
@@ -2051,7 +2235,9 @@ class MainForm : Form, IMessageFilter
     {
         ToolStripManager.Renderer = new ThemeRenderer();
         BackColor = UI.Back; ForeColor = UI.Ink; Font = UI.Font;
-        Look.Strip(bar); Look.Strip(strip); Look.Strip(menu);
+        Look.Strip(bar); Look.Strip(strip); Look.Strip(menu); Look.Strip(listBar);
+        listBar.Padding = new Padding(UI.S(8), UI.S(2), UI.S(8), UI.S(2));
+        sortLabel.ForeColor = UI.Muted;
         bar.Padding = new Padding(UI.S(4));
         // Wide gaps and small grey labels split the toolbar into groups that do different things.
         foreach (ToolStripItem it in bar.Items)
@@ -2072,6 +2258,8 @@ class MainForm : Form, IMessageFilter
         circle.Invalidate();
         ReloadIcons();
         zoomLbl.Text = (int)Math.Round(UI.Zoom * 100) + " %";
+        sortBox.Font = UI.Font; sortBox.ComboBox.BackColor = UI.Panel; sortBox.ComboBox.ForeColor = UI.Ink;
+        sortBox.FlatStyle = FlatStyle.Flat; sortBox.Size = new Size(UI.S(150), sortBox.Height);
         darkBtn.Text = UI.Dark ? "Light mode" : "Dark mode"; // says what a click does; a "checked" look was unreadable in the status bar
         int dark = UI.Dark ? 1 : 0;
         try { DwmSetWindowAttribute(Handle, 20, ref dark, 4); } catch { } // dark title bar
@@ -2347,6 +2535,8 @@ class MainForm : Form, IMessageFilter
     {
         items = items.FindAll(o => !(o is DirNode && ((DirNode)o).Parent == null)); // never the scanned folder itself
         if (items.Count == 0) return;
+        items = Safety.Confirm(this, items);
+        if (items == null) return;
         long size = 0;
         foreach (var o in items) size += Item.Size(o);
         string what = items.Count > 1 ? UI.N(items.Count) + " items"
@@ -2586,6 +2776,21 @@ static class Program
             check(File.Exists(Path.Combine(tmp, "new.tmp")) && File.Exists(Path.Combine(tmp, "readonly.tmp")) && File.Exists(Path.Combine(tmp, "inuse.tmp")) && skipped == 1,
                 "temp: new, read-only and in-use files kept");
             check(Directory.Exists(tmp), "temp: the temp folder itself kept");
+
+            // Protected files: path rules only, nothing is deleted here.
+            string why, win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string prof = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            check(Safety.Check(Path.Combine(win, @"System32\kernel32.dll"), false, out why) == Safety.Block, "safety: Windows files refused");
+            check(Safety.Check(win, true, out why) == Safety.Block, "safety: the Windows folder refused");
+            check(Safety.Check(Path.Combine(Path.GetPathRoot(win), "pagefile.sys"), false, out why) == Safety.Block, "safety: page file refused");
+            check(Safety.Check(prof, true, out why) == Safety.Block && Safety.Check(Path.GetDirectoryName(prof), true, out why) == Safety.Block,
+                "safety: Users and profile folders refused");
+            check(Safety.Check(pf, true, out why) == Safety.Block, "safety: Program Files itself refused");
+            check(Safety.Check(Path.Combine(pf, @"SomeApp\app.dll"), false, out why) == Safety.Warn, "safety: app files warned");
+            check(Safety.Check(Path.Combine(prof, @"AppData\Roaming\SomeApp"), true, out why) == Safety.Warn, "safety: app settings warned");
+            check(Safety.Check(Path.Combine(prof, @"Downloads\movie.mp4"), false, out why) == Safety.Ok, "safety: own downloads allowed");
+            check(Safety.Check(Path.Combine(Path.GetTempPath(), "old.tmp"), false, out why) == Safety.Ok, "safety: temp files allowed");
         }
         catch (Exception ex) { check(false, "crashed: " + ex); }
         File.WriteAllLines(Path.Combine(dir, "selftest.txt"), log.ToArray());
